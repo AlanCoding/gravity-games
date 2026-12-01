@@ -1,3 +1,5 @@
+import { acceptableAutoplaySolution, planAutoplay, transferKey, type AutoPlan } from './autoplay';
+import { RunLedger, transferReadout } from './runLedger';
 import { advanceTraffic, availableTrafficTransfers, makeFlight, type Flight } from './traffic';
 import { WorldForecast, PHYSICS_STEP, transferHorizon } from './physics/forecast';
 import { propagateKepler, orbitalPeriod } from './physics/kepler';
@@ -44,6 +46,11 @@ type BeanstalkGameOptions = {
   speedButtons: HTMLButtonElement[];
   transferControls: HTMLElement | null;
   releaseButton: HTMLButtonElement | null;
+  autoplayButton: HTMLButtonElement | null;
+  autoplayStatus: HTMLElement | null;
+  endRunButton: HTMLButtonElement | null;
+  lastTransferDisplay: HTMLElement | null;
+  scoreboard: HTMLElement | null;
   achievementNotifier?: (message: string) => void;
   achievementUnlocker?: (id: BeanstalkAchievementId) => void;
 };
@@ -71,6 +78,11 @@ export class BeanstalkConductorGame {
   private readonly speedButtons: HTMLButtonElement[];
   private readonly transferControls: HTMLElement | null;
   private readonly releaseButton: HTMLButtonElement | null;
+  private readonly autoplayButton: HTMLButtonElement | null;
+  private readonly autoplayStatus: HTMLElement | null;
+  private readonly endRunButton: HTMLButtonElement | null;
+  private readonly lastTransferDisplay: HTMLElement | null;
+  private readonly scoreboard: HTMLElement | null;
   private readonly achievementNotifier?: (message: string) => void;
   private readonly achievementUnlocker?: (id: BeanstalkAchievementId) => void;
   private state: BeanstalkSystemState = createInitialBeanstalkSystem();
@@ -90,6 +102,13 @@ export class BeanstalkConductorGame {
   private speedMultiplier = 1;
   private hasAwardedFirstLaunch = false;
   private gameOver = false;
+  private autoplay = false;
+  private autoPlan: AutoPlan | null = null;
+  private autoRetryAt = 0;
+  private preferredSource: 'upmass' | 'downmass' = 'upmass';
+  private ledger = new RunLedger();
+  private stickyRecordId: string | null = null;
+  private stickyCatchRecordId: string | null = null;
   private message = 'Admiral Voss: Public Beanstalk Works is cleared for first transfer.';
 
   constructor(options: BeanstalkGameOptions) {
@@ -115,6 +134,14 @@ export class BeanstalkConductorGame {
     this.speedButtons = options.speedButtons;
     this.transferControls = options.transferControls;
     this.releaseButton = options.releaseButton;
+    this.autoplayButton = options.autoplayButton;
+    this.autoplayStatus = options.autoplayStatus;
+    this.endRunButton = options.endRunButton;
+    this.lastTransferDisplay = options.lastTransferDisplay;
+    this.scoreboard = options.scoreboard;
+    this.autoplayButton?.addEventListener('click', this.handleAutoplayToggle);
+    this.endRunButton?.addEventListener('click', this.handleEndRun);
+    document.addEventListener('pointermove', this.handlePointerMove);
     this.transferControls?.addEventListener('click', this.handleTransferControl);
     this.releaseButton?.addEventListener('click', this.handleReleaseClick);
     this.achievementNotifier = options.achievementNotifier;
@@ -144,6 +171,9 @@ export class BeanstalkConductorGame {
       window.cancelAnimationFrame(this.animationFrame);
       this.animationFrame = null;
     }
+    this.autoplayButton?.removeEventListener('click', this.handleAutoplayToggle);
+    this.endRunButton?.removeEventListener('click', this.handleEndRun);
+    document.removeEventListener('pointermove', this.handlePointerMove);
     this.transferControls?.removeEventListener('click', this.handleTransferControl);
     this.releaseButton?.removeEventListener('click', this.handleReleaseClick);
     window.removeEventListener('resize', this.resize);
@@ -181,6 +211,14 @@ export class BeanstalkConductorGame {
     this.accumulator = 0;
     this.hasAwardedFirstLaunch = false;
     this.gameOver = false;
+    this.autoplay = false;
+    this.autoPlan = null;
+    this.autoRetryAt = 0;
+    this.preferredSource = 'upmass';
+    this.ledger = new RunLedger();
+    this.stickyRecordId = null;
+    this.stickyCatchRecordId = null;
+    if (this.scoreboard) { this.scoreboard.hidden = true; this.scoreboard.replaceChildren(); }
     this.message = 'Admiral Voss: Public Beanstalk Works is cleared for first transfer.';
     this.hideGiveUpDialog();
     this.updateDisplays();
@@ -254,11 +292,13 @@ export class BeanstalkConductorGame {
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      this.takeManualControl();
       event.preventDefault();
       this.selectedIndex = transfers.length > 0 ? (this.selectedIndex + 1) % transfers.length : 0;
       this.storeSelectedTransfer(transfers);
       this.refreshPrediction();
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      this.takeManualControl();
       event.preventDefault();
       this.selectedIndex = transfers.length > 0
         ? (this.selectedIndex - 1 + transfers.length) % transfers.length
@@ -267,6 +307,7 @@ export class BeanstalkConductorGame {
       this.refreshPrediction();
     } else if (event.key === 'Enter' || event.key === ' ') {
       if (event.target instanceof HTMLButtonElement && !event.target.matches('button[data-location]')) return;
+      this.takeManualControl();
       event.preventDefault();
       this.launchSelectedTransfer(transfers);
     }
@@ -274,6 +315,8 @@ export class BeanstalkConductorGame {
 
   private readonly handleCanvasClick = (event: MouseEvent): void => {
     event.preventDefault();
+    this.stickyRecordId = null;
+    this.stickyCatchRecordId = null;
     this.canvas.parentElement?.focus();
   };
 
@@ -285,6 +328,7 @@ export class BeanstalkConductorGame {
   }
 
   private selectLocation(location: number, kind: 'upmass' | 'downmass'): void {
+    this.takeManualControl();
     const transfers = availableTrafficTransfers(this.state, this.flights);
     const index = transfers.findIndex(t => this.locationNumber(t.sourceBarbellId,t.sourceEndpoint) === location && t.kind === kind);
     if (index < 0 || this.gameOver) return;
@@ -299,6 +343,7 @@ export class BeanstalkConductorGame {
     if (button) this.selectLocation(Number(button.dataset.location), button.dataset.kind as 'upmass' | 'downmass');
   };
   private readonly handleReleaseClick = (): void => {
+    this.takeManualControl();
     if (!this.gameOver) this.launchSelectedTransfer(availableTrafficTransfers(this.state, this.flights));
     this.updateDisplays();
   };
@@ -340,13 +385,117 @@ export class BeanstalkConductorGame {
     this.awardFirstLaunch();
     this.state = launch.state;
     this.flights.push(makeFlight(launch, this.prediction?.relativeCatchSpeed ?? 0));
+    const record = this.ledger.recordLaunch(launch, target, this.prediction!.scalarCorrection, this.autoplay ? 'auto' : 'manual');
+    this.stickyRecordId = record.id;
+    if (target.mode === 'source-load') this.preferredSource = target.kind === 'upmass' ? 'downmass' : 'upmass';
     this.forecast = launch.forecast;
     this.forecastKey = '';
     this.prediction = null;
     this.canvas.dataset.releaseMilliseconds = (performance.now() - releaseStarted).toFixed(2);
     this.refreshPrediction();
 
-    this.message = `Admiral Voss: ${target.label}. Correction ${launch.correctionMagnitude.toFixed(2)} m/s.`;
+    this.message = `Admiral Voss: ${target.label}. Release Δv ${record.releaseDeltaV.toFixed(2)} m/s; orbital speed ${launch.releaseSpeed.toFixed(2)} m/s.`;
+  }
+
+  private takeManualControl(): void {
+    this.autoplay = false;
+    this.autoPlan = null;
+    this.stickyRecordId = null;
+    this.stickyCatchRecordId = null;
+  }
+
+  private readonly handlePointerMove = (event: PointerEvent): void => {
+    if (event.movementX !== 0 || event.movementY !== 0) { this.stickyRecordId = null; this.stickyCatchRecordId = null; }
+  };
+
+  private readonly handleAutoplayToggle = (): void => {
+    if (this.gameOver) return;
+    this.autoplay = !this.autoplay;
+    this.autoPlan = null;
+    this.autoRetryAt = this.state.timeSeconds;
+    this.prediction = null;
+    if (!this.autoplay) this.refreshPrediction();
+    this.updateDisplays();
+  };
+
+  private advanceAutoplay(): void {
+    const transfers = availableTrafficTransfers(this.state, this.flights);
+    if (this.autoPlan && !transfers.some(t => transferKey(t) === transferKey(this.autoPlan!.target))) this.autoPlan = null;
+    if (!this.autoPlan && this.state.timeSeconds >= this.autoRetryAt) {
+      const planningStarted = performance.now();
+      this.autoPlan = planAutoplay(this.state, this.flights, this.preferredSource);
+      this.canvas.dataset.autoplayPlanningMilliseconds = (performance.now() - planningStarted).toFixed(2);
+      this.autoRetryAt = this.state.timeSeconds + 2;
+    }
+    const plan = this.autoPlan;
+    if (!plan) return;
+    const index = transfers.findIndex(t => transferKey(t) === transferKey(plan.target));
+    if (index < 0) { this.autoPlan = null; return; }
+    this.selectedIndex = index;
+    this.storeSelectedTransfer(transfers);
+    if (this.state.timeSeconds + 1e-7 < plan.releaseTime) return;
+    this.ensureForecast();
+    if (!this.forecast || this.gameOver) return;
+    if (plan.target.mode !== 'cross-tether') {
+      // Revalidate at the real grid tick. No historical launch or future state is committed.
+      this.prediction = solveTransferCorrection(this.state, plan.target, { forecast: this.forecast, seed: plan.solution });
+      this.predictionKey = `${plan.target.sourceBarbellId}:${plan.target.sourceEndpoint}:${plan.target.targetBarbellId}:${plan.target.targetEndpoint}:${plan.target.kind}`;
+      if (!acceptableAutoplaySolution(this.state, plan.target, this.prediction)) { this.autoPlan = null; this.autoRetryAt = this.state.timeSeconds + 1; return; }
+    }
+    this.launchSelectedTransfer(transfers);
+    this.autoPlan = null;
+    this.autoRetryAt = this.state.timeSeconds + PHYSICS_STEP;
+  }
+
+  private readonly handleEndRun = (): void => { this.finishRun('Ended by operator.'); };
+
+  private finishRun(reason: string): void {
+    if (this.gameOver) return;
+    this.gameOver = true;
+    this.autoplay = false;
+    this.autoPlan = null;
+    this.message = `Admiral Voss: ${reason}`;
+    this.hideGiveUpDialog();
+    if (this.scoreboard) {
+      const summary = this.ledger.summary();
+      this.scoreboard.replaceChildren();
+      const title = document.createElement('h2');
+      title.textContent = 'Run scoreboard';
+      const description = document.createElement('p');
+      description.textContent = `${reason} Stopped at t=${this.state.timeSeconds.toFixed(1)} s. In-flight cargo is unfinished, not counted as delivered.`;
+      const stats = document.createElement('p');
+      stats.className = 'beanstalk-score-summary';
+      stats.textContent = `${summary.completed} / ${summary.launched} transfers completed · ${summary.inFlight} in flight at stop
+Delivered to fleet: ${summary.deliveredTons} tons · Disposed: ${summary.disposedTons} tons
+Balance: ${this.moneyVBucks} vBucks · Net: ${summary.netVBucks >= 0 ? '+' : ''}${summary.netVBucks} vBucks
+All launches mean |Δv|: ${summary.meanDeltaV?.toFixed(2) ?? '—'} m/s · Mean catch: ${summary.meanCatchSpeed?.toFixed(2) ?? '—'} m/s
+Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s · mean ${summary.meanTetherDeltaV?.toFixed(4) ?? '—'} m/s`;
+      const note = document.createElement('p');
+      note.textContent = '0 m/s added Δv means a passive release, not a stationary payload. Catch speeds are relative to the receiver; impact speeds are relative to the planet. Auto-play uses fixed release ticks.';
+      const restart = document.createElement('button');
+      restart.type = 'button'; restart.className = 'beanstalk-run-button'; restart.textContent = 'New run';
+      restart.addEventListener('click', () => { this.handleResetClick(); this.canvas.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      this.scoreboard.append(title,description,stats,note,restart);
+      if (!this.ledger.records.length) {
+        const empty = document.createElement('p'); empty.textContent = 'No launches in this run.'; this.scoreboard.append(empty);
+      } else {
+        const table = document.createElement('table');
+        const header = table.createTHead().insertRow();
+        for (const label of ['# / mode','Transfer','Released at','Release Δv (m/s)','Orbital speed (m/s)','Catch / impact (m/s)','Result','vBucks']) {
+          const th = document.createElement('th'); th.scope = 'col'; th.textContent = label; header.append(th);
+        }
+        const body = table.createTBody();
+        this.ledger.records.forEach((record,index) => {
+          const row = body.insertRow();
+          const arrival = record.arrivedAt === undefined ? 'In flight at stop' : `${record.destinationKind === 'planet-disposal' ? 'Impact' : 'Caught'} at ${record.arrivedAt.toFixed(1)} s`;
+          for (const text of [`${index+1} / ${record.controller}`,record.label,`${record.releasedAt.toFixed(2)} s`,record.releaseDeltaV.toFixed(4),record.releaseSpeed.toFixed(2),record.catchSpeed?.toFixed(2) ?? '—',arrival,record.costVBucks === undefined ? '—' : String(-record.costVBucks)]) row.insertCell().textContent = text;
+        });
+        const scroll = document.createElement('div'); scroll.className = 'beanstalk-score-table'; scroll.append(table); this.scoreboard.append(scroll);
+      }
+      this.scoreboard.hidden = false;
+      this.scoreboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    this.updateDisplays();
   }
 
   private readonly tick = (timestamp: number): void => {
@@ -362,14 +511,22 @@ export class BeanstalkConductorGame {
     this.accumulator += dt * NORMAL_TIME_SCALE * this.speedMultiplier;
     while (this.accumulator >= PHYSICS_STEP && !this.gameOver) {
       this.accumulator -= PHYSICS_STEP;
+      if (this.autoplay) this.advanceAutoplay();
       this.ensureForecast();
+      if (this.gameOver) break;
       if (!this.forecast) break;
       const result = advanceTraffic(this.state, this.forecast, this.flights, PHYSICS_STEP);
       this.state = result.state;
       this.forecast = result.forecast;
       this.flights = result.flights;
       this.moneyVBucks -= result.costVBucks;
+      for (const completion of result.completions) {
+        this.ledger.recordCatch(completion);
+        this.stickyCatchRecordId = completion.payloadId;
+      }
       if (result.messages.length) {
+        this.autoPlan = null;
+        this.autoRetryAt = this.state.timeSeconds;
         this.message = `Admiral Voss: ${result.messages.join(' ')}`;
         this.prediction = null;
       }
@@ -391,7 +548,7 @@ export class BeanstalkConductorGame {
       const horizon = transferHorizon(this.state, selected);
       if (!Number.isFinite(horizon)) {
         this.message = 'Admiral Voss: A tether has escaped its bound orbit. Abandon ship.';
-        this.gameOver = true;
+        this.finishRun('A tether escaped its bound orbit.');
         return;
       }
       this.forecast = new WorldForecast(this.state, horizon);
@@ -401,6 +558,9 @@ export class BeanstalkConductorGame {
   }
 
   private refreshPrediction(): void {
+    // Auto-play solves its chosen plan at launch; hidden manual previews need no solve.
+    // Preserve that launch-time solution for launchSelectedTransfer to consume.
+    if (this.autoplay) return;
     this.ensureForecast();
     const transfers = availableTrafficTransfers(this.state, this.flights);
     this.reconcileSelectedTransfer(transfers);
@@ -418,7 +578,7 @@ export class BeanstalkConductorGame {
     const solution = this.prediction;
     const previews = this.flights.map(({ launch }) => ({ payload: launch.initialPayload, flight: launch.catchElapsedSeconds,
       release: launch.releaseTimeSeconds, target: launch.target, forecast: launch.forecast, active: true }));
-    if (selected && solution?.converged && this.forecast) previews.push({
+    if (!this.autoplay && selected && solution?.converged && this.forecast) previews.push({
       payload: createPayloadFromSourceState('preview', selected, getTransferSourceState(this.state, selected), solution.deltaVelocity),
       flight: solution.catchElapsedSeconds!, release: this.state.timeSeconds, target: selected, forecast: this.forecast, active: false,
     });
@@ -508,8 +668,7 @@ export class BeanstalkConductorGame {
     if (!collision) {
       return;
     }
-    this.gameOver = true;
-    this.flights = [];
+    this.finishRun(`${collision.barbellId} collided with ${collision.kind === 'planet' ? 'Civic Prime' : 'Fleet Central'}.`);
     if (collision.kind === 'planet') {
       this.message = `Admiral Voss: ${collision.barbellId} has intersected Civic Prime. Run ended.`;
       this.achievementUnlocker?.('tether-hit-civic-prime');
@@ -794,11 +953,28 @@ export class BeanstalkConductorGame {
     ctx.textAlign = 'center';
     ctx.fillText('Run ended', width / 2, height / 2 - 8);
     ctx.font = '15px system-ui, sans-serif';
-    ctx.fillText('Reset the page to try another operating schedule.', width / 2, height / 2 + 24);
+    ctx.fillText('Run complete — results are below. Reset to try again.', width / 2, height / 2 + 24);
     ctx.restore();
   }
 
   private updateDisplays(): void {
+    if (this.autoplayButton) {
+      this.autoplayButton.textContent = this.autoplay ? 'Auto-play: on' : 'Auto-play: off';
+      this.autoplayButton.setAttribute('aria-pressed', String(this.autoplay));
+      this.autoplayButton.disabled = this.gameOver;
+    }
+    if (this.endRunButton) this.endRunButton.disabled = this.gameOver;
+    if (this.autoplayStatus) this.autoplayStatus.textContent = this.gameOver ? 'Run ended — see scoreboard.' : !this.autoplay
+      ? 'Manual control · Auto-play seeks low added Δv; 0 means passive release.'
+      : this.autoPlan ? `Auto: ${this.autoPlan.target.label} · ${Math.max(0,this.autoPlan.releaseTime-this.state.timeSeconds).toFixed(1)} s to action · planned |Δv| ${this.autoPlan.solution?.correctionMagnitude.toFixed(4) ?? '0.0000'} m/s`
+      : 'Auto: waiting for a safe, near-passive release window.';
+    if (this.lastTransferDisplay) {
+      const record = this.ledger.records.find(r => r.id === this.stickyRecordId);
+      const caught = this.ledger.records.find(r => r.id === this.stickyCatchRecordId);
+      this.lastTransferDisplay.hidden = !record && !caught;
+      this.lastTransferDisplay.textContent = [record ? `Last launch — ${transferReadout(record)}` : '',
+        caught && caught !== record ? `Last catch — ${transferReadout(caught)}` : ''].filter(Boolean).join('\n');
+    }
     const transfers = availableTrafficTransfers(this.state, this.flights);
     this.reconcileSelectedTransfer(transfers);
     const selected = transfers[this.selectedIndex];
@@ -843,6 +1019,11 @@ export class BeanstalkConductorGame {
 
   private updateTimingDisplay(selected: TransferOpportunity | undefined): void {
     if (!this.timingDisplay) {
+      return;
+    }
+    if (this.autoplay) {
+      this.timingDisplay.textContent = 'Auto-play active · planned release shown below.';
+      this.timingDisplay.classList.remove('beanstalk-timing-unavailable');
       return;
     }
     if (!selected) {

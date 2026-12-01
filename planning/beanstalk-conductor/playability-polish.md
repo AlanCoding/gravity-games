@@ -9,8 +9,8 @@
 - Each active flight retains its committed tether forecast. Unrelated launches/catches cannot overwrite those trajectories or restore an older global world state. Events resolve in arrival order, preserving other payloads and changes to unrelated tethers.
 - Browser testing exposed a negative initial animation-frame delta; clamping it prevents sampling before the forecast begins.
 
-## Automatic mode — later, not part of this shipment
+## Automatic mode
 
-An opt-in “autopilot / idle demonstration” could choose among the same solved opportunities and use the same reservations, quoted costs, and commit path as manual play. It should visibly identify itself, be interruptible, and avoid hidden impulses or physics exceptions.
+An opt-in automatic dispatcher now uses the same solved opportunities, reservations, quoted costs, and commit path as manual play. See [the auto-play baseline](autoplay.md) for its search policy, scoreboard, validation, and limits.
 
 The research version should use deterministic seeds, log each candidate/rejected action and committed transfer, and compare policies: minimum throw correction, minimum total catch/release cost, throughput, and orbital stability. Separate the decision policy from the existing physics rather than maintaining a second simulation. First define what counts as a sustainable operating schedule and how to balance upmass against downmass.

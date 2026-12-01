@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
-    "test:beanstalk-sweep": "vite-node tools/beanstalk_forecast_sweep.ts"
+    "test:beanstalk-sweep": "vite-node tools/beanstalk_forecast_sweep.ts",
+    "test:beanstalk-auto": "vite-node tools/beanstalk_autoplay.ts"
   },
   "dependencies": {
     "three": "^0.165.0"

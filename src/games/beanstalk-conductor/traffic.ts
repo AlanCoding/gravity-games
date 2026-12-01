@@ -3,6 +3,15 @@ import { WorldForecast } from './physics/forecast';
 import { type BeanstalkSystemState } from './physics/model';
 import type { TransferTarget } from './physics/transferSolver';
 
+export type TransferCompletion = {
+  payloadId: string;
+  arrivedAt: number;
+  releaseDeltaV: number;
+  releaseSpeed: number;
+  catchSpeed: number;
+  costVBucks: number;
+};
+
 export type Flight = { launch: TransferLaunch; costVBucks: number };
 export function reservedTethers(target: TransferTarget): string[] {
   return [target.sourceBarbellId, target.targetBarbellId].filter(id => id.startsWith('stage-'));
@@ -22,6 +31,7 @@ export function makeFlight(launch: TransferLaunch, catchSpeed: number): Flight {
 export function advanceTraffic(state: BeanstalkSystemState, forecast: WorldForecast, flights: Flight[], dt: number) {
   const end = state.timeSeconds + dt;
   const messages: string[] = [];
+  const completions: TransferCompletion[] = [];
   let costVBucks = 0;
   let active = [...flights];
   while (state.timeSeconds < end - 1e-9) {
@@ -47,10 +57,13 @@ export function advanceTraffic(state: BeanstalkSystemState, forecast: WorldForec
       const resolved = resolveCaughtTransfer(state, launch.target, launch.correctionMagnitude, launch.releaseSpeed, launch.initialPayload.id, flight.costVBucks);
       state = resolved.state;
       costVBucks += resolved.costVBucks;
-      messages.push(`${resolved.message} ${launch.target.destinationKind === 'planet-disposal' ? 'Impact' : 'Catch'} speed ${resolved.relativeCatchSpeed.toFixed(2)} m/s.`);
+      messages.push(`${resolved.message} Release Δv ${launch.correctionMagnitude.toFixed(2)} m/s (orbital speed ${launch.releaseSpeed.toFixed(2)} m/s). ${launch.target.destinationKind === 'planet-disposal' ? 'Impact' : 'Catch'} speed ${resolved.relativeCatchSpeed.toFixed(2)} m/s.`);
+      completions.push({ payloadId: launch.initialPayload.id, arrivedAt: state.timeSeconds,
+        releaseDeltaV: launch.correctionMagnitude, releaseSpeed: launch.releaseSpeed,
+        catchSpeed: resolved.relativeCatchSpeed, costVBucks: resolved.costVBucks });
       active = active.filter(f => f.launch.initialPayload.id !== launch.initialPayload.id);
     }
     if (completed.length) forecast = new WorldForecast(state, forecast.horizon);
   }
-  return { state, forecast, flights: active, costVBucks, messages };
+  return { state, forecast, flights: active, costVBucks, messages, completions };
 }
