@@ -1,3 +1,6 @@
+import { advanceTraffic, availableTrafficTransfers, makeFlight, type Flight } from './traffic';
+import { WorldForecast, PHYSICS_STEP, transferHorizon } from './physics/forecast';
+import { propagateKepler, orbitalPeriod } from './physics/kepler';
 import { createInitialBeanstalkSystem, createSurfaceLauncherState, getFleetCentralState } from './physics/initialState';
 import admiralVossAlarmedUrl from './assets/generated/admiral-voss-alarmed.png';
 import admiralVossApprovalUrl from './assets/generated/admiral-voss-approval.png';
@@ -8,23 +11,18 @@ import civicPrimeUrl from './assets/generated/civic-prime.png';
 import fleetCentralUrl from './assets/generated/fleet-central.png';
 import {
   type BeanstalkSystemState,
-  type PayloadState,
   type Vec2,
+  length,
   getEndpointState,
 } from './physics/model';
-import { stepSystem } from './physics/model';
-import type { TransferTarget } from './physics/transferSolver';
+
+import { solveTransferCorrection, getTransferSourceState, createPayloadFromSourceState, type TransferSolveResult } from './physics/transferSolver';
 import {
   createTransferLaunch,
+  quoteTransferCost,
   detectInfrastructureCollision,
-  didPassCatchAngle,
-  estimateTransferTiming,
-  getAvailableTransfers,
   getTransferAvailabilityIssue,
-  getAngularCatchError,
   resolveTransfer,
-  resolveCaughtTransfer,
-  signedAngularDelta,
   TransferSolveFailure,
   type TransferOpportunity,
 } from './gameLogic';
@@ -44,29 +42,15 @@ type BeanstalkGameOptions = {
   confirmGiveUpButton: HTMLButtonElement | null;
   cancelGiveUpButton: HTMLButtonElement | null;
   speedButtons: HTMLButtonElement[];
+  transferControls: HTMLElement | null;
+  releaseButton: HTMLButtonElement | null;
   achievementNotifier?: (message: string) => void;
   achievementUnlocker?: (id: BeanstalkAchievementId) => void;
 };
 
-type ActiveTransfer = {
-  target: TransferTarget;
-  payload: PayloadState;
-  correctionMagnitude: number;
-  releaseSpeed: number;
-  previousAngularError: number;
-  catchArmed: boolean;
-  angularTravel: number;
-  minCatchSeconds: number;
-  elapsedSeconds: number;
-};
-
 const NORMAL_TIME_SCALE = 2;
-const TRANSFER_TIME_SCALE = NORMAL_TIME_SCALE;
-const MAX_SIM_STEP_SECONDS = 0.05;
 const VIEW_WORLD_DIAMETER = 860;
 const CIVIC_PRIME_SOURCE_ID = 'civic-prime-space-gun';
-const CATCH_ARM_ANGLE_RAD = 0.015;
-const MAX_TRANSFER_ANGULAR_TRAVEL_RAD = Math.PI * 2;
 
 export class BeanstalkConductorGame {
   private readonly canvas: HTMLCanvasElement;
@@ -85,6 +69,8 @@ export class BeanstalkConductorGame {
   private readonly confirmGiveUpButton: HTMLButtonElement | null;
   private readonly cancelGiveUpButton: HTMLButtonElement | null;
   private readonly speedButtons: HTMLButtonElement[];
+  private readonly transferControls: HTMLElement | null;
+  private readonly releaseButton: HTMLButtonElement | null;
   private readonly achievementNotifier?: (message: string) => void;
   private readonly achievementUnlocker?: (id: BeanstalkAchievementId) => void;
   private state: BeanstalkSystemState = createInitialBeanstalkSystem();
@@ -93,7 +79,14 @@ export class BeanstalkConductorGame {
   private selectedTransferKey: string | null = null;
   private animationFrame: number | null = null;
   private lastTimestamp = 0;
-  private activeTransfer: ActiveTransfer | null = null;
+  private flights: Flight[] = [];
+  private nextPayloadId = 1;
+  private forecast: WorldForecast | null = null;
+  private forecastKey = '';
+  private accumulator = 0;
+  private prediction: TransferSolveResult | null = null;
+  private predictionKey = '';
+  private displayState = this.state;
   private speedMultiplier = 1;
   private hasAwardedFirstLaunch = false;
   private gameOver = false;
@@ -120,6 +113,10 @@ export class BeanstalkConductorGame {
     this.confirmGiveUpButton = options.confirmGiveUpButton;
     this.cancelGiveUpButton = options.cancelGiveUpButton;
     this.speedButtons = options.speedButtons;
+    this.transferControls = options.transferControls;
+    this.releaseButton = options.releaseButton;
+    this.transferControls?.addEventListener('click', this.handleTransferControl);
+    this.releaseButton?.addEventListener('click', this.handleReleaseClick);
     this.achievementNotifier = options.achievementNotifier;
     this.achievementUnlocker = options.achievementUnlocker;
     options.container.replaceChildren(this.canvas);
@@ -147,6 +144,8 @@ export class BeanstalkConductorGame {
       window.cancelAnimationFrame(this.animationFrame);
       this.animationFrame = null;
     }
+    this.transferControls?.removeEventListener('click', this.handleTransferControl);
+    this.releaseButton?.removeEventListener('click', this.handleReleaseClick);
     window.removeEventListener('resize', this.resize);
     document.removeEventListener('keydown', this.handleKeyDown);
     this.canvas.removeEventListener('click', this.handleCanvasClick);
@@ -174,7 +173,12 @@ export class BeanstalkConductorGame {
     this.moneyVBucks = 5000;
     this.selectedIndex = 0;
     this.selectedTransferKey = null;
-    this.activeTransfer = null;
+    this.flights = [];
+    this.nextPayloadId = 1;
+    this.forecast = null;
+    this.prediction = null;
+    this.forecastKey = '';
+    this.accumulator = 0;
     this.hasAwardedFirstLaunch = false;
     this.gameOver = false;
     this.message = 'Admiral Voss: Public Beanstalk Works is cleared for first transfer.';
@@ -239,22 +243,30 @@ export class BeanstalkConductorGame {
       this.adjustSpeed(-1);
       return;
     }
-    const transfers = getAvailableTransfers(this.state);
+    const transfers = availableTrafficTransfers(this.state, this.flights);
     this.reconcileSelectedTransfer(transfers);
-    if (this.activeTransfer || this.gameOver) {
+    if (this.gameOver) {
+      return;
+    }
+    if (/^Digit[1-8]$/.test(event.code)) {
+      event.preventDefault();
+      this.selectLocation(Number(event.code.slice(-1)), event.shiftKey ? 'downmass' : 'upmass');
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
       event.preventDefault();
       this.selectedIndex = transfers.length > 0 ? (this.selectedIndex + 1) % transfers.length : 0;
       this.storeSelectedTransfer(transfers);
+      this.refreshPrediction();
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
       event.preventDefault();
       this.selectedIndex = transfers.length > 0
         ? (this.selectedIndex - 1 + transfers.length) % transfers.length
         : 0;
       this.storeSelectedTransfer(transfers);
+      this.refreshPrediction();
     } else if (event.key === 'Enter' || event.key === ' ') {
+      if (event.target instanceof HTMLButtonElement && !event.target.matches('button[data-location]')) return;
       event.preventDefault();
       this.launchSelectedTransfer(transfers);
     }
@@ -263,6 +275,32 @@ export class BeanstalkConductorGame {
   private readonly handleCanvasClick = (event: MouseEvent): void => {
     event.preventDefault();
     this.canvas.parentElement?.focus();
+  };
+
+  private locationNumber(id: string, endpoint: 'inner' | 'outer'): number {
+    if (id === CIVIC_PRIME_SOURCE_ID) return 1;
+    if (id === 'fleet-central-downmass-source') return 8;
+    const index = this.state.barbells.findIndex(b => b.id === id);
+    return 2 + index * 2 + (endpoint === 'outer' ? 1 : 0);
+  }
+
+  private selectLocation(location: number, kind: 'upmass' | 'downmass'): void {
+    const transfers = availableTrafficTransfers(this.state, this.flights);
+    const index = transfers.findIndex(t => this.locationNumber(t.sourceBarbellId,t.sourceEndpoint) === location && t.kind === kind);
+    if (index < 0 || this.gameOver) return;
+    this.selectedIndex = index;
+    this.storeSelectedTransfer(transfers);
+    this.refreshPrediction();
+    this.updateDisplays();
+  }
+
+  private readonly handleTransferControl = (event: MouseEvent): void => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-location]');
+    if (button) this.selectLocation(Number(button.dataset.location), button.dataset.kind as 'upmass' | 'downmass');
+  };
+  private readonly handleReleaseClick = (): void => {
+    if (!this.gameOver) this.launchSelectedTransfer(availableTrafficTransfers(this.state, this.flights));
+    this.updateDisplays();
   };
 
   private launchSelectedTransfer(transfers: TransferOpportunity[]): void {
@@ -277,10 +315,12 @@ export class BeanstalkConductorGame {
       this.message = issue.message;
       return;
     }
-    this.awardFirstLaunch();
+    const releaseStarted = performance.now();
     if (target.mode === 'cross-tether') {
       const resolved = resolveTransfer(this.state, target);
       this.state = resolved.state;
+      this.forecast = null;
+      this.prediction = null;
       this.moneyVBucks -= resolved.costVBucks;
       this.message = `Admiral Voss: ${resolved.message}`;
       this.selectOpportunityForMass(target.targetBarbellId, target.targetEndpoint, target.kind);
@@ -288,32 +328,29 @@ export class BeanstalkConductorGame {
     }
     let launch;
     try {
-      launch = createTransferLaunch(this.state, target);
+      this.refreshPrediction();
+      launch = createTransferLaunch(this.state, target, this.prediction ?? undefined, `payload-${this.nextPayloadId++}`);
     } catch (error) {
       if (error instanceof TransferSolveFailure) {
-        this.message = `Admiral Voss: No usable release window. ${formatSolveFailure(error)} ${formatTimingEstimateForFailure(this.state, target)}`;
+        this.message = 'Admiral Voss: No usable release window within one orbit. Wait for another alignment.';
         return;
       }
       throw error;
     }
-    const payload = launch.state.payloads[0];
+    this.awardFirstLaunch();
     this.state = launch.state;
-    this.activeTransfer = {
-      target,
-      payload,
-      correctionMagnitude: launch.correctionMagnitude,
-      releaseSpeed: launch.releaseSpeed,
-      previousAngularError: launch.previousAngularError,
-      catchArmed: launch.catchArmed,
-      angularTravel: launch.angularTravel,
-      minCatchSeconds: launch.minCatchSeconds,
-      elapsedSeconds: 0,
-    };
+    this.flights.push(makeFlight(launch, this.prediction?.relativeCatchSpeed ?? 0));
+    this.forecast = launch.forecast;
+    this.forecastKey = '';
+    this.prediction = null;
+    this.canvas.dataset.releaseMilliseconds = (performance.now() - releaseStarted).toFixed(2);
+    this.refreshPrediction();
+
     this.message = `Admiral Voss: ${target.label}. Correction ${launch.correctionMagnitude.toFixed(2)} m/s.`;
   }
 
   private readonly tick = (timestamp: number): void => {
-    const dt = Math.min((timestamp - this.lastTimestamp) / 1000, 0.05);
+    const dt = Math.max(0, Math.min((timestamp - this.lastTimestamp) / 1000, 0.05));
     this.lastTimestamp = timestamp;
     this.update(dt);
     this.render();
@@ -321,105 +358,130 @@ export class BeanstalkConductorGame {
   };
 
   private update(dt: number): void {
-    if (this.gameOver) {
-      return;
-    }
-
-    if (this.activeTransfer) {
-      this.advanceActiveTransfer(dt);
-      return;
-    }
-
-    this.state = this.stepState(dt * NORMAL_TIME_SCALE * this.speedMultiplier);
-    this.checkInfrastructureCollision();
-  }
-
-  private advanceActiveTransfer(dt: number): void {
-    if (!this.activeTransfer) {
-      return;
-    }
-    let remaining = dt * TRANSFER_TIME_SCALE * this.speedMultiplier;
-    while (this.activeTransfer && remaining > 0) {
-      const step = Math.min(MAX_SIM_STEP_SECONDS, remaining);
-      this.state = {
-        ...this.state,
-        payloads: [this.activeTransfer.payload],
-      };
-      this.state = stepSystem(this.state, step);
-      const payload = this.state.payloads[0];
-      const currentAngularError = getAngularCatchError(this.state, this.activeTransfer.target);
-      const angularTravel: number = this.activeTransfer.target.destinationKind === 'planet-disposal'
-        ? this.activeTransfer.angularTravel
-        : this.activeTransfer.angularTravel
-          + Math.abs(signedAngularDelta(this.activeTransfer.previousAngularError, currentAngularError));
-      const passedCatchAngle = didPassCatchAngle(this.activeTransfer.previousAngularError, currentAngularError);
-      const caught = this.activeTransfer.target.destinationKind === 'planet-disposal'
-        ? this.activeTransfer.previousAngularError > 0 && currentAngularError <= 0
-        : this.activeTransfer.elapsedSeconds >= this.activeTransfer.minCatchSeconds
-          && this.activeTransfer.catchArmed
-          && passedCatchAngle;
-      const catchArmed: boolean = this.activeTransfer.catchArmed
-        || this.activeTransfer.target.destinationKind === 'planet-disposal'
-        || (
-          this.activeTransfer.elapsedSeconds > 0.15
-          && Math.abs(currentAngularError) >= CATCH_ARM_ANGLE_RAD
-        );
-      this.activeTransfer = {
-        ...this.activeTransfer,
-        payload,
-        previousAngularError: currentAngularError,
-        catchArmed,
-        angularTravel,
-        elapsedSeconds: this.activeTransfer.elapsedSeconds + step,
-      };
-      if (caught) {
-        const resolved = resolveCaughtTransfer(
-          this.state,
-          this.activeTransfer.target,
-          this.activeTransfer.correctionMagnitude,
-          this.activeTransfer.releaseSpeed,
-        );
-        this.state = resolved.state;
-        this.moneyVBucks -= resolved.costVBucks;
-        this.message = `Admiral Voss: ${resolved.message} Release speed ${resolved.releaseSpeed.toFixed(2)} m/s. Catch speed ${resolved.relativeCatchSpeed.toFixed(2)} m/s. Altitude error ${resolved.altitudeError.toFixed(2)}.`;
-        const caughtTarget = this.activeTransfer.target;
-        this.activeTransfer = null;
-        if (caughtTarget.destinationKind) {
-          this.selectedIndex = 0;
-          this.selectedTransferKey = null;
-        } else {
-          this.selectOpportunityForMass(caughtTarget.targetBarbellId, caughtTarget.targetEndpoint, caughtTarget.kind);
-        }
-      }
-      if (
-        this.activeTransfer
-        && this.activeTransfer.target.destinationKind !== 'planet-disposal'
-        && this.activeTransfer.angularTravel >= MAX_TRANSFER_ANGULAR_TRAVEL_RAD
-      ) {
-        this.state = {
-          ...this.state,
-          payloads: [],
-        };
-        this.message = 'Admiral Voss: Transfer missed the first angular crossing. Payload tracking aborted before another orbit.';
-        this.activeTransfer = null;
+    if (this.gameOver || (this.giveUpDialog && !this.giveUpDialog.hidden)) return;
+    this.accumulator += dt * NORMAL_TIME_SCALE * this.speedMultiplier;
+    while (this.accumulator >= PHYSICS_STEP && !this.gameOver) {
+      this.accumulator -= PHYSICS_STEP;
+      this.ensureForecast();
+      if (!this.forecast) break;
+      const result = advanceTraffic(this.state, this.forecast, this.flights, PHYSICS_STEP);
+      this.state = result.state;
+      this.forecast = result.forecast;
+      this.flights = result.flights;
+      this.moneyVBucks -= result.costVBucks;
+      if (result.messages.length) {
+        this.message = `Admiral Voss: ${result.messages.join(' ')}`;
+        this.prediction = null;
       }
       this.checkInfrastructureCollision();
-      remaining -= step;
+    }
+    if (!this.gameOver) this.refreshPrediction();
+  }
+
+  private ensureForecast(): void {
+    const transfers = availableTrafficTransfers(this.state, this.flights);
+    this.reconcileSelectedTransfer(transfers);
+    const selected = transfers[this.selectedIndex];
+    if (!selected) {
+      if (!this.forecast) this.forecast = new WorldForecast(this.state, this.flights[0]?.launch.forecast.horizon ?? 30);
+      return;
+    }
+    const key = `${selected.sourceBarbellId}:${selected.targetBarbellId}`;
+    if (!this.forecast || key !== this.forecastKey) {
+      const horizon = transferHorizon(this.state, selected);
+      if (!Number.isFinite(horizon)) {
+        this.message = 'Admiral Voss: A tether has escaped its bound orbit. Abandon ship.';
+        this.gameOver = true;
+        return;
+      }
+      this.forecast = new WorldForecast(this.state, horizon);
+      this.forecastKey = key;
+      this.prediction = null;
     }
   }
 
-  private stepState(dt: number): BeanstalkSystemState {
-    let remaining = dt;
-    let current = this.state;
-    while (remaining > 0) {
-      const step = Math.min(MAX_SIM_STEP_SECONDS, remaining);
-      current = stepSystem(current, step);
-      remaining -= step;
+  private refreshPrediction(): void {
+    this.ensureForecast();
+    const transfers = availableTrafficTransfers(this.state, this.flights);
+    this.reconcileSelectedTransfer(transfers);
+    const selected = transfers[this.selectedIndex];
+    if (!selected || selected.mode === 'cross-tether' || !this.forecast || this.gameOver) { this.prediction = null; return; }
+    const key = `${selected.sourceBarbellId}:${selected.sourceEndpoint}:${selected.targetBarbellId}:${selected.targetEndpoint}:${selected.kind}`;
+    if (key === this.predictionKey && this.prediction?.releaseTimeSeconds === this.state.timeSeconds) return;
+    const seed = key === this.predictionKey ? this.prediction ?? undefined : undefined;
+    this.prediction = solveTransferCorrection(this.state, selected, { forecast: this.forecast, seed });
+    this.predictionKey = key;
+  }
+
+  private drawOrbitPreview(ctx: CanvasRenderingContext2D, center: Vec2, scale: number): void {
+    const selected = availableTrafficTransfers(this.state, this.flights)[this.selectedIndex];
+    const solution = this.prediction;
+    const previews = this.flights.map(({ launch }) => ({ payload: launch.initialPayload, flight: launch.catchElapsedSeconds,
+      release: launch.releaseTimeSeconds, target: launch.target, forecast: launch.forecast, active: true }));
+    if (selected && solution?.converged && this.forecast) previews.push({
+      payload: createPayloadFromSourceState('preview', selected, getTransferSourceState(this.state, selected), solution.deltaVelocity),
+      flight: solution.catchElapsedSeconds!, release: this.state.timeSeconds, target: selected, forecast: this.forecast, active: false,
+    });
+    for (const preview of previews) {
+      const { payload, flight, release, target, forecast, active } = preview;
+      const arrival = release + flight;
+      const remaining = Math.max(0, arrival - this.state.timeSeconds);
+      const mu = this.state.gravitationalParameter;
+      const period = orbitalPeriod(payload, mu);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = active ? 0.45 : 1;
+      const drawArc = (duration: number, color: string, width: number) => {
+        ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash([1, 7]);
+        for (let i = 0; i <= 160; i++) {
+          const point = worldToCanvas(propagateKepler(payload, mu, duration * i / 160).position, center, scale);
+          if (i === 0) ctx.moveTo(point.x, point.y); else ctx.lineTo(point.x, point.y);
+        }
+        ctx.stroke();
+      };
+      drawArc(Number.isFinite(period) ? period : flight, '#ffffff25', 1);
+      drawArc(flight, payload.kind === 'upmass' ? '#7dd3fc' : '#f59e0b', 2.5);
+      if (!active && target.destinationKind !== 'planet-disposal') {
+        ctx.strokeStyle = '#eac460'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 6]); ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const future = forecast.sample(this.state.timeSeconds + remaining * i / 80);
+          const position = target.destinationKind === 'fleet-central' ? getFleetCentralState(future).position
+            : future.barbells.find(b => b.id === target.targetBarbellId)!.center;
+          const point = worldToCanvas(position, center, scale);
+          if (i === 0) ctx.moveTo(point.x, point.y); else ctx.lineTo(point.x, point.y);
+        }
+        ctx.stroke();
+        const future = forecast.sample(arrival);
+        const barbell = future.barbells.find(b => b.id === target.targetBarbellId);
+        if (barbell) {
+          const a = worldToCanvas(getEndpointState(barbell, 'inner').position, center, scale);
+          const b = worldToCanvas(getEndpointState(barbell, 'outer').position, center, scale);
+          ctx.setLineDash([3, 3]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+          ctx.setLineDash([]);
+          for (const point of [a,b]) { ctx.beginPath(); ctx.arc(point.x,point.y,6,0,Math.PI*2); ctx.stroke(); }
+        }
+      }
+      const catchPoint = worldToCanvas(propagateKepler(payload,mu,flight).position,center,scale);
+      ctx.setLineDash([]); ctx.strokeStyle = '#eac460'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(catchPoint.x,catchPoint.y,10,0,Math.PI*2); ctx.stroke();
+      if (!active) {
+        const label = `${target.destinationKind === 'planet-disposal' ? 'Impact' : 'Meet here'} in ${remaining.toFixed(1)} s`;
+        ctx.font = '12px system-ui'; ctx.lineWidth = 4; ctx.strokeStyle = '#050709';
+        ctx.strokeText(label,catchPoint.x+14,catchPoint.y-12); ctx.fillStyle = '#eac460'; ctx.fillText(label,catchPoint.x+14,catchPoint.y-12);
+      }
+      ctx.restore();
     }
-    return current;
   }
 
   private render(): void {
+    this.displayState = this.state;
+    if (!this.gameOver && this.forecast) {
+      const nextCatch = Math.min(...this.flights.map(f => f.launch.releaseTimeSeconds + f.launch.catchElapsedSeconds));
+      const time = Math.min(this.state.timeSeconds + Math.max(0, Math.min(this.accumulator, PHYSICS_STEP)), nextCatch);
+      this.displayState = this.forecast.sample(time);
+      this.displayState.payloads = this.flights.map(({ launch }) => ({ ...launch.initialPayload,
+        ...propagateKepler(launch.initialPayload, this.state.gravitationalParameter, time - launch.releaseTimeSeconds) }));
+    }
     const width = this.canvas.clientWidth;
     const height = this.canvas.clientHeight;
     const ctx = this.context;
@@ -432,6 +494,7 @@ export class BeanstalkConductorGame {
     this.drawPlanet(ctx, center, scale);
     this.drawFleetCentral(ctx, center, scale);
     this.drawSourceMasses(ctx, center, scale);
+    this.drawOrbitPreview(ctx, center, scale);
     this.drawBarbells(ctx, center, scale);
     this.drawPayloads(ctx, center, scale);
     if (this.gameOver) {
@@ -446,7 +509,7 @@ export class BeanstalkConductorGame {
       return;
     }
     this.gameOver = true;
-    this.activeTransfer = null;
+    this.flights = [];
     if (collision.kind === 'planet') {
       this.message = `Admiral Voss: ${collision.barbellId} has intersected Civic Prime. Run ended.`;
       this.achievementUnlocker?.('tether-hit-civic-prime');
@@ -459,7 +522,7 @@ export class BeanstalkConductorGame {
   }
 
   private drawPlanet(ctx: CanvasRenderingContext2D, center: Vec2, scale: number): void {
-    const radius = this.state.planetRadius * scale;
+    const radius = this.displayState.planetRadius * scale;
     ctx.save();
     ctx.translate(center.x, center.y);
     if (this.civicPrimeImage.complete && this.civicPrimeImage.naturalWidth > 0) {
@@ -476,11 +539,12 @@ export class BeanstalkConductorGame {
       ctx.fill();
     }
     this.drawSurfaceCannon(ctx, scale);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.fillText('1', radius+10, 18);
     ctx.restore();
   }
 
   private drawSurfaceCannon(ctx: CanvasRenderingContext2D, scale: number): void {
-    const radius = this.state.planetRadius * scale;
+    const radius = this.displayState.planetRadius * scale;
     ctx.save();
     ctx.rotate(-75 * (Math.PI / 180));
     ctx.translate(radius - 5 * scale, 0);
@@ -493,8 +557,8 @@ export class BeanstalkConductorGame {
 
   private drawFleetCentral(ctx: CanvasRenderingContext2D, center: Vec2, scale: number): void {
     const station = getFleetCentralState({
-      timeSeconds: this.state.timeSeconds,
-      gravitationalParameter: this.state.gravitationalParameter,
+      timeSeconds: this.displayState.timeSeconds,
+      gravitationalParameter: this.displayState.gravitationalParameter,
     });
     const point = worldToCanvas(station.position, center, scale);
     const angle = Math.atan2(station.position.y, station.position.x);
@@ -522,15 +586,15 @@ export class BeanstalkConductorGame {
     ctx.fillStyle = '#dbeafe';
     ctx.font = '11px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Fleet Central', 0, -14);
+    ctx.fillText('8 · Fleet Central', 0, -14);
     ctx.restore();
   }
 
   private drawBarbells(ctx: CanvasRenderingContext2D, center: Vec2, scale: number): void {
-    const transfers = getAvailableTransfers(this.state);
+    const transfers = availableTrafficTransfers(this.state, this.flights);
     this.reconcileSelectedTransfer(transfers);
-    const selected = this.activeTransfer ? undefined : transfers[this.selectedIndex];
-    for (const barbell of this.state.barbells) {
+    const selected = transfers[this.selectedIndex];
+    for (const barbell of this.displayState.barbells) {
       const inner = getEndpointState(barbell, 'inner');
       const outer = getEndpointState(barbell, 'outer');
       const innerPoint = worldToCanvas(inner.position, center, scale);
@@ -543,6 +607,12 @@ export class BeanstalkConductorGame {
       ctx.stroke();
       this.drawEndpoint(ctx, innerPoint, inner.fill.upmassTons, inner.fill.downmassTons);
       this.drawEndpoint(ctx, outerPoint, outer.fill.upmassTons, outer.fill.downmassTons);
+      ctx.font = 'bold 12px system-ui'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#050709'; ctx.lineWidth = 3;
+      for (const [endpoint, point] of [['inner',innerPoint],['outer',outerPoint]] as const) {
+        const label = String(this.locationNumber(barbell.id, endpoint));
+        const offset = endpoint === 'inner' ? -16 : 16;
+        ctx.strokeText(label,point.x+9,point.y+offset); ctx.fillText(label,point.x+9,point.y+offset);
+      }
       this.drawSelectionMarker(ctx, selected, barbell.id, 'inner', innerPoint, inner.fill.upmassTons, inner.fill.downmassTons);
       this.drawSelectionMarker(ctx, selected, barbell.id, 'outer', outerPoint, outer.fill.upmassTons, outer.fill.downmassTons);
     }
@@ -574,7 +644,7 @@ export class BeanstalkConductorGame {
   }
 
   private drawPayloads(ctx: CanvasRenderingContext2D, center: Vec2, scale: number): void {
-    for (const payload of this.state.payloads) {
+    for (const payload of this.displayState.payloads) {
       const point = worldToCanvas(payload.position, center, scale);
       ctx.beginPath();
       ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
@@ -593,8 +663,8 @@ export class BeanstalkConductorGame {
     }
 
     const station = getFleetCentralState({
-      timeSeconds: this.state.timeSeconds,
-      gravitationalParameter: this.state.gravitationalParameter,
+      timeSeconds: this.displayState.timeSeconds,
+      gravitationalParameter: this.displayState.gravitationalParameter,
     });
     const fleet = worldToCanvas(station.position, center, scale);
     if (!this.isActiveSourceLaunch('fleet-central-downmass-source', 'downmass')) {
@@ -606,8 +676,7 @@ export class BeanstalkConductorGame {
   }
 
   private isActiveSourceLaunch(sourceBarbellId: string, kind: 'upmass' | 'downmass'): boolean {
-    return this.activeTransfer?.target.sourceBarbellId === sourceBarbellId
-      && this.activeTransfer.target.kind === kind;
+    return this.flights.some(f => f.launch.target.sourceBarbellId === sourceBarbellId && f.launch.target.kind === kind);
   }
 
   private drawSelectionMarker(
@@ -692,8 +761,8 @@ export class BeanstalkConductorGame {
       return this.surfaceLauncherPosition();
     }
     return getFleetCentralState({
-      timeSeconds: this.state.timeSeconds,
-      gravitationalParameter: this.state.gravitationalParameter,
+      timeSeconds: this.displayState.timeSeconds,
+      gravitationalParameter: this.displayState.gravitationalParameter,
     }).position;
   }
 
@@ -706,7 +775,7 @@ export class BeanstalkConductorGame {
     endpoint: 'inner' | 'outer',
     kind: 'upmass' | 'downmass',
   ): void {
-    const transfers = getAvailableTransfers(this.state);
+    const transfers = availableTrafficTransfers(this.state, this.flights);
     const index = transfers.findIndex(transfer => (
       transfer.kind === kind
       && transfer.sourceBarbellId === barbellId
@@ -730,7 +799,7 @@ export class BeanstalkConductorGame {
   }
 
   private updateDisplays(): void {
-    const transfers = getAvailableTransfers(this.state);
+    const transfers = availableTrafficTransfers(this.state, this.flights);
     this.reconcileSelectedTransfer(transfers);
     const selected = transfers[this.selectedIndex];
     if (this.statsDisplay) {
@@ -740,17 +809,26 @@ export class BeanstalkConductorGame {
       ].join('\n');
     }
     if (this.selectionDisplay) {
-      this.selectionDisplay.textContent = this.activeTransfer
-        ? `Selection: paused`
-        : selected
+      this.selectionDisplay.textContent = selected
           ? `Selection: ${selected.label} | ${selected.massTons.toFixed(0)} tons`
           : 'Selection: no legal transfer';
     }
-    if (this.timingDisplay) {
-      this.updateTimingDisplay(selected);
+    if (this.timingDisplay) this.updateTimingDisplay(selected);
+    if (this.releaseButton) {
+      this.releaseButton.disabled = this.gameOver || !selected || (selected.mode !== 'cross-tether' && !this.prediction?.converged);
+      this.releaseButton.textContent = selected?.mode === 'cross-tether' ? 'Move across tether' : 'Release · Enter / Space';
+    }
+    for (const button of this.transferControls?.querySelectorAll<HTMLButtonElement>('button[data-location]') ?? []) {
+      const location = Number(button.dataset.location);
+      const kind = button.dataset.kind;
+      const option = transfers.find(t => this.locationNumber(t.sourceBarbellId,t.sourceEndpoint) === location && t.kind === kind);
+      button.disabled = !option || this.gameOver;
+      button.setAttribute('aria-pressed', String(!!option && option === selected));
+      button.title = option ? option.label : 'Empty, occupied, or reserved until catch';
     }
     if (this.transferBannerDisplay) {
-      this.transferBannerDisplay.hidden = !this.activeTransfer;
+      this.transferBannerDisplay.hidden = this.flights.length === 0;
+      this.transferBannerDisplay.textContent = `${this.flights.length} in flight · other tethers remain available`;
     }
     if (this.admiralDisplay) {
       this.admiralDisplay.textContent = this.message.replace(/^Admiral Voss:\s*/, '');
@@ -767,24 +845,32 @@ export class BeanstalkConductorGame {
     if (!this.timingDisplay) {
       return;
     }
-    if (this.activeTransfer || !selected) {
-      this.timingDisplay.textContent = 'Timing: --';
+    if (!selected) {
+      this.timingDisplay.textContent = 'Tethers reserved until catch.';
       this.timingDisplay.style.setProperty('--beanstalk-timing-quality', '0');
       this.timingDisplay.classList.add('beanstalk-timing-unavailable');
       return;
     }
-    const estimate = estimateTransferTiming(this.state, selected);
-    if (!estimate?.supported) {
-      this.timingDisplay.textContent = 'Timing: --';
-      this.timingDisplay.style.setProperty('--beanstalk-timing-quality', '0');
-      this.timingDisplay.classList.add('beanstalk-timing-unavailable');
+    if (selected.mode === 'cross-tether') {
+      this.timingDisplay.textContent = 'Tether shift ready';
       return;
     }
-    this.timingDisplay.classList.remove('beanstalk-timing-unavailable');
-    this.timingDisplay.style.setProperty('--beanstalk-timing-quality', estimate.quality.toFixed(3));
-    this.timingDisplay.textContent = estimate.quality > 0
-      ? `Timing: ${(estimate.quality * 100).toFixed(0)}% | ideal in ${estimate.nextIdealReleaseSeconds.toFixed(1)} s`
-      : `Timing: X | ideal in ${estimate.nextIdealReleaseSeconds.toFixed(1)} s`;
+    const solution = this.prediction;
+    const ready = solution?.converged === true;
+    this.timingDisplay.classList.toggle('beanstalk-timing-unavailable', !ready);
+    if (!ready) {
+      this.timingDisplay.textContent = 'No intercept this orbit — wait for a release window.';
+      return;
+    }
+    const source = getTransferSourceState(this.state, selected);
+    const payload = createPayloadFromSourceState('preview', selected, source, solution.deltaVelocity);
+    const cost = quoteTransferCost(selected, solution.correctionMagnitude, solution.relativeCatchSpeed ?? 0);
+    const disposal = selected.destinationKind === 'planet-disposal';
+    const arrivalSpeed = disposal ? length(propagateKepler(payload, this.state.gravitationalParameter, solution.catchElapsedSeconds!).velocity) : solution.relativeCatchSpeed ?? 0;
+    this.timingDisplay.textContent = `Throw Δv ${solution.scalarCorrection >= 0 ? '+' : ''}${solution.scalarCorrection.toFixed(2)} m/s
+Release speed ${length(payload.velocity).toFixed(2)} m/s
+${disposal ? 'Impact' : 'Catch'} ${arrivalSpeed.toFixed(2)} m/s · in ${solution.catchElapsedSeconds!.toFixed(1)} s
+${cost < 0 ? 'Net earns' : 'Total cost'} ${Math.abs(cost)} vBucks`;
   }
 
   private getAdmiralPortraitUrl(): string {
@@ -878,52 +964,4 @@ function worldToCanvas(position: Vec2, center: Vec2, scale: number): Vec2 {
 
 function imageIsReady(image: HTMLImageElement): boolean {
   return image.complete && image.naturalWidth > 0;
-}
-
-function formatSolveFailure(error: TransferSolveFailure): string {
-  const result = error.solveResult;
-  if (!result) {
-    return `Solver reason: ${error.reason}.`;
-  }
-  const parts = [
-    `Solver reason: ${error.reason}.`,
-    `Best release speed adjustment ${formatMaybeFinite(result.scalarCorrection)} m/s.`,
-  ];
-  if (result.scalarBounds) {
-    parts.push(`Allowed adjustment ${result.scalarBounds.low.toFixed(2)}..${result.scalarBounds.high.toFixed(2)} m/s.`);
-  }
-  if (result.boundEvaluations) {
-    parts.push(
-      `Altitude error at low bound ${formatMaybeFinite(result.boundEvaluations.low.altitudeError)}.`,
-      `Altitude error at high bound ${formatMaybeFinite(result.boundEvaluations.high.altitudeError)}.`,
-    );
-    if (!result.boundEvaluations.bracketsRoot) {
-      parts.push('No bisection: no continuous catching interval brackets zero altitude error.');
-    }
-  } else if (Number.isFinite(result.missDistance)) {
-    parts.push(`Best altitude error ${result.missDistance.toFixed(2)}.`);
-  }
-  if (result.iterations > 0) {
-    parts.push(`Bisection iterations ${result.iterations}.`);
-  }
-  return parts.join(' ');
-}
-
-function formatTimingEstimateForFailure(state: BeanstalkSystemState, target: TransferOpportunity): string {
-  const estimate = estimateTransferTiming(state, target);
-  if (!estimate) {
-    return 'Timing estimate: unsupported.';
-  }
-  if (!estimate.supported) {
-    return `Timing estimate: ${estimate.reason}.`;
-  }
-  return [
-    `Simple timing bar ${(estimate.quality * 100).toFixed(0)}%.`,
-    `Timing angle error ${estimate.phaseErrorRad.toFixed(3)} rad.`,
-    `Next simple ideal ${estimate.nextIdealReleaseSeconds.toFixed(1)} s.`,
-  ].join(' ');
-}
-
-function formatMaybeFinite(value: number): string {
-  return Number.isFinite(value) ? value.toFixed(2) : 'no angular crossing';
 }

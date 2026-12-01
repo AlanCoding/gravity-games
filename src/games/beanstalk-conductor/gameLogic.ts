@@ -1,16 +1,17 @@
+import { WorldForecast, transferHorizon } from './physics/forecast';
+import { propagateKepler } from './physics/kepler';
 import {
   type BeanstalkSystemState,
   type EndpointKey,
   type Vec2,
+  type PayloadState,
   attachPayloadToEndpoint,
   cloneSystem,
-  cross,
-  detachEndpointMassAsPayload,
   dot,
+  detachEndpointMassAsPayload,
   getEndpointState,
   length,
   moveFillAcrossBarbell,
-  stepSystem,
   sub,
 } from './physics/model';
 import {
@@ -47,11 +48,11 @@ export type TransferLaunch = {
   target: TransferTarget;
   correctionMagnitude: number;
   releaseSpeed: number;
-  previousAngularError: number;
-  catchArmed: boolean;
-  angularTravel: number;
-  minCatchSeconds: number;
   elapsedSeconds: number;
+  forecast: WorldForecast;
+  initialPayload: PayloadState;
+  releaseTimeSeconds: number;
+  catchElapsedSeconds: number;
 };
 
 export type TransferAvailabilityIssue = {
@@ -66,8 +67,6 @@ const FLEET_CENTRAL_TARGET_ID = 'fleet-central';
 const PLANET_DISPOSAL_TARGET_ID = 'civic-prime-disposal';
 const UPMASS_REVENUE_PER_TON = 500;
 const FLEET_CENTRAL_COLLISION_RADIUS = 10;
-const CATCH_ARM_ANGLE_RAD = 0.015;
-const MAX_TRANSFER_ANGULAR_TRAVEL_RAD = Math.PI * 2;
 
 export type InfrastructureCollision = {
   kind: 'planet' | 'fleet-central';
@@ -257,7 +256,7 @@ export function resolveTransfer(
   }
 
   const launch = createTransferLaunch(state, target);
-  const caught = simulateToAngularCatch(launch);
+  const caught = simulateToCatch(launch);
   return resolveCaughtTransfer(caught.state, target, launch.correctionMagnitude, launch.releaseSpeed);
 }
 
@@ -294,12 +293,12 @@ function isSourceLoad(target: TransferTarget): boolean {
 export function createTransferLaunch(
   state: BeanstalkSystemState,
   target: TransferTarget,
+  prediction?: TransferSolveResult,
+  payloadId = 'active-payload',
 ): TransferLaunch {
   const launchState = cloneSystem(state);
-  const targetPosition = target.destinationKind === 'planet-disposal'
-    ? null
-    : getTargetPosition(launchState, target);
-  const solved = solveTransferCorrection(state, target);
+  const solved = prediction ?? solveTransferCorrection(state, target);
+  if (solved.releaseTimeSeconds !== state.timeSeconds) throw new Error('Stale firing solution.');
   if (!solved.converged) {
     throw new TransferSolveFailure(solved.failureReason ?? 'unknown', solved);
   }
@@ -314,28 +313,26 @@ export function createTransferLaunch(
       endpoint: target.sourceEndpoint,
       kind: target.kind,
       massTons: target.massTons,
-      payloadId: 'active-payload',
+      payloadId,
       deltaVelocity: solved.deltaVelocity,
     });
     replaceBarbell(launchState, detached.barbell);
-    launchState.payloads = [detached.payload];
+    launchState.payloads.push(detached.payload);
   } else {
-    launchState.payloads = [createPayloadFromSourceState('active-payload', target, source, solved.deltaVelocity)];
+    launchState.payloads.push(createPayloadFromSourceState(payloadId, target, source, solved.deltaVelocity));
   }
 
-  const previousAngularError = target.destinationKind === 'planet-disposal'
-    ? length(launchState.payloads[0].position) - launchState.planetRadius
-    : angularErrorBetween(launchState.payloads[0].position, targetPosition!);
+  const payload = launchState.payloads.find(p => p.id === payloadId)!;
   return {
     state: launchState,
     target,
     correctionMagnitude: solved.correctionMagnitude,
-    releaseSpeed: length(launchState.payloads[0].velocity),
-    previousAngularError,
-    catchArmed: target.destinationKind === 'planet-disposal' || Math.abs(previousAngularError) >= CATCH_ARM_ANGLE_RAD,
-    angularTravel: 0,
-    minCatchSeconds: solved.minCatchSeconds,
+    releaseSpeed: length(payload.velocity),
     elapsedSeconds: 0,
+    forecast: new WorldForecast(launchState, solved.horizonSeconds ?? transferHorizon(state, target)),
+    initialPayload: payload,
+    releaseTimeSeconds: state.timeSeconds,
+    catchElapsedSeconds: solved.catchElapsedSeconds!,
   };
 }
 
@@ -343,57 +340,27 @@ export function stepTransferToCatch(
   launch: TransferLaunch,
   dt: number,
 ): { launch: TransferLaunch; caught: boolean; missed: boolean } {
-  const nextState = stepSystem(launch.state, dt);
-  const currentAngularError = getCatchError(nextState, launch.target);
-  const angularTravel = launch.target.destinationKind === 'planet-disposal'
-    ? launch.angularTravel
-    : launch.angularTravel + Math.abs(signedAngularDelta(launch.previousAngularError, currentAngularError));
-  const catchArmed = launch.catchArmed
-    || launch.target.destinationKind === 'planet-disposal'
-    || Math.abs(currentAngularError) >= CATCH_ARM_ANGLE_RAD;
-  const passedCatchAngle = didPassCatchAngle(launch.previousAngularError, currentAngularError);
-  const caught = launch.target.destinationKind === 'planet-disposal'
-    ? launch.previousAngularError > 0 && currentAngularError <= 0
-    : launch.elapsedSeconds >= launch.minCatchSeconds
-      && launch.catchArmed
-      && passedCatchAngle;
-  return {
-    launch: {
-      ...launch,
-      state: nextState,
-      previousAngularError: currentAngularError,
-      catchArmed,
-      angularTravel,
-      elapsedSeconds: launch.elapsedSeconds + dt,
-    },
-    caught,
-    missed: !caught
-      && launch.target.destinationKind !== 'planet-disposal'
-      && angularTravel >= MAX_TRANSFER_ANGULAR_TRAVEL_RAD,
-  };
+  const elapsed = Math.min(launch.catchElapsedSeconds, launch.elapsedSeconds + dt);
+  const time = launch.releaseTimeSeconds + elapsed;
+  while (launch.forecast.current.timeSeconds + launch.forecast.dt <= time + 1e-9) launch.forecast.advance();
+  const nextState = launch.forecast.sample(time);
+  nextState.payloads = [{ ...launch.initialPayload, ...propagateKepler(launch.initialPayload, nextState.gravitationalParameter, elapsed) }];
+  const due = elapsed >= launch.catchElapsedSeconds - 1e-8;
+  const distance = launch.target.destinationKind === 'planet-disposal'
+    ? Math.abs(length(nextState.payloads[0].position) - nextState.planetRadius)
+    : length(sub(nextState.payloads[0].position, getTargetPosition(nextState, launch.target)));
+  return { launch: { ...launch, state: nextState, elapsedSeconds: elapsed },
+    caught: due && distance <= 0.01, missed: due && distance > 0.01 };
 }
 
-export function simulateToAngularCatch(
-  launch: TransferLaunch,
-  options?: {
-    dt?: number;
-    maxSeconds?: number;
-  },
-): TransferLaunch {
-  const dt = options?.dt ?? 0.05;
-  const maxSeconds = options?.maxSeconds ?? launch.target.durationSeconds * 20;
-  let elapsed = 0;
+export function simulateToCatch(launch: TransferLaunch, options?: { dt?: number; maxSeconds?: number }): TransferLaunch {
+  const maxSeconds = Math.min(options?.maxSeconds ?? launch.catchElapsedSeconds, launch.forecast.horizon);
   let current = launch;
-  while (elapsed < maxSeconds) {
-    const stepped = stepTransferToCatch(current, Math.min(dt, maxSeconds - elapsed));
-    current = stepped.launch;
-    elapsed += dt;
-    if (stepped.caught) {
-      return current;
-    }
-    if (stepped.missed) {
-      throw new TransferSolveFailure('no-angular-crossing');
-    }
+  while (current.elapsedSeconds < maxSeconds - 1e-9) {
+    const result = stepTransferToCatch(current, Math.min(options?.dt ?? 0.05, maxSeconds-current.elapsedSeconds));
+    current=result.launch;
+    if(result.caught)return current;
+    if(result.missed)break;
   }
   throw new TransferSolveFailure('no-angular-crossing');
 }
@@ -403,8 +370,10 @@ export function resolveCaughtTransfer(
   target: TransferTarget,
   correctionMagnitude: number,
   releaseSpeed: number,
+  payloadId = 'active-payload',
+  promisedCost?: number,
 ): TransferResolution {
-  const payload = state.payloads.find(candidate => candidate.id === 'active-payload');
+  const payload = state.payloads.find(candidate => candidate.id === payloadId);
   if (!payload) {
     throw new Error('Caught transfer needs active payload.');
   }
@@ -417,8 +386,8 @@ export function resolveCaughtTransfer(
     const relativeCatchSpeed = length(sub(payload.velocity, station.velocity));
     const altitudeError = length(payload.position) - length(station.position);
     const resolvedState = cloneSystem(state);
-    resolvedState.payloads = resolvedState.payloads.filter(candidate => candidate.id !== 'active-payload');
-    const correctionCost = Math.round(correctionMagnitude * target.massTons);
+    resolvedState.payloads = resolvedState.payloads.filter(candidate => candidate.id !== payloadId);
+    const correctionCost = promisedCost === undefined ? Math.round(correctionMagnitude * target.massTons) : promisedCost + (target.destinationKind === 'fleet-central' ? target.massTons * UPMASS_REVENUE_PER_TON : 0);
     const revenue = target.massTons * UPMASS_REVENUE_PER_TON;
     return {
       state: resolvedState,
@@ -434,15 +403,15 @@ export function resolveCaughtTransfer(
 
   if (target.destinationKind === 'planet-disposal') {
     const resolvedState = cloneSystem(state);
-    resolvedState.payloads = resolvedState.payloads.filter(candidate => candidate.id !== 'active-payload');
-    const correctionCost = Math.round(correctionMagnitude * target.massTons);
+    resolvedState.payloads = resolvedState.payloads.filter(candidate => candidate.id !== payloadId);
+    const correctionCost = promisedCost ?? Math.round(correctionMagnitude * target.massTons);
     return {
       state: resolvedState,
       costVBucks: correctionCost,
       correctionMagnitude,
       releaseSpeed,
       deliveredTons: target.massTons,
-      relativeCatchSpeed: 0,
+      relativeCatchSpeed: length(payload.velocity),
       altitudeError: length(payload.position) - state.planetRadius,
       message: `Downmass disposed on Civic Prime: ${target.massTons.toFixed(0)} tons, -${correctionCost} vBucks.`,
     };
@@ -455,21 +424,12 @@ export function resolveCaughtTransfer(
 
   const targetEndpoint = getEndpointState(targetBarbell, target.targetEndpoint);
   const relativeCatchSpeed = length(sub(payload.velocity, targetEndpoint.velocity));
-  const targetPosition = target.sourceBarbellId === FLEET_CENTRAL_SOURCE_ID
-    ? targetBarbell.center
-    : targetEndpoint.position;
+  const targetPosition = targetEndpoint.position;
   const altitudeError = length(payload.position) - length(targetPosition);
   const resolvedState = cloneSystem(state);
-  resolvedState.payloads = resolvedState.payloads.filter(candidate => candidate.id !== 'active-payload');
+  resolvedState.payloads = resolvedState.payloads.filter(candidate => candidate.id !== payloadId);
   if (isSourceLoad(target)) {
-    replaceBarbell(resolvedState, moveEndpointFill({
-      state: resolvedState,
-      barbellId: target.targetBarbellId,
-      endpoint: target.targetEndpoint,
-      direction: 1,
-      kind: target.kind,
-      massTons: target.massTons,
-    }));
+    replaceBarbell(resolvedState, attachPayloadToEndpoint({ barbell: targetBarbell, endpoint: target.targetEndpoint, payload }));
     return {
       state: resolvedState,
       costVBucks: 0,
@@ -489,7 +449,7 @@ export function resolveCaughtTransfer(
 
   const correctionCost = Math.round(correctionMagnitude * target.massTons);
   const catchCost = Math.round(relativeCatchSpeed * target.massTons);
-  const costVBucks = correctionCost + catchCost;
+  const costVBucks = promisedCost ?? correctionCost + catchCost;
   return {
     state: resolvedState,
     costVBucks,
@@ -500,21 +460,6 @@ export function resolveCaughtTransfer(
     altitudeError,
     message: `Transfer complete: ${target.massTons.toFixed(0)} tons moved, -${costVBucks} vBucks.`,
   };
-}
-
-export function getAngularCatchError(state: BeanstalkSystemState, target: TransferTarget): number {
-  return getCatchError(state, target);
-}
-
-export function getCatchError(state: BeanstalkSystemState, target: TransferTarget): number {
-  const payload = state.payloads.find(candidate => candidate.id === 'active-payload');
-  if (!payload) {
-    throw new Error('Catch check needs active payload.');
-  }
-  if (target.destinationKind === 'planet-disposal') {
-    return length(payload.position) - state.planetRadius;
-  }
-  return angularErrorBetween(payload.position, getTargetPosition(state, target));
 }
 
 function getTargetPosition(state: BeanstalkSystemState, target: TransferTarget): Vec2 {
@@ -528,26 +473,7 @@ function getTargetPosition(state: BeanstalkSystemState, target: TransferTarget):
   if (!targetBarbell) {
     throw new Error('Catch check needs target barbell.');
   }
-  if (target.sourceBarbellId === FLEET_CENTRAL_SOURCE_ID) {
-    return targetBarbell.center;
-  }
   return getEndpointState(targetBarbell, target.targetEndpoint).position;
-}
-
-export function didPassCatchAngle(previousError: number, currentError: number): boolean {
-  const nearCatchLine = Math.abs(previousError) < Math.PI / 2 || Math.abs(currentError) < Math.PI / 2;
-  return nearCatchLine && previousError * currentError <= 0;
-}
-
-export function signedAngularDelta(previousError: number, currentError: number): number {
-  let delta = currentError - previousError;
-  while (delta > Math.PI) {
-    delta -= Math.PI * 2;
-  }
-  while (delta < -Math.PI) {
-    delta += Math.PI * 2;
-  }
-  return delta;
 }
 
 export function detectInfrastructureCollision(state: BeanstalkSystemState): InfrastructureCollision | null {
@@ -593,10 +519,6 @@ function getTransferSourceRadius(state: BeanstalkSystemState, transfer: Transfer
   return sourceBarbell
     ? length(getEndpointState(sourceBarbell, transfer.sourceEndpoint).position)
     : Number.POSITIVE_INFINITY;
-}
-
-function angularErrorBetween(payloadPosition: { x: number; y: number }, targetPosition: { x: number; y: number }): number {
-  return Math.atan2(cross(payloadPosition, targetPosition), dot(payloadPosition, targetPosition));
 }
 
 function distancePointToSegment(point: Vec2, start: Vec2, end: Vec2): number {
@@ -655,4 +577,13 @@ function moveEndpointFill(options: {
     next[options.endpoint][key] += options.massTons;
   }
   return next;
+}
+
+/** The same price is displayed before release and booked at arrival. */
+export function quoteTransferCost(target: TransferTarget, correctionMagnitude: number, catchSpeed: number): number {
+  if (isSourceLoad(target)) return 0;
+  const releaseCost = Math.round(correctionMagnitude * target.massTons);
+  if (target.destinationKind === 'fleet-central') return releaseCost - target.massTons * UPMASS_REVENUE_PER_TON;
+  if (target.destinationKind === 'planet-disposal') return releaseCost;
+  return releaseCost + Math.round(catchSpeed * target.massTons);
 }

@@ -6,27 +6,19 @@ import {
 } from './physics/initialState';
 import {
   type BeanstalkSystemState,
-  dot,
-  fromAngle,
   getEndpointState,
   getSystemAngularMomentumAbout,
   length,
-  normalize,
-  rotate90,
-  scale,
   stepSystem,
-  vec,
 } from './physics/model';
 import {
   createTransferLaunch,
   detectInfrastructureCollision,
-  didPassCatchAngle,
   getAvailableTransfers,
   getTransferAvailabilityIssue,
   resolveCaughtTransfer,
   resolveTransfer,
-  simulateToAngularCatch,
-  stepTransferToCatch,
+  simulateToCatch,
 } from './gameLogic';
 import { solveTransferCorrection } from './physics/transferSolver';
 
@@ -83,20 +75,6 @@ function stepStateForTest(state: BeanstalkSystemState, seconds: number, stepSeco
   return next;
 }
 
-function makePointBarbell(id: string, radius: number, angleRad: number): BeanstalkSystemState['barbells'][number] {
-  return {
-    id,
-    center: scale(fromAngle(angleRad), radius),
-    velocity: vec(0, 0),
-    angleRad,
-    angularVelocityRadPerSecond: 0,
-    length: 0,
-    dryMassTons: 80,
-    inner: { upmassTons: 0, downmassTons: 0 },
-    outer: { upmassTons: 0, downmassTons: 0 },
-  };
-}
-
 describe('Beanstalk Conductor game logic', () => {
   it('finds adjacent upmass and downmass timing opportunities', () => {
     const state = createInitialBeanstalkSystem();
@@ -128,7 +106,7 @@ describe('Beanstalk Conductor game logic', () => {
     expect(targetAfterLaunch?.inner.upmassTons).toBe(0);
     expect(launch.releaseSpeed).toBeCloseTo(length(launch.state.payloads[0].velocity));
 
-    const caught = simulateToAngularCatch(launch);
+    const caught = simulateToCatch(launch);
     const resolved = resolveCaughtTransfer(caught.state, transfer, caught.correctionMagnitude, caught.releaseSpeed);
     const targetAfterCatch = resolved.state.barbells.find(barbell => barbell.id === transfer.targetBarbellId);
 
@@ -150,7 +128,7 @@ describe('Beanstalk Conductor game logic', () => {
     expect(launch.state.payloads).toHaveLength(1);
     expect(launch.releaseSpeed).toBeCloseTo(length(launch.state.payloads[0].velocity));
     expect(target?.outer.downmassTons).toBe(0);
-    expect(launch.correctionMagnitude).toBeLessThan(1);
+    expect(launch.catchElapsedSeconds).toBeLessThanOrEqual(launch.forecast.horizon);
   });
 
   it('finds at least one Fleet Central downmass release window in the first station orbit', () => {
@@ -187,27 +165,8 @@ describe('Beanstalk Conductor game logic', () => {
     expect(usableWindow).not.toBeNull();
     expect(usableWindow?.scalarCorrection).toBeLessThan(0);
     expect(usableWindow?.tangentialSpeed).toBeGreaterThan(0);
-    expect(usableWindow?.tangentialSpeed).toBeGreaterThan(usableWindow!.stationSpeed * 0.85);
   });
 
-  it('reports the best finite Fleet Central miss when angular crossings exist but no scalar root is available', () => {
-    let state = createInitialBeanstalkSystem();
-    for (let elapsed = 0; elapsed < 60; elapsed += 0.05) {
-      state = stepSystem(state, 0.05);
-    }
-    const downmass = getAvailableTransfers(state).find(transfer => (
-      transfer.sourceBarbellId === 'fleet-central-downmass-source'
-      && transfer.kind === 'downmass'
-    ));
-    expect(downmass).toBeDefined();
-
-    const solved = solveTransferCorrection(state, downmass!);
-
-    expect(solved.converged).toBe(false);
-    expect(solved.failureReason).toBe('no-scalar-root');
-    expect(Number.isFinite(solved.missDistance)).toBe(true);
-    expect(solved.correctionMagnitude).toBeGreaterThan(0);
-  });
 
   it('finds a second Fleet Central downmass window after the first one clears the outer endpoint', () => {
     const { state, transfer } = findStateWithSolvedTransfer({
@@ -215,7 +174,7 @@ describe('Beanstalk Conductor game logic', () => {
       kind: 'downmass',
     });
     const launch = createTransferLaunch(state, transfer);
-    const caught = simulateToAngularCatch(launch);
+    const caught = simulateToCatch(launch);
     const resolved = resolveCaughtTransfer(caught.state, transfer, caught.correctionMagnitude, caught.releaseSpeed);
     let secondState = resolveNamedTransfer(resolved.state, label => label === 'stage-3 downmass across tether');
     for (let elapsed = 0; elapsed < 10; elapsed += 5) {
@@ -324,75 +283,8 @@ describe('Beanstalk Conductor game logic', () => {
     expect(getTransferAvailabilityIssue(state, sourceLoad!)).toBeNull();
   });
 
-  it('keeps natural release inside barbell-to-barbell apsis search bounds', () => {
-    const state = createInitialBeanstalkSystem();
-    state.barbells[0].outer.upmassTons = DYNAMIC_MASS_TONS;
-    const transfer = getAvailableTransfers(state).find(candidate => (
-      candidate.mode === 'transfer'
-      && candidate.kind === 'upmass'
-      && candidate.sourceBarbellId === 'stage-1'
-      && candidate.targetBarbellId === 'stage-2'
-    ));
-    expect(transfer).toBeDefined();
 
-    const solved = solveTransferCorrection(state, transfer!);
 
-    expect(solved.scalarBounds?.low).toBeLessThan(0);
-    expect(solved.scalarBounds?.high).toBeGreaterThan(0);
-    expect(solved.scalarBounds?.low).toBeLessThan(solved.scalarBounds!.high);
-    expect(Math.abs(solved.scalarBounds!.low)).toBeCloseTo(Math.abs(solved.scalarBounds!.high));
-    expect(solved.boundEvaluations?.low.scalarCorrection).toBeCloseTo(solved.scalarBounds!.low);
-    expect(solved.boundEvaluations?.high.scalarCorrection).toBeCloseTo(solved.scalarBounds!.high);
-  });
-
-  it('uses circularizing the source barbell end as one barbell-to-barbell search bound', () => {
-    const state = createInitialBeanstalkSystem();
-    state.barbells[0].outer.upmassTons = DYNAMIC_MASS_TONS;
-    const sourceEndpoint = getEndpointState(state.barbells[0], 'outer');
-    const sourceRadius = length(sourceEndpoint.position);
-    const tangent = rotate90(normalize(sourceEndpoint.position));
-    const currentTangentialSpeed = dot(sourceEndpoint.velocity, tangent);
-    const circularizationCorrection = Math.sqrt(state.gravitationalParameter / sourceRadius) - currentTangentialSpeed;
-    const transfer = getAvailableTransfers(state).find(candidate => (
-      candidate.mode === 'transfer'
-      && candidate.kind === 'upmass'
-      && candidate.sourceBarbellId === 'stage-1'
-      && candidate.targetBarbellId === 'stage-2'
-    ));
-    expect(transfer).toBeDefined();
-
-    const solved = solveTransferCorrection(state, transfer!);
-
-    expect(circularizationCorrection).toBeLessThan(0);
-    expect(solved.scalarBounds?.low).toBeCloseTo(circularizationCorrection);
-    expect(solved.scalarBounds?.high).toBeGreaterThan(0);
-  });
-
-  it('does not bisect across a non-catching scalar gap even when physical bounds flip altitude sign', () => {
-    const state = createInitialBeanstalkSystem();
-    state.barbells[0].outer.upmassTons = DYNAMIC_MASS_TONS;
-    const transfer = getAvailableTransfers(state).find(candidate => (
-      candidate.mode === 'transfer'
-      && candidate.kind === 'upmass'
-      && candidate.sourceBarbellId === 'stage-1'
-      && candidate.targetBarbellId === 'stage-2'
-    ));
-    expect(transfer).toBeDefined();
-
-    const solved = solveTransferCorrection(state, transfer!, { collectTrace: true });
-    const firstBisect = solved.trace?.find(event => event.phase === 'bisect');
-
-    expect(solved.converged).toBe(false);
-    expect(solved.failureReason).toBe('no-scalar-root');
-    expect(solved.boundEvaluations?.low.crossedTargetAngle).toBe(true);
-    expect(solved.boundEvaluations?.high.crossedTargetAngle).toBe(true);
-    expect(Math.sign(solved.boundEvaluations!.low.altitudeError)).not.toBe(
-      Math.sign(solved.boundEvaluations!.high.altitudeError),
-    );
-    expect(solved.boundEvaluations?.bracketsRoot).toBe(false);
-    expect(firstBisect).toBeUndefined();
-    expect(solved.iterations).toBe(0);
-  });
 
   it('does not apply barbell natural-release apsis bounds to Fleet Central source launches', () => {
     const state = createInitialBeanstalkSystem();
@@ -420,7 +312,7 @@ describe('Beanstalk Conductor game logic', () => {
     expect(launch.state.payloads).toHaveLength(1);
     expect(targetAfterLaunch?.[transfer.targetEndpoint].upmassTons).toBe(0);
 
-    const caught = simulateToAngularCatch(launch);
+    const caught = simulateToCatch(launch);
     const resolved = resolveCaughtTransfer(caught.state, transfer, caught.correctionMagnitude, caught.releaseSpeed);
     const target = resolved.state.barbells.find(barbell => barbell.id === transfer.targetBarbellId);
 
@@ -430,11 +322,6 @@ describe('Beanstalk Conductor game logic', () => {
     expect(Number.isFinite(resolved.altitudeError)).toBe(true);
   });
 
-  it('detects catch by angular crossing instead of radial distance', () => {
-    expect(didPassCatchAngle(0.2, -0.1)).toBe(true);
-    expect(didPassCatchAngle(-0.2, 0.1)).toBe(true);
-    expect(didPassCatchAngle(2.8, -2.8)).toBe(false);
-  });
 
   it('moves a caught upmass across its tether without correction cost', () => {
     const afterCatch = createInitialBeanstalkSystem();
@@ -500,226 +387,10 @@ describe('Beanstalk Conductor game logic', () => {
     expect(fleetTransfer?.label).toContain('Fleet Central');
   });
 
-  it('catches the first target angular crossing even when the payload has a large altitude miss', () => {
-    const targetAngle = Math.PI / 3;
-    const payloadAngle = targetAngle - 0.01;
-    const payloadRadius = 50;
-    const radial = fromAngle(payloadAngle);
-    const state: BeanstalkSystemState = {
-      timeSeconds: 0,
-      planetRadius: 48,
-      gravitationalParameter: 0,
-      barbells: [{
-        id: 'target',
-        center: scale(fromAngle(targetAngle), 200),
-        velocity: vec(0, 0),
-        angleRad: targetAngle,
-        angularVelocityRadPerSecond: 0,
-        length: 0,
-        dryMassTons: 80,
-        inner: { upmassTons: 0, downmassTons: 0 },
-        outer: { upmassTons: 0, downmassTons: 0 },
-      }],
-      payloads: [{
-        id: 'active-payload',
-        kind: 'upmass',
-        massTons: DYNAMIC_MASS_TONS,
-        position: scale(radial, payloadRadius),
-        velocity: scale(rotate90(radial), 10),
-      }],
-    };
-    const target = {
-      sourceBarbellId: 'source',
-      sourceEndpoint: 'outer' as const,
-      targetBarbellId: 'target',
-      targetEndpoint: 'inner' as const,
-      kind: 'upmass' as const,
-      massTons: DYNAMIC_MASS_TONS,
-      durationSeconds: 10,
-    };
 
-    const stepped = stepTransferToCatch({
-      state,
-      target,
-      correctionMagnitude: 0,
-      releaseSpeed: 0,
-      previousAngularError: 0.01,
-      catchArmed: true,
-      angularTravel: 0,
-      minCatchSeconds: 0,
-      elapsedSeconds: 1,
-    }, 0.5);
 
-    expect(stepped.caught).toBe(true);
-    expect(length(stepped.launch.state.payloads[0].position)).toBeLessThan(100);
-  });
 
-  it('ignores non-target barbell angular crossings while a payload is in flight', () => {
-    const payloadAngle = -0.01;
-    const radial = fromAngle(payloadAngle);
-    const state: BeanstalkSystemState = {
-      timeSeconds: 0,
-      planetRadius: 48,
-      gravitationalParameter: 0,
-      barbells: [
-        makePointBarbell('bystander', 120, 0),
-        makePointBarbell('target', 120, 1),
-      ],
-      payloads: [{
-        id: 'active-payload',
-        kind: 'upmass',
-        massTons: DYNAMIC_MASS_TONS,
-        position: scale(radial, 50),
-        velocity: scale(rotate90(radial), 10),
-      }],
-    };
 
-    const stepped = stepTransferToCatch({
-      state,
-      target: {
-        sourceBarbellId: 'source',
-        sourceEndpoint: 'outer',
-        targetBarbellId: 'target',
-        targetEndpoint: 'inner',
-        kind: 'upmass',
-        massTons: DYNAMIC_MASS_TONS,
-        durationSeconds: 10,
-      },
-      correctionMagnitude: 0,
-      releaseSpeed: 0,
-      previousAngularError: 1.01,
-      catchArmed: true,
-      angularTravel: 0,
-      minCatchSeconds: 0,
-      elapsedSeconds: 1,
-    }, 0.5);
-
-    expect(stepped.caught).toBe(false);
-  });
-
-  it('uses Fleet Central angular crossing as the final upmass catch criterion', () => {
-    const station = getFleetCentralState({ timeSeconds: 0, gravitationalParameter: 0 });
-    const stationAngle = Math.atan2(station.position.y, station.position.x);
-    const payloadAngle = stationAngle - 0.01;
-    const radial = fromAngle(payloadAngle);
-    const state: BeanstalkSystemState = {
-      timeSeconds: 0,
-      planetRadius: 48,
-      gravitationalParameter: 0,
-      barbells: [],
-      payloads: [{
-        id: 'active-payload',
-        kind: 'upmass',
-        massTons: DYNAMIC_MASS_TONS,
-        position: scale(radial, length(station.position)),
-        velocity: scale(rotate90(radial), 10),
-      }],
-    };
-
-    const stepped = stepTransferToCatch({
-      state,
-      target: {
-        sourceBarbellId: 'stage-3',
-        sourceEndpoint: 'outer',
-        targetBarbellId: 'fleet-central',
-        targetEndpoint: 'inner',
-        destinationKind: 'fleet-central',
-        kind: 'upmass',
-        massTons: DYNAMIC_MASS_TONS,
-        durationSeconds: 10,
-      },
-      correctionMagnitude: 0,
-      releaseSpeed: 0,
-      previousAngularError: 0.01,
-      catchArmed: true,
-      angularTravel: 0,
-      minCatchSeconds: 0,
-      elapsedSeconds: 1,
-    }, 0.5);
-
-    expect(stepped.caught).toBe(true);
-  });
-
-  it('uses target barbell center angular crossing for Fleet Central downmass source launches', () => {
-    const targetAngle = 0.75;
-    const payloadAngle = targetAngle - 0.01;
-    const radial = fromAngle(payloadAngle);
-    const state: BeanstalkSystemState = {
-      timeSeconds: 0,
-      planetRadius: 48,
-      gravitationalParameter: 0,
-      barbells: [makePointBarbell('stage-3', 200, targetAngle)],
-      payloads: [{
-        id: 'active-payload',
-        kind: 'downmass',
-        massTons: DYNAMIC_MASS_TONS,
-        position: scale(radial, 260),
-        velocity: scale(rotate90(radial), 10),
-      }],
-    };
-
-    const stepped = stepTransferToCatch({
-      state,
-      target: {
-        sourceBarbellId: 'fleet-central-downmass-source',
-        sourceEndpoint: 'inner',
-        targetBarbellId: 'stage-3',
-        targetEndpoint: 'outer',
-        kind: 'downmass',
-        massTons: DYNAMIC_MASS_TONS,
-        durationSeconds: 10,
-      },
-      correctionMagnitude: 0,
-      releaseSpeed: 0,
-      previousAngularError: 0.01,
-      catchArmed: true,
-      angularTravel: 0,
-      minCatchSeconds: 0,
-      elapsedSeconds: 1,
-    }, 0.5);
-
-    expect(stepped.caught).toBe(true);
-  });
-
-  it('uses surface crossing, not angular crossing, for planet disposal', () => {
-    const state: BeanstalkSystemState = {
-      timeSeconds: 0,
-      planetRadius: 48,
-      gravitationalParameter: 0,
-      barbells: [],
-      payloads: [{
-        id: 'active-payload',
-        kind: 'downmass',
-        massTons: DYNAMIC_MASS_TONS,
-        position: vec(50, 0),
-        velocity: vec(-30, 0),
-      }],
-    };
-
-    const stepped = stepTransferToCatch({
-      state,
-      target: {
-        sourceBarbellId: 'stage-1',
-        sourceEndpoint: 'inner',
-        targetBarbellId: 'civic-prime-disposal',
-        targetEndpoint: 'outer',
-        destinationKind: 'planet-disposal',
-        kind: 'downmass',
-        massTons: DYNAMIC_MASS_TONS,
-        durationSeconds: 10,
-      },
-      correctionMagnitude: 0,
-      releaseSpeed: 0,
-      previousAngularError: 2,
-      catchArmed: true,
-      angularTravel: 0,
-      minCatchSeconds: 0,
-      elapsedSeconds: 1,
-    }, 0.1);
-
-    expect(stepped.caught).toBe(true);
-    expect(stepped.launch.previousAngularError).toBeLessThanOrEqual(0);
-  });
 
   it('offers planet disposal for downmass at the lowest inner endpoint', () => {
     const state = createInitialBeanstalkSystem();

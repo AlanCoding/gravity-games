@@ -6,7 +6,7 @@ import {
   getAvailableTransfers,
   resolveCaughtTransfer,
   resolveTransfer,
-  simulateToAngularCatch,
+  simulateToCatch,
   type TransferOpportunity,
 } from '../src/games/beanstalk-conductor/gameLogic';
 import { createInitialBeanstalkSystem, getFleetCentralState } from '../src/games/beanstalk-conductor/physics/initialState';
@@ -111,7 +111,7 @@ function runStory(story: StoryInput): string {
     }
     try {
       const launch = createTransferLaunch(state, transfer);
-      const caught = simulateToAngularCatch(launch);
+      const caught = simulateToCatch(launch);
       const resolved = resolveCaughtTransfer(caught.state, transfer, caught.correctionMagnitude);
       state = resolved.state;
       lines.push(
@@ -190,11 +190,8 @@ function describeSolve(
   const traceLines = trace.slice(0, 80).map(event => [
     `- ${event.phase} #${event.iteration}`,
     `scalar=${formatNumber(event.scalarCorrection)}`,
-    `miss=${formatNumber(event.radialMiss)}`,
+    `miss=${formatNumber(event.missDistance)}`,
     `t=${event.catchElapsedSeconds === null ? 'none' : event.catchElapsedSeconds.toFixed(2)}`,
-    `h=${formatNullable(event.payloadAngularMomentum)}`,
-    `targetH=${formatNullable(event.targetCircularAngularMomentum)}`,
-    `deltaH=${formatNullable(event.deltaAngularMomentum)}`,
     `cross=${event.converged}`,
   ].join(' '));
   return [
@@ -204,9 +201,8 @@ function describeSolve(
     `Scalar correction: ${formatNumber(solved.scalarCorrection)}`,
     `Delta-v magnitude: ${formatNumber(solved.correctionMagnitude)}`,
     `Miss: ${formatNumber(solved.missDistance)}`,
-    `Nominal miss: ${formatNumber(solved.nominalMissDistance)}`,
     `Iterations: ${solved.iterations}`,
-    `Minimum catch time: ${formatNumber(solved.minCatchSeconds)} s`,
+    `Catch time: ${formatNumber(solved.catchElapsedSeconds ?? NaN)} s; horizon: ${formatNumber(solved.horizonSeconds ?? NaN)} s`,
     `Payload orbit from solved initial condition: perigee=${formatNumber(payloadOrbit.perigeeRadius)} apogee=${formatNumber(payloadOrbit.apogeeRadius)} h=${formatNumber(payloadOrbit.specificAngularMomentum)} e=${formatNumber(payloadOrbit.eccentricity)}`,
     '',
     'Trace:',

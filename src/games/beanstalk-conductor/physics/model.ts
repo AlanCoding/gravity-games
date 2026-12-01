@@ -1,3 +1,4 @@
+import { propagateKepler } from './kepler';
 export type Vec2 = {
   x: number;
   y: number;
@@ -245,9 +246,9 @@ export function stepSystem(state: BeanstalkSystemState, dt: number): BeanstalkSy
   }
 
   for (const payload of next.payloads) {
-    const acceleration = computeGravityAcceleration(payload.position, next.gravitationalParameter);
-    payload.velocity = add(payload.velocity, scale(acceleration, dt));
-    payload.position = add(payload.position, scale(payload.velocity, dt));
+    const propagated = propagateKepler(payload, state.gravitationalParameter, dt);
+    payload.position = propagated.position;
+    payload.velocity = propagated.velocity;
   }
 
   return next;

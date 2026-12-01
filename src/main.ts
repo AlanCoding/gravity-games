@@ -355,16 +355,29 @@ Time: t=0.0 s</div>
         </div>
       </div>
 
+      <section class="beanstalk-dispatch controls-panel" aria-label="Transfer selection">
+        <div class="beanstalk-dispatch-heading"><strong>Select cargo · then release</strong><span>Blue ↑ upmass · Amber ↓ downmass</span></div>
+        <div class="beanstalk-locations" id="beanstalkTransferControls">
+          ${['Civic Prime', 'Stage 1 A', 'Stage 1 B', 'Stage 2 A', 'Stage 2 B', 'Stage 3 A', 'Stage 3 B', 'Fleet Central'].map((name, i) => `
+            <div class="beanstalk-location"><span>${i + 1} · ${name}</span>
+              <button type="button" data-location="${i + 1}" data-kind="upmass" aria-label="${i + 1} ${name} upmass" aria-pressed="false">↑ Up</button>
+              <button type="button" data-location="${i + 1}" data-kind="downmass" aria-label="${i + 1} ${name} downmass" aria-pressed="false">↓ Down</button>
+            </div>`).join('')}
+        </div>
+        <div class="beanstalk-dispatch-heading"><span>Dots: cargo flight · Gold dashes: target motion · Gold ghost: target at catch</span>
+          <button type="button" class="beanstalk-run-button" id="beanstalkReleaseButton">Release · Enter / Space</button></div>
+      </section>
+
       <section class="controls-panel beanstalk-controls" aria-labelledby="beanstalkControlsHeading">
         <h2 id="beanstalkControlsHeading">Controls</h2>
         <dl class="controls-list">
           <div>
             <dt>Up / Down</dt>
-            <dd>Cycle available upmass and downmass timing opportunities</dd>
+            <dd>Cycle available cargo (or use the numbered selectors above)</dd>
           </div>
           <div>
-            <dt>Enter / Space</dt>
-            <dd>Launch the selected transfer at the current time</dd>
+            <dt>1–8 / Shift + 1–8</dt>
+            <dd>Select upmass / downmass at a fixed numbered location; Enter or Space releases</dd>
           </div>
           <div>
             <dt>W / S</dt>
@@ -387,6 +400,8 @@ Time: t=0.0 s</div>
     statsDisplay: document.querySelector<HTMLElement>('#beanstalkStats'),
     selectionDisplay: document.querySelector<HTMLElement>('#beanstalkSelection'),
     timingDisplay: document.querySelector<HTMLElement>('#beanstalkTiming'),
+    transferControls: document.querySelector<HTMLElement>('#beanstalkTransferControls'),
+    releaseButton: document.querySelector<HTMLButtonElement>('#beanstalkReleaseButton'),
     admiralDisplay: document.querySelector<HTMLElement>('#beanstalkAdmiral'),
     admiralPortraitDisplay: document.querySelector<HTMLImageElement>('#beanstalkAdmiralPortrait'),
     transferBannerDisplay: document.querySelector<HTMLElement>('#beanstalkTransferBanner'),

@@ -534,11 +534,13 @@ h1 {
 
 .beanstalk-game-stage {
   position: relative;
-  min-height: min(82vh, 820px);
+  height: clamp(420px, calc(100vh - 280px), 600px);
+  min-height: 420px;
 }
 
 .beanstalk-game-container {
-  min-height: inherit;
+  height: 100%;
+  min-height: 0;
   display: grid;
   place-items: stretch;
   overflow: hidden;
@@ -723,35 +725,23 @@ h1 {
 }
 
 .beanstalk-timing {
-  --beanstalk-timing-quality: 0;
-  position: relative;
-  min-height: 2.35rem;
-  padding-bottom: 0.55rem;
+  border-top: 1px solid #eac46055;
+  padding-top: 0.55rem;
+  font-variant-numeric: tabular-nums;
+  color: #f4d786;
 }
-
-.beanstalk-timing::before,
-.beanstalk-timing::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0.35rem;
-  border-radius: 999px;
-}
-
-.beanstalk-timing::before {
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.beanstalk-timing::after {
-  right: calc((1 - var(--beanstalk-timing-quality)) * 100%);
-  background: #eac460;
-}
-
-.beanstalk-timing-unavailable::after {
-  background: #ef4444;
-}
+.beanstalk-timing-unavailable { color: #b6bfc1; }
+.beanstalk-dispatch { width: 100%; }
+.beanstalk-dispatch-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; font-size: .85rem; }
+.beanstalk-locations { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .5rem; margin: .75rem 0; }
+.beanstalk-location { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; }
+.beanstalk-location > span { grid-column: 1 / -1; font-size: .75rem; color: #d7e1de; }
+.beanstalk-location button { cursor: pointer; padding: .5rem .15rem; font-size: .8rem; white-space: nowrap; background: #13212b; border: 1px solid #7dd3fc66; color: #7dd3fc; border-radius: 3px; }
+.beanstalk-location button[data-kind="downmass"] { color: #f59e0b; border-color: #f59e0b66; }
+.beanstalk-location button[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 1px; background: #33424c; }
+.beanstalk-location button:disabled { opacity: .3; cursor: default; }
+#beanstalkReleaseButton:disabled { opacity: .4; cursor: default; }
+@media (max-width: 800px) { .beanstalk-locations { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .beanstalk-controls {
   width: 100%;
