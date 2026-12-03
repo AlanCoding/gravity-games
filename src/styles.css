@@ -407,9 +407,8 @@ h1 {
 
 .beanstalk-story-panel {
   width: 100%;
-  height: 100%;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) 12rem;
+  grid-template-rows: clamp(10rem, 45svh, 28rem) auto;
   gap: 0.75rem;
   padding: 0.9rem;
   overflow: hidden;
@@ -418,18 +417,17 @@ h1 {
 
 .beanstalk-story-copy {
   display: block;
-  width: 60%;
-  justify-self: start;
-  height: 100%;
+  width: min(70ch, 100%);
+  min-width: 0;
+  justify-self: center;
   margin: 0;
   padding: 0 0.75rem 0.3rem;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: #f8fafc;
   font: 700 1.05rem/1.55 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   text-align: left;
   text-shadow: 0 2px 0 #050709, 0 0 12px rgba(5, 7, 9, 0.9);
   white-space: pre-wrap;
-  transform: translateX(33.333%);
 }
 
 .beanstalk-tutorial-panel h1 {
@@ -1115,3 +1113,13 @@ h1 {
 .beanstalk-score-table table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .beanstalk-score-table th, .beanstalk-score-table td { padding: .65rem; text-align: left; border-bottom: 1px solid #ffffff24; }
 .beanstalk-score-table th { color: #eac460; }
+
+.beanstalk-flow { min-height: 3.2em; margin: .6rem 0; padding: .55rem .7rem; border: 1px solid #91a5ac55; border-radius: 6px; color: #d7e1de; background: #ffffff04; font-size: .85rem; line-height: 1.6; white-space: pre-line; font-variant-numeric: tabular-nums; }
+
+/* Backstory text determines the frame height, including on short/mobile screens. */
+.beanstalk-game-stage.beanstalk-backstory-stage {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+}

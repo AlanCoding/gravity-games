@@ -1,3 +1,4 @@
+import { allowedByFeedBalance } from './flow';
 import { availableTrafficTransfers, type Flight } from './traffic';
 import { type TransferOpportunity } from './gameLogic';
 import { PHYSICS_STEP, WorldForecast, transferHorizon } from './physics/forecast';
@@ -29,8 +30,8 @@ export function acceptableAutoplaySolution(state: BeanstalkSystemState, target: 
 }
 
 /** Search distinct windows and sign crossings, retaining the existing release-time grid. */
-export function planAutoplay(state: BeanstalkSystemState, flights: Flight[], preferredSource: 'upmass' | 'downmass'): AutoPlan | null {
-  const available = availableTrafficTransfers(state, flights);
+export function planAutoplay(state: BeanstalkSystemState, flights: Flight[], preferredSource: 'upmass' | 'downmass', options: { forecastFactory?: (state: BeanstalkSystemState, horizon: number) => WorldForecast; solveTolerance?: number; netAdmittedTons?: number } = {}): AutoPlan | null {
+  const available = availableTrafficTransfers(state, flights).filter(t => allowedByFeedBalance(t, options.netAdmittedTons ?? 0));
   const shift = available.find(t => t.mode === 'cross-tether');
   if (shift) return { target: shift, releaseTime: state.timeSeconds, samples: 0 };
   // Advance existing cargo first. Alternate feeds when the ladder needs fresh cargo.
@@ -41,7 +42,7 @@ export function planAutoplay(state: BeanstalkSystemState, flights: Flight[], pre
   for (const target of candidates) {
     const horizon = transferHorizon(state, target);
     if (!Number.isFinite(horizon) || horizon <= 0) continue;
-    const forecast = new WorldForecast(state, horizon);
+    const forecast = options.forecastFactory ? options.forecastFactory(state, horizon) : new WorldForecast(state, horizon);
     const lastTick = Math.floor((horizon - PHYSICS_STEP) / PHYSICS_STEP);
     const coarseStep = Math.max(1, Math.floor(lastTick / 64));
     const evaluated = new Map<number, TransferSolveResult>();
@@ -52,7 +53,7 @@ export function planAutoplay(state: BeanstalkSystemState, flights: Flight[], pre
       tick = Math.max(0, Math.min(lastTick, tick));
       if (evaluated.has(tick)) return evaluated.get(tick)!;
       const future = forecast.sample(state.timeSeconds + tick * PHYSICS_STEP);
-      const solution = solveTransferCorrection(future, target, { forecast, seed });
+      const solution = solveTransferCorrection(future, target, { forecast, seed, tolerance: options.solveTolerance });
       evaluated.set(tick, solution);
       if (acceptableAutoplaySolution(future, target, solution, false)) {
         if (!best || solution.correctionMagnitude < best.correctionMagnitude - 1e-7

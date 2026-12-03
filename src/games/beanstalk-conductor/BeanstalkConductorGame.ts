@@ -1,3 +1,4 @@
+import { flowLine } from './flow';
 import { acceptableAutoplaySolution, planAutoplay, transferKey, type AutoPlan } from './autoplay';
 import { RunLedger, transferReadout } from './runLedger';
 import { advanceTraffic, availableTrafficTransfers, makeFlight, type Flight } from './traffic';
@@ -48,6 +49,7 @@ type BeanstalkGameOptions = {
   releaseButton: HTMLButtonElement | null;
   autoplayButton: HTMLButtonElement | null;
   autoplayStatus: HTMLElement | null;
+  flowDisplay: HTMLElement | null;
   endRunButton: HTMLButtonElement | null;
   lastTransferDisplay: HTMLElement | null;
   scoreboard: HTMLElement | null;
@@ -80,6 +82,7 @@ export class BeanstalkConductorGame {
   private readonly releaseButton: HTMLButtonElement | null;
   private readonly autoplayButton: HTMLButtonElement | null;
   private readonly autoplayStatus: HTMLElement | null;
+  private readonly flowDisplay: HTMLElement | null;
   private readonly endRunButton: HTMLButtonElement | null;
   private readonly lastTransferDisplay: HTMLElement | null;
   private readonly scoreboard: HTMLElement | null;
@@ -136,6 +139,7 @@ export class BeanstalkConductorGame {
     this.releaseButton = options.releaseButton;
     this.autoplayButton = options.autoplayButton;
     this.autoplayStatus = options.autoplayStatus;
+    this.flowDisplay = options.flowDisplay;
     this.endRunButton = options.endRunButton;
     this.lastTransferDisplay = options.lastTransferDisplay;
     this.scoreboard = options.scoreboard;
@@ -423,7 +427,7 @@ export class BeanstalkConductorGame {
     if (this.autoPlan && !transfers.some(t => transferKey(t) === transferKey(this.autoPlan!.target))) this.autoPlan = null;
     if (!this.autoPlan && this.state.timeSeconds >= this.autoRetryAt) {
       const planningStarted = performance.now();
-      this.autoPlan = planAutoplay(this.state, this.flights, this.preferredSource);
+      this.autoPlan = planAutoplay(this.state, this.flights, this.preferredSource, { netAdmittedTons: this.ledger.flow().netAdmittedTons });
       this.canvas.dataset.autoplayPlanningMilliseconds = (performance.now() - planningStarted).toFixed(2);
       this.autoRetryAt = this.state.timeSeconds + 2;
     }
@@ -458,6 +462,7 @@ export class BeanstalkConductorGame {
     this.hideGiveUpDialog();
     if (this.scoreboard) {
       const summary = this.ledger.summary();
+      const flow = this.ledger.flow();
       this.scoreboard.replaceChildren();
       const title = document.createElement('h2');
       title.textContent = 'Run scoreboard';
@@ -466,7 +471,8 @@ export class BeanstalkConductorGame {
       const stats = document.createElement('p');
       stats.className = 'beanstalk-score-summary';
       stats.textContent = `${summary.completed} / ${summary.launched} transfers completed · ${summary.inFlight} in flight at stop
-Delivered to fleet: ${summary.deliveredTons} tons · Disposed: ${summary.disposedTons} tons
+${flowLine('Admitted', flow.admittedUpTons, flow.admittedDownTons)}
+${flowLine('Completed journeys', flow.completedUpTons, flow.completedDownTons)}
 Balance: ${this.moneyVBucks} vBucks · Net: ${summary.netVBucks >= 0 ? '+' : ''}${summary.netVBucks} vBucks
 All launches mean |Δv|: ${summary.meanDeltaV?.toFixed(2) ?? '—'} m/s · Mean catch: ${summary.meanCatchSpeed?.toFixed(2) ?? '—'} m/s
 Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s · mean ${summary.meanTetherDeltaV?.toFixed(4) ?? '—'} m/s`;
@@ -958,6 +964,11 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
   }
 
   private updateDisplays(): void {
+    const flow = this.ledger.flow();
+    if (this.flowDisplay) this.flowDisplay.textContent = [
+      flowLine('Admitted', flow.admittedUpTons, flow.admittedDownTons),
+      flowLine('Completed journeys', flow.completedUpTons, flow.completedDownTons),
+    ].join('\n');
     if (this.autoplayButton) {
       this.autoplayButton.textContent = this.autoplay ? 'Auto-play: on' : 'Auto-play: off';
       this.autoplayButton.setAttribute('aria-pressed', String(this.autoplay));
@@ -967,7 +978,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     if (this.autoplayStatus) this.autoplayStatus.textContent = this.gameOver ? 'Run ended — see scoreboard.' : !this.autoplay
       ? 'Manual control · Auto-play seeks low added Δv; 0 means passive release.'
       : this.autoPlan ? `Auto: ${this.autoPlan.target.label} · ${Math.max(0,this.autoPlan.releaseTime-this.state.timeSeconds).toFixed(1)} s to action · planned |Δv| ${this.autoPlan.solution?.correctionMagnitude.toFixed(4) ?? '0.0000'} m/s`
-      : 'Auto: waiting for a safe, near-passive release window.';
+      : `Auto: waiting for a safe release window${flow.netAdmittedTons > 0 ? ' · new feeds: downmass only' : flow.netAdmittedTons < 0 ? ' · new feeds: upmass only' : ''}.`;
     if (this.lastTransferDisplay) {
       const record = this.ledger.records.find(r => r.id === this.stickyRecordId);
       const caught = this.ledger.records.find(r => r.id === this.stickyCatchRecordId);

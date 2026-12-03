@@ -217,8 +217,10 @@ The initial tutorial/calibration version may ignore perturbations and hold the i
 to show the clean theoretical transfer. The real simulation should then allow those transfers to disturb the system.
 
 Tether length is not arbitrary. In the clean design, each tether length should be chosen so the endpoint release velocity
-puts payloads into the intended transfer window. There will still be some relative velocity at catch even in the ideal
-case, and that relative velocity should get worse as accumulated perturbations build up during play.
+puts payloads into a transfer that matches both the release and receiving endpoint velocities. The ideal intermediate
+transfer has zero added release velocity and zero relative catch velocity; nonzero residuals should reflect operational
+disturbance after numerical error has been bounded. See [the initial-condition audit](initial-condition-audit.md) for
+the derived geometry, terminal conventions, and tests separating these effects.
 
 Pre-positioning logic:
 

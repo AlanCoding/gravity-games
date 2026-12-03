@@ -20,3 +20,19 @@ __pycache__/
 
 # Local Codex markers and state
 .codex
+
+# Generated research telemetry (keep scripts, narrative, and compact figures only)
+planning/beanstalk-conductor/sustainability/runs/
+planning/beanstalk-conductor/sustainability/balanced-runs/
+planning/beanstalk-conductor/sustainability/output/
+planning/beanstalk-conductor/sustainability/*evolution.md
+
+# Raw numeric exports remain local even if written outside output/.
+planning/beanstalk-conductor/sustainability/**/*.json
+planning/beanstalk-conductor/sustainability/**/*.jsonl
+planning/beanstalk-conductor/sustainability/**/*.csv
+planning/beanstalk-conductor/sustainability/**/*.tsv
+planning/beanstalk-conductor/sustainability/**/*.npy
+planning/beanstalk-conductor/sustainability/**/*.npz
+planning/beanstalk-conductor/sustainability/**/*.parquet
+planning/beanstalk-conductor/sustainability/**/*.log

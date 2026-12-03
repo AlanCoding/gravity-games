@@ -1,6 +1,6 @@
 # Auto-play baseline
 
-The Auto-play toggle dispatches cargo through the normal launch, forecast, and catch paths. Manual selection or release takes control back. Existing cargo is prioritized, cross-tether moves happen immediately, and fresh feeds alternate upmass/downmass when available. Reservations still permit unrelated concurrent flights.
+The Auto-play toggle dispatches cargo through the normal launch, forecast, and catch paths. Manual selection or release takes control back. Existing cargo is prioritized, cross-tether moves happen immediately, and fresh feeds are balanced by cumulative mass admitted from the two sources. If one direction is ahead, only the other may feed more cargo; when tied, the existing preferred-direction ordering breaks the tie. Reservations still permit unrelated concurrent flights.
 
 For the first acceptable ranked route, search release times across the fixed forecast on the existing 0.05 s grid. Use about 65 coarse samples, periodically restart the multistart solver to discover other branches, refine every sampled local minimum, and bisect signed correction crossings toward passive release. The forecast horizon remains the larger departure/destination orbital period; a solution must arrive within this fixed forecast. Revalidate against the actual state at launch, and discard plans when catches change the system or reservations invalidate the route.
 
@@ -25,3 +25,16 @@ End run freezes simulation and shows a transfer ledger, completion counts, deliv
 The initial broad-search 600-second run completed nine of ten launches. Its three tether transfers used 0.00118, 0.00290, and 0.00354 m/s added delta-v (mean 0.00254 m/s). No delivery/disposal completed by that cutoff: waiting for quality trades throughput for near-passive releases. Tests exercise rejection of high catch speed, unbound trajectories, and above-limit release corrections, including launch-time enforcement. The browser confirmed the grouped controls, moved readouts, and a planned 0.0012 m/s tether release without console errors.
 
 Periodic branch restarts retained the same 600-second transfer results while reducing worst measured planning time from about 1.92 s to 1.26 s. Planning is still synchronous and can briefly pause rendering; moving this search off the rendering thread remains a performance follow-up.
+
+## Basic mass-flow balance
+
+The dispatch panel and final scoreboard show two cumulative flows:
+
+- **Admitted:** source launches (including payloads still flying), with upmass, downmass, and their signed net.
+- **Completed journeys:** Fleet deliveries versus surface disposals. Intermediate catches and across-tether moves do not count again.
+
+Auto-play uses admitted mass to prevent additional oversupply immediately at release. Existing cargo remains free to move under the same reservations. Manual play can create an imbalance; turning auto-play on then permits only the under-supplied source until the totals catch up. From a balanced start with 12-ton source payloads, the difference never exceeds one payload. Reset clears the run ledger and both flows.
+
+The research runner exposes the same source filter as `--feed-policy balanced` (now the CLI default), retaining `--feed-policy fallback` for historical comparison. The numerical integration, trajectory objective, commitment rules, and local timing search are otherwise unchanged in that comparison. See the sustainability study’s changelog for the historical comparison. Earlier measurements in this document predate the balanced-admissions rule.
+
+Measured follow-up: [balanced feeding](sustainability/blog/CHANGELOG.md).

@@ -35,6 +35,15 @@ export class RunLedger {
     record.catchSpeed = completion.catchSpeed;
     record.costVBucks = completion.costVBucks;
   }
+  flow() {
+    const admitted = this.records.filter(r => r.sourceOrigin);
+    const admittedUpTons = admitted.filter(r => r.kind === 'upmass').reduce((sum,r) => sum+r.massTons,0);
+    const admittedDownTons = admitted.filter(r => r.kind === 'downmass').reduce((sum,r) => sum+r.massTons,0);
+    const completedUpTons = this.records.filter(r => r.arrivedAt !== undefined && r.destinationKind === 'fleet-central').reduce((sum,r) => sum+r.massTons,0);
+    const completedDownTons = this.records.filter(r => r.arrivedAt !== undefined && r.destinationKind === 'planet-disposal').reduce((sum,r) => sum+r.massTons,0);
+    return { admittedUpTons, admittedDownTons, completedUpTons, completedDownTons,
+      netAdmittedTons: admittedUpTons-admittedDownTons, netCompletedTons: completedUpTons-completedDownTons };
+  }
   summary() {
     const caught = this.records.filter(r => r.arrivedAt !== undefined);
     const catches = caught.filter(r => r.destinationKind !== 'planet-disposal');

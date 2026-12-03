@@ -23,7 +23,7 @@ while(state.timeSeconds<duration-1e-7) {
   if(plan&&!available.some(t=>transferKey(t)===transferKey(plan!.target)))plan=null;
   if(!plan&&state.timeSeconds>=retryAt) {
     const started=performance.now();
-    plan=planAutoplay(state,flights,preferred);
+    plan=planAutoplay(state,flights,preferred,{netAdmittedTons:ledger.flow().netAdmittedTons});
     maxPlanningMs=Math.max(maxPlanningMs,performance.now()-started);
     retryAt=state.timeSeconds+2;
   }
@@ -59,4 +59,4 @@ while(state.timeSeconds<duration-1e-7) {
   if(collision){endReason=`${collision.barbellId} hit ${collision.kind}`;break;}
 }
 if(ledger.records.length===0)throw new Error('Auto-play made no launches.');
-console.log(JSON.stringify({event:'summary',endReason,time:state.timeSeconds,maxPlanningMs,...ledger.summary()}));
+console.log(JSON.stringify({event:'summary',endReason,time:state.timeSeconds,maxPlanningMs,...ledger.summary(),flow:ledger.flow()}));

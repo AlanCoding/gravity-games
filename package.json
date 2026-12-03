@@ -9,7 +9,11 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:beanstalk-sweep": "vite-node tools/beanstalk_forecast_sweep.ts",
-    "test:beanstalk-auto": "vite-node tools/beanstalk_autoplay.ts"
+    "test:beanstalk-auto": "vite-node tools/beanstalk_autoplay.ts",
+    "test:beanstalk-calibration": "vite-node tools/beanstalk_calibration.ts",
+    "research:beanstalk-long": "vite-node tools/beanstalk_research.ts --feed-policy balanced --release-cap 1 --ratio 100 --dt 0.1 --orbits 2000 --wall-seconds 3600 --out planning/beanstalk-conductor/sustainability/output/current-run.json && npm run research:beanstalk-reference",
+    "research:beanstalk": "vite-node tools/beanstalk_research.ts",
+    "research:beanstalk-reference": "vite-node tools/beanstalk_research.ts --feed-policy balanced --ratio 100 --dt 0.1 --orbits 2000 --control unloaded --wall-seconds 3600 --out planning/beanstalk-conductor/sustainability/output/unloaded-reference.json"
   },
   "dependencies": {
     "three": "^0.165.0"

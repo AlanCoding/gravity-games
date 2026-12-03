@@ -277,7 +277,7 @@ function renderBeanstalkBackstory(): void {
     <section class="beanstalk-page">
       <div class="achievement-toast" id="achievementToast" aria-live="polite" aria-atomic="true"></div>
       <div class="beanstalk-shell">
-        <div class="beanstalk-game-stage beanstalk-screen-stage">
+        <div class="beanstalk-game-stage beanstalk-screen-stage beanstalk-backstory-stage">
           <article class="beanstalk-story-panel" id="beanstalkStoryPanel" tabindex="0" aria-live="polite"></article>
         </div>
       </div>
@@ -372,6 +372,7 @@ Time: t=0.0 s</div>
         </div>
         <div class="beanstalk-dispatch-heading">
           <button type="button" class="beanstalk-run-button" id="beanstalkReleaseButton">Release · Enter / Space</button></div>
+        <div class="beanstalk-flow" id="beanstalkFlow" aria-label="Cumulative mass flow" title="Admitted counts source launches, including cargo still in flight. Completed journeys count Fleet deliveries and surface disposals. Auto-play balances admissions; intermediate hops are not counted again."></div>
         <p class="beanstalk-auto-status" id="beanstalkAutoplayStatus">Manual control · 0 m/s added Δv means passive release.</p>
         <div class="beanstalk-last-transfer" id="beanstalkLastTransfer" hidden></div>
       </section>
@@ -414,6 +415,7 @@ Time: t=0.0 s</div>
     releaseButton: document.querySelector<HTMLButtonElement>('#beanstalkReleaseButton'),
     autoplayButton: document.querySelector<HTMLButtonElement>('#beanstalkAutoplayButton'),
     autoplayStatus: document.querySelector<HTMLElement>('#beanstalkAutoplayStatus'),
+    flowDisplay: document.querySelector<HTMLElement>('#beanstalkFlow'),
     endRunButton: document.querySelector<HTMLButtonElement>('#beanstalkEndRunButton'),
     lastTransferDisplay: document.querySelector<HTMLElement>('#beanstalkLastTransfer'),
     scoreboard: document.querySelector<HTMLElement>('#beanstalkScoreboard'),

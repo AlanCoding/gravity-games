@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="864pt" height="468pt" viewBox="0 0 864 468" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>cargo shift</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>cargo shift</dc:title>
+    <dc:date>2026-12-02T10:27:30.053937</dc:date>
+    <dc:description>Exaggerated instantaneous catch-shift-release map. Moving an isolated payload between symmetric ends preserves spin but displaces the dry body inward at fixed total CM. The complete cycle shifts dry CM by mL/(M+m); subsequent orbital forcing can cause wobble.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 468
+L 864 468
+L 864 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 90 255.096
+L 226.8 255.096
+" clip-path="url(#p282c68c7bb)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #657984"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 363.6 255.096
+L 500.4 255.096
+" clip-path="url(#p282c68c7bb)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #657984"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 637.2 255.096
+L 774 255.096
+" clip-path="url(#p282c68c7bb)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #657984"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 158.4 308.664
+L 158.4 201.528
+" clip-path="url(#p282c68c7bb)" style="fill: none; stroke: #193448; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 432 325.404
+L 432 218.268
+" clip-path="url(#p282c68c7bb)" style="fill: none; stroke: #193448; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 705.6 325.404
+L 705.6 218.268
+" clip-path="url(#p282c68c7bb)" style="fill: none; stroke: #193448; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 36px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #193448" x="31.86" y="37.476" transform="rotate(-0 31.86 37.476)">Moving cargo changes the tether</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 22px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #657984" x="31.86" y="62.9208" transform="rotate(-0 31.86 62.9208)">Instantaneous model: catch → shift → release</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 28px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #193448" x="158.4" y="138.494531" transform="rotate(-0 158.4 138.494531)">1  Catch low</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 28px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #193448" x="432" y="138.493438" transform="rotate(-0 432 138.493438)">2  Move up</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 28px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #193448" x="705.6" y="138.494531" transform="rotate(-0 705.6 138.494531)">3  Release</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m9a97cba96a" d="M 0 5.91608
+C 1.568963 5.91608 3.073876 5.292724 4.1833 4.1833
+C 5.292724 3.073876 5.91608 1.568963 5.91608 0
+C 5.91608 -1.568963 5.292724 -3.073876 4.1833 -4.1833
+C 3.073876 -5.292724 1.568963 -5.91608 0 -5.91608
+C -1.568963 -5.91608 -3.073876 -5.292724 -4.1833 -4.1833
+C -5.292724 -3.073876 -5.91608 -1.568963 -5.91608 0
+C -5.91608 1.568963 -5.292724 3.073876 -4.1833 4.1833
+C -3.073876 5.292724 -1.568963 5.91608 0 5.91608
+z
+" style="stroke: #193448"/>
+    </defs>
+    <g clip-path="url(#p282c68c7bb)">
+     <use xlink:href="#m9a97cba96a" x="158.4" y="308.664" style="fill: #193448; stroke: #193448"/>
+     <use xlink:href="#m9a97cba96a" x="158.4" y="201.528" style="fill: #193448; stroke: #193448"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <g clip-path="url(#p282c68c7bb)">
+     <use xlink:href="#m9a97cba96a" x="432" y="325.404" style="fill: #193448; stroke: #193448"/>
+     <use xlink:href="#m9a97cba96a" x="432" y="218.268" style="fill: #193448; stroke: #193448"/>
+    </g>
+   </g>
+   <g id="patch_2">
+    <path d="M 462.78 306.663966
+Q 462.78 263.465455 462.78 222.503012
+" style="fill: none; stroke: #ba641b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 460.38 227.303012
+L 462.78 222.503012
+L 465.18 227.303012
+" style="fill: none; stroke: #ba641b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 397.8 257.094501
+Q 397.8 263.466528 397.8 267.602488
+" style="fill: none; stroke: #176b91; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 400.2 262.802488
+L 397.8 267.602488
+L 395.4 262.802488
+" style="fill: none; stroke: #176b91; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="PathCollection_3">
+    <g clip-path="url(#p282c68c7bb)">
+     <use xlink:href="#m9a97cba96a" x="705.6" y="325.404" style="fill: #193448; stroke: #193448"/>
+     <use xlink:href="#m9a97cba96a" x="705.6" y="218.268" style="fill: #193448; stroke: #193448"/>
+    </g>
+   </g>
+   <g id="patch_4">
+    <path d="M 721.282654 218.268
+Q 750.059859 218.268 776.600996 218.268
+" style="fill: none; stroke-dasharray: 2,3.3; stroke-dashoffset: 0; stroke: #ba641b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 771.800996 215.868
+L 776.600996 218.268
+L 771.800996 220.668
+" style="fill: none; stroke-dasharray: 2,3.3; stroke-dashoffset: 0; stroke: #ba641b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 22px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #193448" x="158.4" y="373.304503" transform="rotate(-0 158.4 373.304503)">Payload enters</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 22px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #193448" x="432" y="373.304503" transform="rotate(-0 432 373.304503)">Body shifts inward</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 22px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #193448" x="705.6" y="373.304503" transform="rotate(-0 705.6 373.304503)">Orbit disturbed</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 28px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #176b91" x="432" y="419.726531" transform="rotate(-0 432 419.726531)">Same spin now ≠ no wobble later</text>
+   </g>
+   <g id="PathCollection_4">
+    <defs>
+     <path id="m8eedf15ce8" d="M -6.519202 6.519202
+L 6.519202 6.519202
+L 6.519202 -6.519202
+L -6.519202 -6.519202
+z
+" style="stroke: #ba641b"/>
+    </defs>
+    <g clip-path="url(#p282c68c7bb)">
+     <use xlink:href="#m8eedf15ce8" x="158.4" y="308.664" style="fill: #ba641b; stroke: #ba641b"/>
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <g clip-path="url(#p282c68c7bb)">
+     <use xlink:href="#m8eedf15ce8" x="432" y="218.268" style="fill: #ba641b; stroke: #ba641b"/>
+    </g>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#p282c68c7bb)">
+     <use xlink:href="#m8eedf15ce8" x="705.6" y="218.268" style="fill: #ba641b; stroke: #ba641b"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p282c68c7bb">
+   <rect x="21.6" y="14.04" width="820.8" height="435.24"/>
+  </clipPath>
+ </defs>
+</svg>

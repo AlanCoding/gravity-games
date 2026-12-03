@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="864pt" height="489.6pt" viewBox="0 0 864 489.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-02T08:21:34.868846</dc:date>
+    <dc:description>Local radial frames from an isolated outer-end release and co-moving replacement at half an actual revolution. Tilts are actual values for m/M=0.1; drawn angles are magnified sixfold. Later sample is the following-orbit peak, not a long-run result.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 489.6
+L 864 489.6
+L 864 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m49e8dd2b2b" d="M 0 5.91608
+C 1.568963 5.91608 3.073876 5.292724 4.1833 4.1833
+C 5.292724 3.073876 5.91608 1.568963 5.91608 0
+C 5.91608 -1.568963 5.292724 -3.073876 4.1833 -4.1833
+C 3.073876 -5.292724 1.568963 -5.91608 0 -5.91608
+C -1.568963 -5.91608 -3.073876 -5.292724 -4.1833 -4.1833
+C -5.292724 -3.073876 -5.91608 -1.568963 -5.91608 0
+C -5.91608 1.568963 -5.292724 3.073876 -4.1833 4.1833
+C -3.073876 5.292724 -1.568963 5.91608 0 5.91608
+z
+" style="stroke: #176b91"/>
+    </defs>
+    <g clip-path="url(#p2479596ef0)">
+     <use xlink:href="#m49e8dd2b2b" x="156.223256" y="343.332" style="fill: #176b91; stroke: #176b91"/>
+     <use xlink:href="#m49e8dd2b2b" x="156.223256" y="156.06" style="fill: #176b91; stroke: #176b91"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="m587bca23bd" d="M -5 5
+L 5 5
+L 5 -5
+L -5 -5
+z
+" style="stroke: #ba641b"/>
+    </defs>
+    <g clip-path="url(#p2479596ef0)">
+     <use xlink:href="#m587bca23bd" x="156.223256" y="156.06" style="fill: #ba641b; stroke: #ba641b"/>
+    </g>
+   </g>
+   <g id="line2d_1">
+    <path d="M 156.223256 370.872
+L 156.223256 128.52
+" clip-path="url(#p2479596ef0)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #657984; stroke-width: 1.5"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 156.223256 343.332
+L 156.223256 156.06
+" clip-path="url(#p2479596ef0)" style="fill: none; stroke: #176b91; stroke-width: 5; stroke-linecap: square"/>
+   </g>
+   <g id="patch_2">
+    <path d="M 174.747873 156.06
+Q 203.042103 156.06 229.100265 156.06
+" style="fill: none; stroke: #ba641b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 221.900265 152.46
+L 229.100265 156.06
+L 221.900265 159.66
+" style="fill: none; stroke: #ba641b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 25px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193448" x="156.223256" y="400.882141" transform="rotate(-0 156.223256 400.882141)">0.00°</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 26px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193448" x="156.223256" y="111.257906" transform="rotate(-0 156.223256 111.257906)">Release</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="PathCollection_3">
+    <g clip-path="url(#p27ef27b2aa)">
+     <use xlink:href="#m49e8dd2b2b" x="426.338989" y="343.160718" style="fill: #176b91; stroke: #176b91"/>
+     <use xlink:href="#m49e8dd2b2b" x="437.661011" y="156.231282" style="fill: #176b91; stroke: #176b91"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <g clip-path="url(#p27ef27b2aa)">
+     <use xlink:href="#m587bca23bd" x="437.661011" y="156.231282" style="fill: #ba641b; stroke: #ba641b"/>
+    </g>
+   </g>
+   <g id="line2d_3">
+    <path d="M 432 370.872
+L 432 128.52
+" clip-path="url(#p27ef27b2aa)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #657984; stroke-width: 1.5"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 426.338989 343.160718
+L 437.661011 156.231282
+" clip-path="url(#p27ef27b2aa)" style="fill: none; stroke: #176b91; stroke-width: 5; stroke-linecap: square"/>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 25px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193448" x="432" y="400.882141" transform="rotate(-0 432 400.882141)">0.58°</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 26px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193448" x="432" y="111.257906" transform="rotate(-0 432 111.257906)">Replace</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="PathCollection_5">
+    <g clip-path="url(#p1204783a26)">
+     <use xlink:href="#m49e8dd2b2b" x="735.342434" y="339.182498" style="fill: #176b91; stroke: #176b91"/>
+     <use xlink:href="#m49e8dd2b2b" x="680.211054" y="160.209502" style="fill: #176b91; stroke: #176b91"/>
+    </g>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#p1204783a26)">
+     <use xlink:href="#m587bca23bd" x="680.211054" y="160.209502" style="fill: #ba641b; stroke: #ba641b"/>
+    </g>
+   </g>
+   <g id="line2d_5">
+    <path d="M 707.776744 370.872
+L 707.776744 128.52
+" clip-path="url(#p1204783a26)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #657984; stroke-width: 1.5"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 735.342434 339.182498
+L 680.211054 160.209502
+" clip-path="url(#p1204783a26)" style="fill: none; stroke: #176b91; stroke-width: 5; stroke-linecap: square"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 25px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193448" x="707.776744" y="400.882141" transform="rotate(-0 707.776744 400.882141)">2.85°</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 26px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193448" x="707.776744" y="111.257906" transform="rotate(-0 707.776744 111.257906)">Later</text>
+   </g>
+  </g>
+  <g id="text_7">
+   <text style="font-size: 29px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193448" x="432" y="31.827469" transform="rotate(-0 432 31.827469)">Restoring mass does not reset the motion</text>
+  </g>
+  <g id="text_8">
+   <text style="font-size: 21px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193448" x="432" y="430.848" transform="rotate(-0 432 430.848)">Same mass again. Angle and angular rate remain.</text>
+  </g>
+  <g id="text_9">
+   <text style="font-size: 16px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #657984" x="432" y="467.568" transform="rotate(-0 432 467.568)">120 t payload / 1,200 t dry barbell • stage 3 • angles drawn 6× larger</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2479596ef0">
+   <rect x="46.063256" y="117.504" width="220.32" height="264.384"/>
+  </clipPath>
+  <clipPath id="p27ef27b2aa">
+   <rect x="321.84" y="117.504" width="220.32" height="264.384"/>
+  </clipPath>
+  <clipPath id="p1204783a26">
+   <rect x="597.616744" y="117.504" width="220.32" height="264.384"/>
+  </clipPath>
+ </defs>
+</svg>
