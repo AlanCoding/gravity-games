@@ -7,7 +7,7 @@ import type { PlanningRequest, PlanningResponse } from './autoplay.worker';
 import { flowLine } from './flow';
 import { acceptableAutoplaySolution, transferKey, type AutoPlan } from './autoplay';
 import { RunLedger, transferReadout } from './runLedger';
-import { advanceTraffic, makeFlight, type Flight } from './traffic';
+import { CommittedInterceptError, advanceTraffic, makeFlight, type Flight } from './traffic';
 import { WorldForecast, PHYSICS_STEP, transferHorizon } from './physics/forecast';
 import { propagateKepler, orbitalPeriod } from './physics/kepler';
 import { createSurfaceLauncherState, getFleetCentralState } from './physics/initialState';
@@ -572,7 +572,15 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     // Keep foreground elapsed time, including calculation time. Do not catch up a hidden tab.
     const dt = document.hidden ? 0 : Math.max(0, (timestamp - this.lastTimestamp) / 1000);
     this.lastTimestamp = timestamp;
-    this.update(dt);
+    try {
+      this.update(dt);
+    } catch (error) {
+      if (!(error instanceof CommittedInterceptError)) throw error;
+      console.error(error);
+      this.forecast = null;
+      this.prediction = null;
+      this.finishRun('A committed transfer failed positional validation. Reset to retry.');
+    }
     this.render();
     this.animationFrame = window.requestAnimationFrame(this.tick);
   };
@@ -687,7 +695,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
   }
 
   private drawOrbitPreview(ctx: CanvasRenderingContext2D, center: Vec2, scale: number): void {
-    if (this.autoplay) return;
+    if (this.autoplay || this.gameOver) return;
     const selected = this.availableDepartures()[this.selectedIndex];
     const solution = this.prediction;
     const previews = this.flights.map(({ launch }) => ({ payload: launch.initialPayload, flight: launch.catchElapsedSeconds,

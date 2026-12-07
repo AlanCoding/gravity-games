@@ -12,6 +12,13 @@ export type TransferCompletion = {
   costVBucks: number;
 };
 
+export class CommittedInterceptError extends Error {
+  constructor(payloadId: string, time: number) {
+    super(`Committed intercept missed positional validation: ${payloadId} at t=${time.toFixed(6)}.`);
+    this.name = 'CommittedInterceptError';
+  }
+}
+
 export type Flight = { launch: TransferLaunch; costVBucks: number };
 export function reservedTethers(target: TransferTarget): string[] {
   return [target.sourceBarbellId, target.targetBarbellId].filter(id => id.startsWith('stage-'));
@@ -44,7 +51,7 @@ export function advanceTraffic(state: BeanstalkSystemState, forecast: WorldForec
     active = active.map(flight => {
       const launch = flight.launch;
       const result = stepTransferToCatch(launch, time - launch.releaseTimeSeconds - launch.elapsedSeconds);
-      if (result.missed) throw new Error('Committed intercept missed positional validation.');
+      if (result.missed) throw new CommittedInterceptError(launch.initialPayload.id, time);
       const reserved = reservedTethers(launch.target);
       state.barbells = state.barbells.map(b => reserved.includes(b.id) ? result.launch.state.barbells.find(p => p.id === b.id)! : b);
       state.payloads.push(result.launch.state.payloads[0]);

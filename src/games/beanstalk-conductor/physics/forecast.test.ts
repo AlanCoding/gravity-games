@@ -1,3 +1,4 @@
+import { createGameplaySystem } from './gameplayInitialState';
 import { describe, expect, it } from 'vitest';
 import { createInitialBeanstalkSystem } from './initialState';
 import { getAvailableTransfers, createTransferLaunch, stepTransferToCatch, resolveCaughtTransfer } from '../gameLogic';
@@ -6,6 +7,35 @@ import { orbitalPeriod, propagateKepler } from './kepler';
 import { PHYSICS_STEP, WorldForecast, transferHorizon } from './forecast';
 import { destinationState, firstSurfaceEncounter, solveTransferCorrection } from './transferSolver';
 describe('analytical orbits and rolling forecasts', () => {
+  it.each([{ time: 7.8375, kind: 'downmass' }, { time: 16.225, kind: 'upmass' }])(
+    'keeps a fractional $kind release consistent with its committed catch', ({time, kind}) => {
+      const state = createGameplaySystem();
+      state.barbells[1].inner.downmassTons = 12;
+      state.barbells[0].outer.upmassTons = 12;
+      const forecast = new WorldForecast(state, 200);
+      const departure = forecast.sample(time);
+      const target = getAvailableTransfers(departure).find(t => t.mode === 'transfer' && !t.destinationKind && t.kind === kind)!;
+      const solution = solveTransferCorrection(departure, target, { forecast, maxSeconds: 60 });
+      expect(solution.converged).toBe(true);
+      const rebuilt = new WorldForecast(departure, forecast.horizon);
+      const arrival = departure.timeSeconds + solution.catchElapsedSeconds!;
+      expect(length(sub(destinationState(rebuilt.sample(arrival), target).position,
+        destinationState(forecast.sample(arrival), target).position))).toBeLessThan(1e-6);
+      for (const dt of [.0125, .05, .37]) {
+        let launch = createTransferLaunch(departure, target, solution);
+        let caught = false;
+        while (!caught && launch.elapsedSeconds < launch.catchElapsedSeconds) {
+          const result = stepTransferToCatch(launch, dt);
+          expect(result.missed).toBe(false);
+          launch = result.launch; caught = result.caught;
+        }
+        expect(caught).toBe(true);
+        const destination = destinationState(launch.state, target);
+        expect(length(sub(launch.state.payloads[0].velocity, destination.velocity)))
+          .toBeCloseTo(solution.relativeCatchSpeed!, 6);
+      }
+    });
+
   it('returns to a circular starting state and reaches its quarter-orbit position', () => {
     const initial = { position: { x: 100, y: 0 }, velocity: { x: 0, y: 10 } };
     const mu = 10000, period = orbitalPeriod(initial, mu);

@@ -45,7 +45,12 @@ export class WorldForecast {
       throw new Error('Time outside forecast.');
     const index = Math.min(this.states.length - 2, Math.floor(Math.max(0, offset) / this.dt));
     const fraction = Math.max(0, Math.min(1, (offset - index * this.dt) / this.dt));
-    return interpolateStates(this.at(index), this.at(index + 1), fraction);
+    // A sampled state can become the origin of a newly committed flight.
+    // Linear interpolation puts it inside the curved orbit; re-integrating that
+    // artificial state then disagrees with the trajectory used by the solver.
+    if (fraction < 1e-9) return cloneSystem(this.at(index));
+    if (fraction > 1 - 1e-9) return cloneSystem(this.at(index + 1));
+    return stepSystem(this.at(index), fraction * this.dt);
   }
 }
 export function interpolateStates(a: BeanstalkSystemState, b: BeanstalkSystemState, f: number): BeanstalkSystemState {
