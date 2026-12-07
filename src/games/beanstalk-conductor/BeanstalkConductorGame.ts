@@ -1,10 +1,11 @@
+import { AutomaticCargo, slideProgress } from './automaticCargo';
 import { handoffQuality, LaunchWindowAssist } from './launchGuidance';
 import { LaunchGuidanceView, type GuidanceReading } from './launchGuidanceView';
 import type { PlanningRequest, PlanningResponse } from './autoplay.worker';
 import { flowLine } from './flow';
 import { acceptableAutoplaySolution, transferKey, type AutoPlan } from './autoplay';
 import { RunLedger, transferReadout } from './runLedger';
-import { advanceTraffic, availableTrafficTransfers, makeFlight, type Flight } from './traffic';
+import { advanceTraffic, makeFlight, type Flight } from './traffic';
 import { WorldForecast, PHYSICS_STEP, transferHorizon } from './physics/forecast';
 import { propagateKepler, orbitalPeriod } from './physics/kepler';
 import { createInitialBeanstalkSystem, createSurfaceLauncherState, getFleetCentralState } from './physics/initialState';
@@ -28,7 +29,6 @@ import {
   quoteTransferCost,
   detectInfrastructureCollision,
   getTransferAvailabilityIssue,
-  resolveTransfer,
   TransferSolveFailure,
   type TransferOpportunity,
 } from './gameLogic';
@@ -106,6 +106,7 @@ export class BeanstalkConductorGame {
   private animationFrame: number | null = null;
   private lastTimestamp = 0;
   private flights: Flight[] = [];
+  private readonly automaticCargo = new AutomaticCargo();
   private nextPayloadId = 1;
   private forecast: WorldForecast | null = null;
   private forecastKey = '';
@@ -241,6 +242,7 @@ export class BeanstalkConductorGame {
     this.selectedIndex = 0;
     this.selectedTransferKey = null;
     this.flights = [];
+    this.automaticCargo.reset();
     this.nextPayloadId = 1;
     this.forecast = null;
     this.prediction = null;
@@ -318,14 +320,15 @@ export class BeanstalkConductorGame {
       this.adjustSpeed(-1);
       return;
     }
-    const transfers = availableTrafficTransfers(this.state, this.flights);
+    const transfers = this.availableDepartures();
     this.reconcileSelectedTransfer(transfers);
     if (this.gameOver) {
       return;
     }
-    if (/^Digit[1-8]$/.test(event.code)) {
+    if (/^Digit[1-5]$/.test(event.code)) {
       event.preventDefault();
-      this.selectLocation(Number(event.code.slice(-1)), event.shiftKey ? 'downmass' : 'upmass');
+      const location = Number(event.code.slice(-1));
+      this.selectLocation(location, event.shiftKey || location === 5 ? 'downmass' : 'upmass');
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
@@ -357,17 +360,17 @@ export class BeanstalkConductorGame {
     this.canvas.parentElement?.focus();
   };
 
-  private locationNumber(id: string, endpoint: 'inner' | 'outer'): number {
+  private locationNumber(id: string): number {
     if (id === CIVIC_PRIME_SOURCE_ID) return 1;
-    if (id === 'fleet-central-downmass-source') return 8;
+    if (id === 'fleet-central-downmass-source') return 5;
     const index = this.state.barbells.findIndex(b => b.id === id);
-    return 2 + index * 2 + (endpoint === 'outer' ? 1 : 0);
+    return 2 + index;
   }
 
   private selectLocation(location: number, kind: 'upmass' | 'downmass'): void {
     this.takeManualControl();
-    const transfers = availableTrafficTransfers(this.state, this.flights);
-    const index = transfers.findIndex(t => this.locationNumber(t.sourceBarbellId,t.sourceEndpoint) === location && t.kind === kind);
+    const transfers = this.availableDepartures();
+    const index = transfers.findIndex(t => this.locationNumber(t.sourceBarbellId) === location && t.kind === kind);
     if (index < 0 || this.gameOver) return;
     this.selectedIndex = index;
     this.storeSelectedTransfer(transfers);
@@ -381,7 +384,7 @@ export class BeanstalkConductorGame {
   };
   private readonly handleReleaseClick = (): void => {
     this.takeManualControl();
-    if (!this.gameOver) this.launchSelectedTransfer(availableTrafficTransfers(this.state, this.flights));
+    if (!this.gameOver) this.launchSelectedTransfer(this.availableDepartures());
     this.updateDisplays();
   };
 
@@ -399,16 +402,6 @@ export class BeanstalkConductorGame {
     }
     this.invalidateAutoSearch();
     const releaseStarted = performance.now();
-    if (target.mode === 'cross-tether') {
-      const resolved = resolveTransfer(this.state, target);
-      this.state = resolved.state;
-      this.forecast = null;
-      this.prediction = null;
-      this.moneyVBucks -= resolved.costVBucks;
-      this.message = `Admiral Voss: ${resolved.message}`;
-      this.selectOpportunityForMass(target.targetBarbellId, target.targetEndpoint, target.kind);
-      return;
-    }
     let launch;
     try {
       this.refreshPrediction();
@@ -492,7 +485,7 @@ export class BeanstalkConductorGame {
   }
 
   private advanceAutoplay(): void {
-    const transfers = availableTrafficTransfers(this.state, this.flights);
+    const transfers = this.availableDepartures();
     if (this.autoPlan && !transfers.some(t => transferKey(t) === transferKey(this.autoPlan!.target))) this.autoPlan = null;
     if (!this.autoPlan && !this.autoPlanning && this.state.timeSeconds >= this.autoRetryAt) {
       this.requestAutoPlan(transfers);
@@ -506,13 +499,11 @@ export class BeanstalkConductorGame {
     if (this.state.timeSeconds + 1e-7 < plan.releaseTime) return;
     this.ensureForecast();
     if (!this.forecast || this.gameOver) return;
-    if (plan.target.mode !== 'cross-tether') {
-      // Revalidate at the real grid tick. No historical launch or future state is committed.
-      this.prediction = solveTransferCorrection(this.state, plan.target, { forecast: this.forecast, seed: plan.solution, continuationOnly: true });
-      this.predictionKey = `${plan.target.sourceBarbellId}:${plan.target.sourceEndpoint}:${plan.target.targetBarbellId}:${plan.target.targetEndpoint}:${plan.target.kind}`;
-      // A missed window changes no masses: retain the worker's rolling forecast and other solved windows.
-      if (!acceptableAutoplaySolution(this.state, plan.target, this.prediction)) { this.autoPlan = null; this.autoRetryAt = this.state.timeSeconds + 1; return; }
-    }
+    // Revalidate at the real grid tick. No historical launch or future state is committed.
+    this.prediction = solveTransferCorrection(this.state, plan.target, { forecast: this.forecast, seed: plan.solution, continuationOnly: true });
+    this.predictionKey = `${plan.target.sourceBarbellId}:${plan.target.sourceEndpoint}:${plan.target.targetBarbellId}:${plan.target.targetEndpoint}:${plan.target.kind}`;
+    // A missed window changes no masses: retain the worker's rolling forecast and other solved windows.
+    if (!acceptableAutoplaySolution(this.state, plan.target, this.prediction)) { this.autoPlan = null; this.autoRetryAt = this.state.timeSeconds + 1; return; }
     this.launchSelectedTransfer(transfers);
     this.autoPlan = null;
     this.autoRetryAt = this.state.timeSeconds + PHYSICS_STEP;
@@ -584,9 +575,29 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     this.animationFrame = window.requestAnimationFrame(this.tick);
   };
 
+  private availableDepartures(): TransferOpportunity[] {
+    return this.automaticCargo.departures(this.state, this.flights);
+  }
+
+  private startAutomaticCargo(): void {
+    const result = this.automaticCargo.startReady(this.state, this.flights);
+    if (!result.started.length) return;
+    this.state = result.state;
+    this.forecast = null;
+    this.prediction = null;
+    this.invalidateAutoSearch();
+    this.autoRetryAt = this.state.timeSeconds;
+    this.ensureForecast();
+  }
+
   private update(dt: number): void {
     if (this.gameOver || (this.giveUpDialog && !this.giveUpDialog.hidden)) return;
-    const selected = availableTrafficTransfers(this.state, this.flights).find(t => transferKey(t) === this.selectedTransferKey);
+    if (this.automaticCargo.advance(dt)) {
+      this.invalidateAutoSearch();
+      this.autoRetryAt = this.state.timeSeconds;
+    }
+    this.startAutomaticCargo();
+    const selected = this.availableDepartures().find(t => transferKey(t) === this.selectedTransferKey);
     const manualHandoff = !this.autoplay && selected?.mode === 'transfer' && selected.destinationKind !== 'planet-disposal' && this.prediction?.converged;
     this.effectiveSpeed = this.launchAssist.advance(dt, {
       enabled: this.slowAssistEnabled && !this.autoplay,
@@ -618,12 +629,15 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
         this.prediction = null;
       }
       this.checkInfrastructureCollision();
+      if (this.gameOver) break;
+      this.startAutomaticCargo();
+      this.checkInfrastructureCollision();
     }
     if (!this.gameOver) this.refreshPrediction();
   }
 
   private ensureForecast(): void {
-    const transfers = availableTrafficTransfers(this.state, this.flights);
+    const transfers = this.availableDepartures();
     this.reconcileSelectedTransfer(transfers);
     const selected = transfers[this.selectedIndex];
     if (!selected) {
@@ -649,10 +663,10 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     // Preserve that launch-time solution for launchSelectedTransfer to consume.
     if (this.autoplay) return;
     this.ensureForecast();
-    const transfers = availableTrafficTransfers(this.state, this.flights);
+    const transfers = this.availableDepartures();
     this.reconcileSelectedTransfer(transfers);
     const selected = transfers[this.selectedIndex];
-    if (!selected || selected.mode === 'cross-tether' || !this.forecast || this.gameOver) { this.prediction = null; return; }
+    if (!selected || !this.forecast || this.gameOver) { this.prediction = null; return; }
     const key = `${selected.sourceBarbellId}:${selected.sourceEndpoint}:${selected.targetBarbellId}:${selected.targetEndpoint}:${selected.kind}`;
     if (key === this.predictionKey && this.prediction?.releaseTimeSeconds === this.state.timeSeconds) return;
     const seed = key === this.predictionKey ? this.prediction ?? undefined : undefined;
@@ -662,7 +676,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
 
   private drawOrbitPreview(ctx: CanvasRenderingContext2D, center: Vec2, scale: number): void {
     if (this.autoplay) return;
-    const selected = availableTrafficTransfers(this.state, this.flights)[this.selectedIndex];
+    const selected = this.availableDepartures()[this.selectedIndex];
     const solution = this.prediction;
     const previews = this.flights.map(({ launch }) => ({ payload: launch.initialPayload, flight: launch.catchElapsedSeconds,
       release: launch.releaseTimeSeconds, target: launch.target, forecast: launch.forecast, active: true }));
@@ -842,12 +856,12 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     ctx.fillStyle = '#dbeafe';
     ctx.font = '11px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('8 · Fleet Central', 0, -14);
+    ctx.fillText('5 · Fleet Central', 0, -14);
     ctx.restore();
   }
 
   private drawBarbells(ctx: CanvasRenderingContext2D, center: Vec2, scale: number): void {
-    const transfers = availableTrafficTransfers(this.state, this.flights);
+    const transfers = this.availableDepartures();
     this.reconcileSelectedTransfer(transfers);
     const selected = transfers[this.selectedIndex];
     for (const barbell of this.displayState.barbells) {
@@ -861,14 +875,31 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
       ctx.moveTo(innerPoint.x, innerPoint.y);
       ctx.lineTo(outerPoint.x, outerPoint.y);
       ctx.stroke();
-      this.drawEndpoint(ctx, innerPoint, inner.fill.upmassTons, inner.fill.downmassTons);
-      this.drawEndpoint(ctx, outerPoint, outer.fill.upmassTons, outer.fill.downmassTons);
-      ctx.font = 'bold 12px system-ui'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#050709'; ctx.lineWidth = 3;
-      for (const [endpoint, point] of [['inner',innerPoint],['outer',outerPoint]] as const) {
-        const label = String(this.locationNumber(barbell.id, endpoint));
-        const offset = endpoint === 'inner' ? -16 : 16;
-        ctx.strokeText(label,point.x+9,point.y+offset); ctx.fillText(label,point.x+9,point.y+offset);
+      const slides = this.automaticCargo.slides.filter(slide => slide.barbellId === barbell.id);
+      const visible = (endpoint: 'inner' | 'outer', kind: 'upmass' | 'downmass', amount: number) =>
+        amount - slides.filter(slide => slide.to === endpoint && slide.kind === kind).reduce((sum, slide) => sum + slide.massTons, 0);
+      this.drawEndpoint(ctx, innerPoint, visible('inner', 'upmass', inner.fill.upmassTons), visible('inner', 'downmass', inner.fill.downmassTons));
+      this.drawEndpoint(ctx, outerPoint, visible('outer', 'upmass', outer.fill.upmassTons), visible('outer', 'downmass', outer.fill.downmassTons));
+      for (const slide of slides) {
+        const from = slide.from === 'inner' ? innerPoint : outerPoint;
+        const to = slide.to === 'inner' ? innerPoint : outerPoint;
+        const progress = slideProgress(slide);
+        // Match the stationary cargo offsets so the dot never pops at either end.
+        const offset = slide.kind === 'upmass' ? -7 : 7;
+        const x = from.x + (to.x - from.x) * progress + offset;
+        const y = from.y + (to.y - from.y) * progress + offset;
+        ctx.save(); ctx.strokeStyle = slide.kind === 'upmass' ? '#7dd3fc' : '#f59e0b';
+        ctx.lineWidth = 2; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(from.x + offset, from.y + offset); ctx.lineTo(to.x + offset, to.y + offset); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
       }
+      ctx.font = 'bold 12px system-ui'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#050709'; ctx.lineWidth = 3;
+      const midpoint = { x: (innerPoint.x + outerPoint.x) / 2, y: (innerPoint.y + outerPoint.y) / 2 };
+      const label = `${this.locationNumber(barbell.id)} · Stage ${this.locationNumber(barbell.id) - 1}${slides.length ? ' · moving cargo' : ''}`;
+      ctx.strokeText(label, midpoint.x + 12, midpoint.y - 13); ctx.fillText(label, midpoint.x + 12, midpoint.y - 13);
       this.drawSelectionMarker(ctx, selected, barbell.id, 'inner', innerPoint, inner.fill.upmassTons, inner.fill.downmassTons);
       this.drawSelectionMarker(ctx, selected, barbell.id, 'outer', outerPoint, outer.fill.upmassTons, outer.fill.downmassTons);
     }
@@ -910,22 +941,18 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
   }
 
   private drawSourceMasses(ctx: CanvasRenderingContext2D, center: Vec2, scale: number): void {
-    const launcher = worldToCanvas(this.surfaceLauncherPosition(), center, scale);
+    const launcher = this.sourceMarkerPoint(CIVIC_PRIME_SOURCE_ID, center, scale);
     if (!this.isActiveSourceLaunch(CIVIC_PRIME_SOURCE_ID, 'upmass')) {
       ctx.beginPath();
-      ctx.arc(launcher.x + 5, launcher.y - 3, 7, 0, Math.PI * 2);
+      ctx.arc(launcher.x, launcher.y, 7, 0, Math.PI * 2);
       ctx.fillStyle = '#7dd3fc';
       ctx.fill();
     }
 
-    const station = getFleetCentralState({
-      timeSeconds: this.displayState.timeSeconds,
-      gravitationalParameter: this.displayState.gravitationalParameter,
-    });
-    const fleet = worldToCanvas(station.position, center, scale);
+    const fleet = this.sourceMarkerPoint('fleet-central-downmass-source', center, scale);
     if (!this.isActiveSourceLaunch('fleet-central-downmass-source', 'downmass')) {
       ctx.beginPath();
-      ctx.arc(fleet.x + 22, fleet.y + 16, 7, 0, Math.PI * 2);
+      ctx.arc(fleet.x, fleet.y, 7, 0, Math.PI * 2);
       ctx.fillStyle = '#f59e0b';
       ctx.fill();
     }
@@ -998,7 +1025,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     if (!selected || selected.mode !== 'source-load') {
       return;
     }
-    const source = worldToCanvas(this.sourceMassPositionFor(selected), center, scale);
+    const source = this.sourceMarkerPoint(selected.sourceBarbellId, center, scale);
     ctx.save();
     ctx.strokeStyle = '#050709';
     ctx.lineWidth = 6;
@@ -1013,41 +1040,19 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     ctx.restore();
   }
 
-  private sourceMassPositionFor(target: TransferOpportunity): Vec2 {
-    const source = this.sourcePositionFor(target);
-    if (target.sourceBarbellId === CIVIC_PRIME_SOURCE_ID) {
-      return { x: source.x + 2, y: source.y + 1.2 };
-    }
-    return { x: source.x + 22, y: source.y + 16 };
-  }
-
-  private sourcePositionFor(target: TransferOpportunity): Vec2 {
-    if (target.sourceBarbellId === CIVIC_PRIME_SOURCE_ID) {
-      return this.surfaceLauncherPosition();
-    }
-    return getFleetCentralState({
+  /** Cargo dots and selection rings share the same screen-space offsets. */
+  private sourceMarkerPoint(sourceId: string, center: Vec2, scale: number): Vec2 {
+    const civic = sourceId === CIVIC_PRIME_SOURCE_ID;
+    const position = civic ? this.surfaceLauncherPosition() : getFleetCentralState({
       timeSeconds: this.displayState.timeSeconds,
       gravitationalParameter: this.displayState.gravitationalParameter,
     }).position;
+    const point = worldToCanvas(position, center, scale);
+    return { x: point.x + (civic ? 5 : 22), y: point.y + (civic ? -3 : 16) };
   }
 
   private surfaceLauncherPosition(): Vec2 {
     return createSurfaceLauncherState().position;
-  }
-
-  private selectOpportunityForMass(
-    barbellId: string,
-    endpoint: 'inner' | 'outer',
-    kind: 'upmass' | 'downmass',
-  ): void {
-    const transfers = availableTrafficTransfers(this.state, this.flights);
-    const index = transfers.findIndex(transfer => (
-      transfer.kind === kind
-      && transfer.sourceBarbellId === barbellId
-      && transfer.sourceEndpoint === endpoint
-    ));
-    this.selectedIndex = index >= 0 ? index : 0;
-    this.storeSelectedTransfer(transfers);
   }
 
   private drawGameOver(ctx: CanvasRenderingContext2D, width: number, height: number): void {
@@ -1095,7 +1100,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
       this.lastTransferDisplay.textContent = [record ? `Last launch — ${transferReadout(record)}` : '',
         caught && caught !== record ? `Last catch — ${transferReadout(caught)}` : ''].filter(Boolean).join('\n');
     }
-    const transfers = availableTrafficTransfers(this.state, this.flights);
+    const transfers = this.availableDepartures();
     this.reconcileSelectedTransfer(transfers);
     const selected = transfers[this.selectedIndex];
     if (this.statsDisplay) {
@@ -1111,18 +1116,21 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     }
     this.updateTimingDisplay(selected);
     if (this.releaseButton) {
-      this.releaseButton.disabled = this.gameOver || !selected || (selected.mode !== 'cross-tether' && !this.prediction?.converged);
+      this.releaseButton.disabled = this.gameOver || !selected || !this.prediction?.converged;
       const goodWindow = this.isSoftHandoff(selected);
       this.releaseButton.dataset.window = goodWindow ? 'ready' : 'waiting';
-      this.releaseButton.textContent = selected?.mode === 'cross-tether' ? 'Move across tether' : goodWindow ? 'Release now · Enter / Space' : 'Release · Enter / Space';
+      this.releaseButton.textContent = goodWindow ? 'Release now · Enter / Space' : 'Release · Enter / Space';
     }
     for (const button of this.transferControls?.querySelectorAll<HTMLButtonElement>('button[data-location]') ?? []) {
       const location = Number(button.dataset.location);
       const kind = button.dataset.kind;
-      const option = transfers.find(t => this.locationNumber(t.sourceBarbellId,t.sourceEndpoint) === location && t.kind === kind);
+      const option = transfers.find(t => this.locationNumber(t.sourceBarbellId) === location && t.kind === kind);
+      const stage = this.state.barbells[location - 2];
+      const moving = stage && this.automaticCargo.slides.find(slide => slide.barbellId === stage.id && slide.kind === kind);
       button.disabled = !option || this.gameOver;
       button.setAttribute('aria-pressed', String(!!option && option === selected));
-      button.title = option ? option.label : 'Empty, occupied, or reserved until catch';
+      button.textContent = moving ? `${kind === 'upmass' ? '↑' : '↓'} Moving` : kind === 'upmass' ? '↑ Up' : '↓ Down';
+      button.title = moving ? 'Cargo is moving across automatically' : option ? option.label : 'Empty, occupied, or reserved until cargo is ready';
     }
     if (this.transferBannerDisplay) {
       this.transferBannerDisplay.hidden = this.flights.length === 0;
@@ -1152,8 +1160,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     });
     if (this.gameOver) { empty('Run complete', 'Your transfer history is in the scoreboard.'); return; }
     if (this.autoplay) { empty('Auto-play is choosing transfers', 'Take manual control to see a live release window.'); return; }
-    if (!selected) { empty('Choose available cargo', 'Occupied tethers become available after catch.'); return; }
-    if (selected.mode === 'cross-tether') { empty('Ready to move across the tether', 'This is a cargo shift, not a free-flight handoff.'); return; }
+    if (!selected) { empty('Cargo is on its way', this.automaticCargo.slides.length ? 'Caught cargo moves across automatically. Launch controls return when it reaches the other end.' : 'Occupied tethers become available after catch.'); return; }
     const solution = this.prediction;
     if (!solution?.converged) { empty('Wait for an intercept', 'No solution within one orbit for the selected cargo.'); return; }
     const disposal = selected.destinationKind === 'planet-disposal';

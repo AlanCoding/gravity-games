@@ -65,7 +65,7 @@ const BEANSTALK_BACKSTORY_PANELS = [
     image: 'backstory-04-clean-beanstalk.png',
     paragraphs: [
       'The public version looked elegant.',
-      'Launch upmass from Civic Prime. Catch it with a barbell stage. Move it outward. Send downmass back. Keep the ladder balanced. Build the fleet.',
+      'Launch upmass from Civic Prime. Catch it with a barbell stage. Cargo moves across automatically. Send downmass back. Keep the ladder balanced. Build the fleet.',
     ],
   },
   {
@@ -359,16 +359,16 @@ Time: t=0.0 s</div>
         <div class="beanstalk-dispatch-heading"><strong>Select cargo · then release</strong><span>Blue ↑ upmass · Amber ↓ downmass</span>
           <button type="button" class="beanstalk-run-button" id="beanstalkAutoplayButton" aria-pressed="false">Auto-play: off</button></div>
         <div class="beanstalk-locations" id="beanstalkTransferControls">
-          ${[{ label: 'Civic Prime', locations: [1] }, { label: 'Stage 1', locations: [2, 3] }, { label: 'Stage 2', locations: [4, 5] }, { label: 'Stage 3', locations: [6, 7] }, { label: 'Fleet Central', locations: [8] }].map(group => `
-            <div class="beanstalk-location-group ${group.locations.length === 2 ? 'beanstalk-location-pair' : ''}" role="group" aria-label="${group.label}">
-            <strong>${group.label}</strong>
-            ${group.locations.map(location => { const i = location - 1; const name = ['Civic Prime', 'Stage 1 A', 'Stage 1 B', 'Stage 2 A', 'Stage 2 B', 'Stage 3 A', 'Stage 3 B', 'Fleet Central'][i]; return `
-            <div class="beanstalk-location"><span>${i + 1} · ${name}</span>
-              <button type="button" data-location="${i + 1}" data-kind="upmass" aria-label="${i + 1} ${name} upmass" aria-pressed="false">↑ Up</button>
-              <button type="button" data-location="${i + 1}" data-kind="downmass" aria-label="${i + 1} ${name} downmass" aria-pressed="false">↓ Down</button>
-            </div>`; }).join('')}
+          ${['Civic Prime', 'Stage 1', 'Stage 2', 'Stage 3', 'Fleet Central'].map((name, index) => `
+            <div class="beanstalk-location-group" role="group" aria-label="${name}">
+              <strong>${index + 1} · ${name}</strong>
+              <div class="beanstalk-location">
+                ${index === 4 ? '' : `<button type="button" data-location="${index + 1}" data-kind="upmass" aria-label="${index + 1} ${name} upmass" aria-pressed="false">↑ Up</button>`}
+                ${index === 0 ? '' : `<button type="button" data-location="${index + 1}" data-kind="downmass" aria-label="${index + 1} ${name} downmass" aria-pressed="false">↓ Down</button>`}
+              </div>
             </div>`).join('')}
         </div>
+        <p class="beanstalk-cargo-help">Caught cargo moves across automatically. Select a stage and direction, then choose when to release.</p>
         <section class="beanstalk-guidance" id="beanstalkTiming" aria-label="Launch guidance"></section>
         <div class="beanstalk-dispatch-heading beanstalk-launch-actions">
           <button type="button" class="beanstalk-run-button" id="beanstalkReleaseButton">Release · Enter / Space</button>
@@ -390,8 +390,8 @@ Time: t=0.0 s</div>
             <dd>Cycle cargo and take manual control. Auto-play can be stopped at any time.</dd>
           </div>
           <div>
-            <dt>1–8 / Shift + 1–8</dt>
-            <dd>Select upmass / downmass at a fixed numbered location; Enter or Space releases</dd>
+            <dt>1–5 / Shift + 1–5</dt>
+            <dd>Select upmass / downmass at a numbered stage or terminal; Enter or Space releases. Tether crossings are automatic.</dd>
           </div>
           <div>
             <dt>W / S</dt>

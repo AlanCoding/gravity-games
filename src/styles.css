@@ -724,10 +724,9 @@ h1 {
 
 .beanstalk-dispatch { width: 100%; }
 .beanstalk-dispatch-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; font-size: .85rem; }
-.beanstalk-locations { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .5rem; margin: .75rem 0; }
+.beanstalk-locations { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin: .75rem 0; }
 .beanstalk-location-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: .5rem; border: 1px solid #91a5ac55; border-radius: 6px; background: #ffffff04; min-width: 0; }
 .beanstalk-location-group > strong { grid-column: 1 / -1; font-size: .8rem; color: #d7e1de; }
-.beanstalk-location-pair { grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .beanstalk-location { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; }
 .beanstalk-location > span { grid-column: 1 / -1; font-size: .75rem; color: #d7e1de; }
 .beanstalk-location button { cursor: pointer; padding: .5rem .15rem; font-size: .8rem; white-space: nowrap; background: #13212b; border: 1px solid #7dd3fc66; color: #7dd3fc; border-radius: 3px; }
@@ -1149,3 +1148,6 @@ h1 {
   .beanstalk-guidance-heading > span { display: none; }
   .beanstalk-launch-actions button { flex: 1; }
 }
+
+.beanstalk-cargo-help { color: #afc4c8; font-size: .8rem; margin: .4rem 0; }
+.beanstalk-location button:only-child { grid-column: 1 / -1; }
