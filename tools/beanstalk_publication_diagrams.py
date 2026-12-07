@@ -140,6 +140,47 @@ for text in fig.findobj(Text):
 with matplotlib.rc_context({'svg.fonttype':'path'}):
     save(fig,'ideal-handoff','Calibrated ideal two-tether transfer. Position and velocity match at each encounter. Stacked before/after insets use a common local radial frame: left is inward, right is outward, regardless of orbital phase. Dots denote cargo. Tether-provided acceleration changes from inward to zero at release, and from zero to outward at catch. Gravity acts throughout free flight; zero denotes no tether force, not zero total gravitational acceleration.')
 
+# Close-ups in a common local frame: radial is horizontal, tangent is up.
+# Illustrative velocity differences, not a solved single transfer trajectory.
+fig,axes=plt.subplots(1,2,figsize=(13,8.5))
+fig.subplots_adjust(left=.035,right=.965,top=.79,bottom=.29,wspace=.20)
+fig.suptitle('When velocities do not match',y=.96,fontsize=23,color=INK,weight='bold')
+for ax,color,releasing in [(axes[0],BLUE,True),(axes[1],GREEN,False)]:
+    ax.set(xlim=(-2.1,2.5),ylim=(-1,3.1),aspect='equal');ax.axis('off')
+    ax.set_title('1  Release: add a push' if releasing else '2  Capture: absorb the mismatch',
+                 fontsize=11,color=color,pad=24)
+    ax.add_patch(Circle((-1.65,0),.33,fc=INK))
+    txt(ax,-1.65,-.58,'Planet',8.5)
+    endpoints=(-.55,.4) if releasing else (.4,1.35)
+    # The dotted circular reference follows the barbell center, not its cargo tip.
+    center_x=sum(endpoints)/2
+    orbit_diameter=2*(center_x+1.65)
+    ax.add_patch(matplotlib.patches.Arc((-1.65,0),orbit_diameter,orbit_diameter,
+                                       theta1=-23,theta2=65,color=GRAY,alpha=.4,lw=1.4,ls=':'))
+    ax.plot(endpoints,[0,0],color=color,lw=5,solid_capstyle='round')
+    ax.scatter(endpoints,[0,0],color=color,s=100,zorder=5)
+    ax.scatter([center_x],[0],s=22,color='white',zorder=6)
+    ax.scatter([.4],[0],s=85,color=GOLD,zorder=6)
+    # Slight lateral separation makes two velocities at the same endpoint legible.
+    tip_height=2.45*(10/11 if releasing else 8/10)
+    arrow(ax,(.32,0),(.32,tip_height),color,lw=3)
+    arrow(ax,(.48,0),(.48,2.45),GOLD,lw=3)
+    txt(ax,-.08,tip_height,'Tip',8.5,color=color,ha='right')
+    txt(ax,.73,2.55,'Cargo',8.5,color=GOLD,ha='left')
+    ax.plot([.65,1.55],[tip_height,tip_height],color=GRAY,lw=1,ls=':')
+    ax.plot([.65,1.55],[2.45,2.45],color=GRAY,lw=1,ls=':')
+    ax.annotate('',xy=(1.55,2.45),xytext=(1.55,tip_height),
+                arrowprops=dict(arrowstyle='<->',color=INK,lw=2))
+    txt(ax,1.75,(tip_height+2.45)/2,'Δv',10,ha='left')
+    txt(ax,.4,-.58,'Cargo at tether tip',8.5)
+for x,lines in [(.055,['Tip: 10 m/s → cargo: 11 m/s','Release Δv: 1 m/s','Push can speed up or slow down.']),
+                (.545,['Cargo: 10 m/s · tip: 8 m/s','Capture Δv: 2 m/s','Measured just before attachment.'])]:
+    for y,line in zip([.225,.16,.095],lines):
+        fig.text(x,y,line,fontsize=8.5,color=INK)
+for text in fig.findobj(Text):text.set_fontfamily('Montserrat')
+with matplotlib.rc_context({'svg.fonttype':'path'}):
+    save(fig,'nonideal-delta-v','Two independent schematic encounters in a common local radial frame. Arrows show tangential velocities, with their difference marked delta-v. Release adds a signed tangential correction to the departing cargo velocity. Capture records the magnitude of the incoming cargo velocity minus the receiving tip velocity immediately before attachment. Example speeds are illustrative; the two panels are not one solved trajectory. Capture changes the tether motion as momentum is shared.')
+
 fig,axes=orbital_figure('Release changes the orbit',
     'Barbell movement after release of payload')
 for ax in axes:

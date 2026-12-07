@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptableAutoplaySolution, planAutoplay } from './autoplay';
+import { acceptableAutoplaySolution, AutoplayCache, planAutoplay, transferKey } from './autoplay';
 import { createInitialBeanstalkSystem } from './physics/initialState';
 import { PHYSICS_STEP, WorldForecast, transferHorizon } from './physics/forecast';
 import { solveTransferCorrection } from './physics/transferSolver';
@@ -57,5 +57,33 @@ describe('automatic launch quality gates', () => {
     const tether = { ...plan.target, mode: 'transfer' as const };
     expect(acceptableAutoplaySolution(future, tether, { ...solution, correctionMagnitude: 0.02 })).toBe(false);
     expect(acceptableAutoplaySolution(future, tether, { ...solution, correctionMagnitude: 0.001 })).toBe(true);
+  });
+});
+
+describe('reusable planning forecasts', () => {
+  it('retains a forecast and solved future points between unchanged searches', () => {
+    const state = createInitialBeanstalkSystem();
+    const cache = new AutoplayCache();
+    const first = planAutoplay(state, [], 'upmass', { cache })!;
+    const horizon = transferHorizon(state, first.target);
+    const key = transferKey(first.target);
+    const forecast = cache.forecast(state, horizon, key);
+    const saved = cache.solutions.get(key)!;
+    const oldSolutions = new Set(saved.values());
+    const future = forecast.sample(2);
+    const next = planAutoplay(future, [], 'upmass', { cache })!;
+    expect(cache.forecast(future, horizon, key)).toBe(forecast);
+    expect([...saved.values()].some(value => oldSolutions.has(value))).toBe(true);
+    expect(next.releaseTime).toBeGreaterThanOrEqual(future.timeSeconds);
+    expect(next.releaseTime + next.solution!.catchElapsedSeconds!).toBeLessThanOrEqual(future.timeSeconds + transferHorizon(future, next.target) + 1e-7);
+    const atRelease = forecast.sample(next.releaseTime);
+    const checked = solveTransferCorrection(atRelease, next.target, { forecast, seed: next.solution, continuationOnly: true });
+    expect(acceptableAutoplaySolution(atRelease, next.target, checked)).toBe(true);
+  });
+  it('does not perform a multi-start search when launch continuation has no valid seed', () => {
+    const state = createInitialBeanstalkSystem();
+    const target = getAvailableTransfers(state).find(t => t.mode === 'source-load')!;
+    expect(solveTransferCorrection(state, target, { continuationOnly: true }).converged).toBe(false);
+    expect(solveTransferCorrection(state, target).converged).toBe(true);
   });
 });

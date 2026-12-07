@@ -43,23 +43,34 @@ export function frozenState(reference: BeanstalkSystemState, cargo: BeanstalkSys
   return result;
 }
 
-/** Immutable, per-decision forecast; fractional samples use RK4 rather than linear interpolation. */
+/** Immutable, per-decision forecast; generate only requested steps and reuse fractional RK4 samples. */
 export class ResearchForecast extends WorldForecast {
   private saved: BeanstalkSystemState[];
+  private samples = new Map<number, BeanstalkSystemState>();
   constructor(state: BeanstalkSystemState, horizon: number, private step: number, private frozenReference?: BeanstalkSystemState) {
     // The base ring is unused; this single dummy step maintains the solver's existing type contract.
     super(state,horizon,horizon);
     this.saved = [cloneSystem(state)];
-    if (!frozenReference) for (let t=step;t<horizon+step;t+=step) this.saved.push(rk4(this.saved[this.saved.length-1],step));
   }
   override get current() { return this.saved[0]; }
   override advance(): BeanstalkSystemState { throw new Error('Research forecasts are immutable.'); }
   override sample(time: number): BeanstalkSystemState {
     const elapsed=time-this.current.timeSeconds;
     if(elapsed < -1e-7 || elapsed > this.horizon+1e-7) throw new Error('Outside committed research forecast.');
-    if(this.frozenReference) return frozenState(this.frozenReference,this.current,time);
-    const index=Math.min(this.saved.length-1,Math.floor(Math.max(0,elapsed)/this.step));
-    const start=this.saved[index], remainder=Math.max(0,time-start.timeSeconds);
-    return remainder < 1e-10 ? cloneSystem(start) : rk4(start,remainder);
+    const cached = this.samples.get(time);
+    if (cached) return cloneSystem(cached);
+    let result: BeanstalkSystemState;
+    if (this.frozenReference) result = frozenState(this.frozenReference,this.current,time);
+    else {
+      const index = Math.floor(Math.max(0,elapsed)/this.step);
+      while (this.saved.length <= index) this.saved.push(rk4(this.saved[this.saved.length-1],this.step));
+      const start=this.saved[index], remainder=Math.max(0,time-start.timeSeconds);
+      result = remainder < 1e-10 ? cloneSystem(start) : rk4(start,remainder);
+    }
+    // Solver trials revisit exact arrival times. Bound memory during long searches;
+    // clone on return so consumers cannot alter a committed forecast or its cache.
+    if (this.samples.size >= 1024) this.samples.delete(this.samples.keys().next().value!);
+    this.samples.set(time,result);
+    return cloneSystem(result);
   }
 }

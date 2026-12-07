@@ -1,0 +1,1433 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="936pt" height="612pt" viewBox="0 0 936 612" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>nonideal delta v</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>nonideal delta v</dc:title>
+    <dc:date>2026-12-02T22:14:49.909769</dc:date>
+    <dc:description>Two independent schematic encounters in a common local radial frame. Arrows show tangential velocities, with their difference marked delta-v. Release adds a signed tangential correction to the departing cargo velocity. Capture records the magnitude of the incoming cargo velocity minus the receiving tip velocity immediately before attachment. Example speeds are illustrative; the two panels are not one solved trajectory. Capture changes the tether motion as momentum is shared.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 612
+L 936 612
+L 936 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 92.523193 384.515122
+C 99.054951 384.515122 105.320065 381.920027 109.938716 377.301376
+C 114.557366 372.682726 117.152461 366.417612 117.152461 359.885854
+C 117.152461 353.354095 114.557366 347.088982 109.938716 342.470331
+C 105.320065 337.85168 99.054951 335.256585 92.523193 335.256585
+C 85.991435 335.256585 79.726321 337.85168 75.10767 342.470331
+C 70.48902 347.088982 67.893925 353.354095 67.893925 359.885854
+C 67.893925 366.417612 70.48902 372.682726 75.10767 377.301376
+C 79.726321 381.920027 85.991435 384.515122 92.523193 384.515122
+z
+" clip-path="url(#p00fe98b92c)" style="fill: #193448"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 200.727416 405.815821
+C 212.62709 377.781945 213.178491 346.19223 202.264434 317.760138
+C 191.350376 289.328047 169.80296 266.221272 142.201454 253.350479
+" clip-path="url(#p00fe98b92c)" style="fill: none; opacity: 0.4; stroke-dasharray: 1.4,2.31; stroke-dashoffset: 0; stroke: #657984; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 174.620754 359.885854
+L 245.523193 359.885854
+" clip-path="url(#p00fe98b92c)" style="fill: none; stroke: #176b91; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 264.181729 193.655255
+L 331.352461 193.655255
+" clip-path="url(#p00fe98b92c)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #657984"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 264.181729 177.032195
+L 331.352461 177.032195
+" clip-path="url(#p00fe98b92c)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #657984"/>
+   </g>
+   <g id="text_1">
+    <!-- Planet -->
+    <g style="fill: #193448" transform="translate(64.778662 409.268159) scale(0.17 -0.17)">
+     <defs>
+      <path id="Montserrat-Regular-f8" d="M 730 0
+L 1203 0
+L 1203 1414
+L 2406 1414
+C 3546 1414 4237 1990 4237 2944
+C 4237 3904 3546 4480 2406 4480
+L 730 4480
+L 730 0
+z
+M 1203 1830
+L 1203 4070
+L 2394 4070
+C 3290 4070 3763 3661 3763 2944
+C 3763 2240 3290 1830 2394 1830
+L 1203 1830
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-301" d="M 634 0
+L 1088 0
+L 1088 4749
+L 634 4749
+L 634 0
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-24c" d="M 2739 0
+L 3174 0
+L 3174 2086
+C 3174 2957 2682 3392 1811 3392
+C 1280 3392 781 3226 442 2938
+L 646 2598
+C 922 2842 1331 2995 1766 2995
+C 2394 2995 2720 2682 2720 2106
+L 2720 1901
+L 1651 1901
+C 685 1901 352 1466 352 947
+C 352 365 819 -32 1581 -32
+C 2138 -32 2534 179 2739 525
+L 2739 0
+z
+M 2720 1011
+C 2541 570 2163 326 1651 326
+C 1114 326 800 570 800 960
+C 800 1306 1011 1562 1664 1562
+L 2720 1562
+L 2720 1011
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-318" d="M 634 0
+L 1088 0
+L 1088 1766
+C 1088 2534 1542 2982 2266 2982
+C 2906 2982 3277 2618 3277 1907
+L 3277 0
+L 3731 0
+L 3731 1952
+C 3731 2918 3168 3392 2349 3392
+C 1760 3392 1312 3155 1069 2746
+L 1069 3366
+L 634 3366
+L 634 0
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-295" d="M 2061 -32
+C 2592 -32 3059 160 3360 518
+L 3104 813
+C 2848 518 2483 371 2074 371
+C 1331 371 794 845 742 1542
+L 3565 1542
+C 3565 1594 3571 1645 3571 1683
+C 3571 2694 2886 3392 1939 3392
+C 992 3392 294 2682 294 1683
+C 294 685 1011 -32 2061 -32
+z
+M 749 1882
+C 806 2541 1286 3002 1939 3002
+C 2598 3002 3078 2541 3136 1882
+L 749 1882
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-375" d="M 1696 -32
+C 1958 -32 2227 45 2406 205
+L 2246 531
+C 2118 416 1933 358 1747 358
+C 1370 358 1165 576 1165 973
+L 1165 2982
+L 2189 2982
+L 2189 3366
+L 1165 3366
+L 1165 4102
+L 710 4102
+L 710 3366
+L 109 3366
+L 109 2982
+L 710 2982
+L 710 947
+C 710 326 1062 -32 1696 -32
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Regular-f8"/>
+     <use xlink:href="#Montserrat-Regular-301" transform="translate(71.796875 0)"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(98.703125 0)"/>
+     <use xlink:href="#Montserrat-Regular-318" transform="translate(157.703125 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(225.40625 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(285.8125 0)"/>
+    </g>
+   </g>
+   <g id="patch_4">
+    <path d="M 239.552461 357.884573
+Q 239.552461 276.771037 239.552461 199.011603
+" style="fill: none; stroke: #176b91; stroke-width: 3; stroke-linecap: round"/>
+    <path d="M 237.152461 203.811603
+L 239.552461 199.011603
+L 241.952461 203.811603
+" style="fill: none; stroke: #176b91; stroke-width: 3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 251.493925 357.885334
+Q 251.493925 268.459119 251.493925 182.387007
+" style="fill: none; stroke: #ba641b; stroke-width: 3; stroke-linecap: round"/>
+    <path d="M 249.093925 187.187007
+L 251.493925 182.387007
+L 253.893925 187.187007
+" style="fill: none; stroke: #ba641b; stroke-width: 3; stroke-linecap: round"/>
+   </g>
+   <g id="text_2">
+    <!-- Tip -->
+    <g style="fill: #176b91" transform="translate(183.840209 199.749755) scale(0.17 -0.17)">
+     <defs>
+      <path id="Montserrat-Regular-119" d="M 1600 0
+L 2074 0
+L 2074 4070
+L 3648 4070
+L 3648 4480
+L 26 4480
+L 26 4070
+L 1600 4070
+L 1600 0
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-2d7" d="M 634 0
+L 1088 0
+L 1088 3366
+L 634 3366
+L 634 0
+z
+M 864 4102
+C 1056 4102 1197 4250 1197 4435
+C 1197 4608 1050 4749 864 4749
+C 672 4749 531 4602 531 4429
+C 531 4250 672 4102 864 4102
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-351" d="M 2368 -32
+C 3328 -32 4045 659 4045 1683
+C 4045 2701 3328 3392 2368 3392
+C 1818 3392 1344 3149 1069 2701
+L 1069 3366
+L 634 3366
+L 634 -1242
+L 1088 -1242
+L 1088 640
+C 1370 205 1830 -32 2368 -32
+z
+M 2336 371
+C 1619 371 1082 896 1082 1683
+C 1082 2464 1619 2995 2336 2995
+C 3046 2995 3590 2464 3590 1683
+C 3590 896 3046 371 2336 371
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Regular-119"/>
+     <use xlink:href="#Montserrat-Regular-2d7" transform="translate(57.40625 0)"/>
+     <use xlink:href="#Montserrat-Regular-351" transform="translate(84.3125 0)"/>
+    </g>
+   </g>
+   <g id="text_3">
+    <!-- Cargo -->
+    <g style="fill: #ba641b" transform="translate(270.152461 175.66328) scale(0.17 -0.17)">
+     <defs>
+      <path id="Montserrat-Regular-2d" d="M 2675 -38
+C 3334 -38 3923 186 4320 621
+L 4019 922
+C 3654 544 3206 384 2694 384
+C 1613 384 800 1178 800 2240
+C 800 3302 1613 4096 2694 4096
+C 3206 4096 3654 3936 4019 3565
+L 4320 3866
+C 3923 4301 3334 4518 2682 4518
+C 1331 4518 333 3552 333 2240
+C 333 928 1331 -38 2675 -38
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-359" d="M 634 0
+L 1088 0
+L 1088 1715
+C 1088 2509 1517 2957 2221 2957
+C 2253 2957 2291 2950 2330 2950
+L 2330 3392
+C 1715 3392 1280 3155 1069 2714
+L 1069 3366
+L 634 3366
+L 634 0
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-2bb" d="M 2067 -1274
+C 3181 -1274 3750 -749 3750 410
+L 3750 3366
+L 3315 3366
+L 3315 2726
+C 3034 3162 2547 3392 1984 3392
+C 1024 3392 294 2733 294 1766
+C 294 800 1024 128 1984 128
+C 2534 128 3014 358 3296 774
+L 3296 352
+C 3296 -480 2906 -870 2054 -870
+C 1536 -870 1050 -698 730 -410
+L 499 -755
+C 851 -1088 1453 -1274 2067 -1274
+z
+M 2029 531
+C 1286 531 755 1037 755 1766
+C 755 2496 1286 2995 2029 2995
+C 2771 2995 3309 2496 3309 1766
+C 3309 1037 2771 531 2029 531
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-327" d="M 2010 -32
+C 2995 -32 3718 685 3718 1683
+C 3718 2682 2995 3392 2010 3392
+C 1024 3392 294 2682 294 1683
+C 294 685 1024 -32 2010 -32
+z
+M 2010 371
+C 1293 371 755 896 755 1683
+C 755 2470 1293 2995 2010 2995
+C 2726 2995 3258 2470 3258 1683
+C 3258 896 2726 371 2010 371
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Regular-2d"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(70.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-359" transform="translate(129.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-2bb" transform="translate(167.90625 0)"/>
+     <use xlink:href="#Montserrat-Regular-327" transform="translate(236.5 0)"/>
+    </g>
+   </g>
+   <g id="patch_6">
+    <path d="M 331.352461 189.418413
+Q 331.352461 185.344694 331.352461 181.270974
+" style="fill: none; stroke: #193448; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 333.752461 184.618413
+L 331.352461 189.418413
+L 328.952461 184.618413
+" style="fill: none; stroke: #193448; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 328.952461 186.070974
+L 331.352461 181.270974
+L 333.752461 186.070974
+" style="fill: none; stroke: #193448; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <!-- Δv -->
+    <g style="fill: #193448" transform="translate(346.27929 192.513725) scale(0.2 -0.2)">
+     <defs>
+      <path id="Montserrat-Regular-828" d="M 13 0
+L 4576 0
+L 2528 4480
+L 2061 4480
+L 13 0
+z
+M 685 410
+L 2291 3987
+L 3898 410
+L 685 410
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-3a4" d="M 1498 0
+L 1965 0
+L 3462 3366
+L 3014 3366
+L 1741 499
+L 480 3366
+L 6 3366
+L 1498 0
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Regular-828"/>
+     <use xlink:href="#Montserrat-Regular-3a4" transform="translate(71.703125 0)"/>
+    </g>
+   </g>
+   <g id="text_5">
+    <!-- Cargo at tether tip -->
+    <g style="fill: #193448" transform="translate(167.272724 409.268159) scale(0.17 -0.17)">
+     <defs>
+      <path id="Montserrat-Regular-8bd" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-2ca" d="M 634 0
+L 1088 0
+L 1088 1766
+C 1088 2534 1542 2982 2266 2982
+C 2906 2982 3277 2618 3277 1907
+L 3277 0
+L 3731 0
+L 3731 1952
+C 3731 2918 3168 3392 2349 3392
+C 1779 3392 1331 3168 1088 2778
+L 1088 4749
+L 634 4749
+L 634 0
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Regular-2d"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(70.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-359" transform="translate(129.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-2bb" transform="translate(167.90625 0)"/>
+     <use xlink:href="#Montserrat-Regular-327" transform="translate(236.5 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(299.203125 0)"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(325.40625 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(384.40625 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(425 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(451.203125 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(489.890625 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(550.296875 0)"/>
+     <use xlink:href="#Montserrat-Regular-2ca" transform="translate(590.890625 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(658.59375 0)"/>
+     <use xlink:href="#Montserrat-Regular-359" transform="translate(719 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(759.09375 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(785.296875 0)"/>
+     <use xlink:href="#Montserrat-Regular-2d7" transform="translate(825.890625 0)"/>
+     <use xlink:href="#Montserrat-Regular-351" transform="translate(852.796875 0)"/>
+    </g>
+   </g>
+   <g id="text_6">
+    <!-- 1  Release: add a push -->
+    <g style="fill: #176b91" transform="translate(111.748239 104.52) scale(0.22 -0.22)">
+     <defs>
+      <path id="Montserrat-Regular-846" d="M 1114 0
+L 1574 0
+L 1574 4480
+L 58 4480
+L 58 4070
+L 1114 4070
+L 1114 0
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-100" d="M 730 0
+L 1203 0
+L 1203 1421
+L 2406 1421
+C 2528 1421 2650 1427 2765 1440
+L 3789 0
+L 4307 0
+L 3213 1536
+C 3866 1747 4237 2246 4237 2944
+C 4237 3904 3546 4480 2406 4480
+L 730 4480
+L 730 0
+z
+M 1203 1824
+L 1203 4070
+L 2394 4070
+C 3290 4070 3763 3661 3763 2944
+C 3763 2240 3290 1824 2394 1824
+L 1203 1824
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-367" d="M 1536 -32
+C 2413 -32 2925 346 2925 928
+C 2925 2221 742 1536 742 2445
+C 742 2765 1011 3002 1619 3002
+C 1965 3002 2317 2918 2611 2714
+L 2810 3078
+C 2528 3270 2054 3392 1619 3392
+C 762 3392 288 2982 288 2432
+C 288 1101 2470 1792 2470 915
+C 2470 582 2208 365 1568 365
+C 1094 365 640 531 371 742
+L 166 384
+C 442 147 979 -32 1536 -32
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-8ca" d="M 678 -32
+C 864 -32 1024 122 1024 320
+C 1024 518 864 666 678 666
+C 493 666 339 518 339 320
+C 339 122 493 -32 678 -32
+z
+M 678 2701
+C 864 2701 1024 2848 1024 3046
+C 1024 3245 864 3392 678 3392
+C 493 3392 339 3245 339 3046
+C 339 2848 493 2701 678 2701
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-286" d="M 1971 -32
+C 2528 -32 2995 211 3270 659
+L 3270 0
+L 3706 0
+L 3706 4749
+L 3251 4749
+L 3251 2726
+C 2976 3162 2509 3392 1971 3392
+C 1011 3392 294 2701 294 1683
+C 294 666 1011 -32 1971 -32
+z
+M 2010 371
+C 1293 371 755 896 755 1683
+C 755 2470 1293 2995 2010 2995
+C 2720 2995 3258 2470 3258 1683
+C 3258 896 2720 371 2010 371
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-383" d="M 2022 -32
+C 2560 -32 2995 205 3232 608
+L 3232 0
+L 3667 0
+L 3667 3366
+L 3213 3366
+L 3213 1600
+C 3213 832 2771 378 2067 378
+C 1427 378 1056 742 1056 1459
+L 1056 3366
+L 602 3366
+L 602 1414
+C 602 448 1165 -32 2022 -32
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Regular-846"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(36.09375 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(62.296875 0)"/>
+     <use xlink:href="#Montserrat-Regular-100" transform="translate(88.5 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(160.796875 0)"/>
+     <use xlink:href="#Montserrat-Regular-301" transform="translate(221.203125 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(248.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(307.015625 0)"/>
+     <use xlink:href="#Montserrat-Regular-367" transform="translate(366.015625 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(414.921875 0)"/>
+     <use xlink:href="#Montserrat-Regular-8ca" transform="translate(475.328125 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(496.53125 0)"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(522.734375 0)"/>
+     <use xlink:href="#Montserrat-Regular-286" transform="translate(581.734375 0)"/>
+     <use xlink:href="#Montserrat-Regular-286" transform="translate(649.53125 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(717.328125 0)"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(743.53125 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(802.53125 0)"/>
+     <use xlink:href="#Montserrat-Regular-351" transform="translate(828.734375 0)"/>
+     <use xlink:href="#Montserrat-Regular-383" transform="translate(896.53125 0)"/>
+     <use xlink:href="#Montserrat-Regular-367" transform="translate(963.828125 0)"/>
+     <use xlink:href="#Montserrat-Regular-2ca" transform="translate(1012.734375 0)"/>
+    </g>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m790eedb1d5" d="M 0 5
+C 1.326016 5 2.597899 4.473168 3.535534 3.535534
+C 4.473168 2.597899 5 1.326016 5 0
+C 5 -1.326016 4.473168 -2.597899 3.535534 -3.535534
+C 2.597899 -4.473168 1.326016 -5 0 -5
+C -1.326016 -5 -2.597899 -4.473168 -3.535534 -3.535534
+C -4.473168 -2.597899 -5 -1.326016 -5 0
+C -5 1.326016 -4.473168 2.597899 -3.535534 3.535534
+C -2.597899 4.473168 -1.326016 5 0 5
+z
+" style="stroke: #176b91"/>
+    </defs>
+    <g clip-path="url(#p00fe98b92c)">
+     <use xlink:href="#m790eedb1d5" x="174.620754" y="359.885854" style="fill: #176b91; stroke: #176b91"/>
+     <use xlink:href="#m790eedb1d5" x="245.523193" y="359.885854" style="fill: #176b91; stroke: #176b91"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="md2e2e5c6ba" d="M 0 2.345208
+C 0.621956 2.345208 1.218523 2.098102 1.658312 1.658312
+C 2.098102 1.218523 2.345208 0.621956 2.345208 0
+C 2.345208 -0.621956 2.098102 -1.218523 1.658312 -1.658312
+C 1.218523 -2.098102 0.621956 -2.345208 0 -2.345208
+C -0.621956 -2.345208 -1.218523 -2.098102 -1.658312 -1.658312
+C -2.098102 -1.218523 -2.345208 -0.621956 -2.345208 0
+C -2.345208 0.621956 -2.098102 1.218523 -1.658312 1.658312
+C -1.218523 2.098102 -0.621956 2.345208 0 2.345208
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#p00fe98b92c)">
+     <use xlink:href="#md2e2e5c6ba" x="210.071973" y="359.885854" style="fill: #ffffff; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="PathCollection_3">
+    <defs>
+     <path id="mb3c189a493" d="M 0 4.609772
+C 1.222526 4.609772 2.395145 4.124058 3.259601 3.259601
+C 4.124058 2.395145 4.609772 1.222526 4.609772 0
+C 4.609772 -1.222526 4.124058 -2.395145 3.259601 -3.259601
+C 2.395145 -4.124058 1.222526 -4.609772 0 -4.609772
+C -1.222526 -4.609772 -2.395145 -4.124058 -3.259601 -3.259601
+C -4.124058 -2.395145 -4.609772 -1.222526 -4.609772 0
+C -4.609772 1.222526 -4.124058 2.395145 -3.259601 3.259601
+C -2.395145 4.124058 -1.222526 4.609772 0 4.609772
+z
+" style="stroke: #ba641b"/>
+    </defs>
+    <g clip-path="url(#p00fe98b92c)">
+     <use xlink:href="#mb3c189a493" x="245.523193" y="359.885854" style="fill: #ba641b; stroke: #ba641b"/>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_7">
+    <path d="M 567.330466 384.515122
+C 573.862224 384.515122 580.127338 381.920027 584.745988 377.301376
+C 589.364639 372.682726 591.959734 366.417612 591.959734 359.885854
+C 591.959734 353.354095 589.364639 347.088982 584.745988 342.470331
+C 580.127338 337.85168 573.862224 335.256585 567.330466 335.256585
+C 560.798707 335.256585 554.533594 337.85168 549.914943 342.470331
+C 545.296292 347.088982 542.701197 353.354095 542.701197 359.885854
+C 542.701197 366.417612 545.296292 372.682726 549.914943 377.301376
+C 554.533594 381.920027 560.798707 384.515122 567.330466 384.515122
+z
+" clip-path="url(#p603f7340e9)" style="fill: #193448"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 740.800728 433.519611
+C 759.877984 388.576413 760.761975 337.932584 743.264836 292.350977
+C 725.767696 246.769369 691.223426 209.725176 646.973392 189.091046
+" clip-path="url(#p603f7340e9)" style="fill: none; opacity: 0.4; stroke-dasharray: 1.4,2.31; stroke-dashoffset: 0; stroke: #657984; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 720.330466 359.885854
+L 791.232905 359.885854
+" clip-path="url(#p603f7340e9)" style="fill: none; stroke: #357b62; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 738.989002 213.602927
+L 806.159734 213.602927
+" clip-path="url(#p603f7340e9)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #657984"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 738.989002 177.032195
+L 806.159734 177.032195
+" clip-path="url(#p603f7340e9)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #657984"/>
+   </g>
+   <g id="text_7">
+    <!-- Planet -->
+    <g style="fill: #193448" transform="translate(539.585934 409.268159) scale(0.17 -0.17)">
+     <use xlink:href="#Montserrat-Regular-f8"/>
+     <use xlink:href="#Montserrat-Regular-301" transform="translate(71.796875 0)"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(98.703125 0)"/>
+     <use xlink:href="#Montserrat-Regular-318" transform="translate(157.703125 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(225.40625 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(285.8125 0)"/>
+    </g>
+   </g>
+   <g id="patch_9">
+    <path d="M 714.359734 357.881428
+Q 714.359734 286.743867 714.359734 218.960408
+" style="fill: none; stroke: #357b62; stroke-width: 3; stroke-linecap: round"/>
+    <path d="M 711.959734 223.760408
+L 714.359734 218.960408
+L 716.759734 223.760408
+" style="fill: none; stroke: #357b62; stroke-width: 3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 726.301197 357.885334
+Q 726.301197 268.459119 726.301197 182.387007
+" style="fill: none; stroke: #ba641b; stroke-width: 3; stroke-linecap: round"/>
+    <path d="M 723.901197 187.187007
+L 726.301197 182.387007
+L 728.701197 187.187007
+" style="fill: none; stroke: #ba641b; stroke-width: 3; stroke-linecap: round"/>
+   </g>
+   <g id="text_8">
+    <!-- Tip -->
+    <g style="fill: #357b62" transform="translate(658.647482 219.697427) scale(0.17 -0.17)">
+     <use xlink:href="#Montserrat-Regular-119"/>
+     <use xlink:href="#Montserrat-Regular-2d7" transform="translate(57.40625 0)"/>
+     <use xlink:href="#Montserrat-Regular-351" transform="translate(84.3125 0)"/>
+    </g>
+   </g>
+   <g id="text_9">
+    <!-- Cargo -->
+    <g style="fill: #ba641b" transform="translate(744.959734 175.66328) scale(0.17 -0.17)">
+     <use xlink:href="#Montserrat-Regular-2d"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(70.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-359" transform="translate(129.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-2bb" transform="translate(167.90625 0)"/>
+     <use xlink:href="#Montserrat-Regular-327" transform="translate(236.5 0)"/>
+    </g>
+   </g>
+   <g id="patch_11">
+    <path d="M 806.159734 209.362433
+Q 806.159734 195.313264 806.159734 181.264096
+" style="fill: none; stroke: #193448; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 808.559734 204.562433
+L 806.159734 209.362433
+L 803.759734 204.562433
+" style="fill: none; stroke: #193448; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 803.759734 186.064096
+L 806.159734 181.264096
+L 808.559734 186.064096
+" style="fill: none; stroke: #193448; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_10">
+    <!-- Δv -->
+    <g style="fill: #193448" transform="translate(821.086563 202.487561) scale(0.2 -0.2)">
+     <use xlink:href="#Montserrat-Regular-828"/>
+     <use xlink:href="#Montserrat-Regular-3a4" transform="translate(71.703125 0)"/>
+    </g>
+   </g>
+   <g id="text_11">
+    <!-- Cargo at tether tip -->
+    <g style="fill: #193448" transform="translate(642.079997 409.268159) scale(0.17 -0.17)">
+     <use xlink:href="#Montserrat-Regular-2d"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(70.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-359" transform="translate(129.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-2bb" transform="translate(167.90625 0)"/>
+     <use xlink:href="#Montserrat-Regular-327" transform="translate(236.5 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(299.203125 0)"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(325.40625 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(384.40625 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(425 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(451.203125 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(489.890625 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(550.296875 0)"/>
+     <use xlink:href="#Montserrat-Regular-2ca" transform="translate(590.890625 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(658.59375 0)"/>
+     <use xlink:href="#Montserrat-Regular-359" transform="translate(719 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(759.09375 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(785.296875 0)"/>
+     <use xlink:href="#Montserrat-Regular-2d7" transform="translate(825.890625 0)"/>
+     <use xlink:href="#Montserrat-Regular-351" transform="translate(852.796875 0)"/>
+    </g>
+   </g>
+   <g id="text_12">
+    <!-- 2  Capture: absorb the mismatch -->
+    <g style="fill: #357b62" transform="translate(525.431605 104.52) scale(0.22 -0.22)">
+     <defs>
+      <path id="Montserrat-Regular-847" d="M 250 0
+L 3392 0
+L 3392 410
+L 928 410
+L 2451 1907
+C 3053 2496 3187 2880 3187 3309
+C 3187 4058 2611 4518 1702 4518
+C 1018 4518 461 4288 115 3878
+L 442 3597
+C 736 3936 1139 4096 1664 4096
+C 2349 4096 2714 3776 2714 3258
+C 2714 2950 2618 2650 2112 2150
+L 250 326
+L 250 0
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-271" d="M 2368 -32
+C 3328 -32 4045 666 4045 1683
+C 4045 2701 3328 3392 2368 3392
+C 1830 3392 1370 3162 1088 2726
+L 1088 4749
+L 634 4749
+L 634 0
+L 1069 0
+L 1069 659
+C 1344 211 1818 -32 2368 -32
+z
+M 2336 371
+C 1619 371 1082 896 1082 1683
+C 1082 2470 1619 2995 2336 2995
+C 3046 2995 3590 2470 3590 1683
+C 3590 896 3046 371 2336 371
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-312" d="M 634 0
+L 1088 0
+L 1088 1766
+C 1088 2534 1530 2982 2214 2982
+C 2829 2982 3187 2618 3187 1907
+L 3187 0
+L 3642 0
+L 3642 1766
+C 3642 2534 4077 2982 4768 2982
+C 5376 2982 5734 2618 5734 1907
+L 5734 0
+L 6189 0
+L 6189 1952
+C 6189 2918 5651 3392 4832 3392
+C 4224 3392 3744 3117 3501 2682
+C 3302 3155 2861 3392 2304 3392
+C 1741 3392 1306 3155 1069 2752
+L 1069 3366
+L 634 3366
+L 634 0
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Regular-27a" d="M 2029 -32
+C 2598 -32 3078 198 3347 634
+L 3008 864
+C 2778 525 2419 371 2029 371
+C 1293 371 755 890 755 1683
+C 755 2470 1293 2995 2029 2995
+C 2419 2995 2778 2835 3008 2496
+L 3347 2726
+C 3078 3168 2598 3392 2029 3392
+C 1024 3392 294 2688 294 1683
+C 294 678 1024 -32 2029 -32
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Regular-847"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(56.796875 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(83 0)"/>
+     <use xlink:href="#Montserrat-Regular-2d" transform="translate(109.203125 0)"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(179.3125 0)"/>
+     <use xlink:href="#Montserrat-Regular-351" transform="translate(238.3125 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(306.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-383" transform="translate(346.703125 0)"/>
+     <use xlink:href="#Montserrat-Regular-359" transform="translate(414 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(452.796875 0)"/>
+     <use xlink:href="#Montserrat-Regular-8ca" transform="translate(513.203125 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(534.40625 0)"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(560.609375 0)"/>
+     <use xlink:href="#Montserrat-Regular-271" transform="translate(619.609375 0)"/>
+     <use xlink:href="#Montserrat-Regular-367" transform="translate(687.40625 0)"/>
+     <use xlink:href="#Montserrat-Regular-327" transform="translate(736.3125 0)"/>
+     <use xlink:href="#Montserrat-Regular-359" transform="translate(799.015625 0)"/>
+     <use xlink:href="#Montserrat-Regular-271" transform="translate(838.3125 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(906.109375 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(932.3125 0)"/>
+     <use xlink:href="#Montserrat-Regular-2ca" transform="translate(972.90625 0)"/>
+     <use xlink:href="#Montserrat-Regular-295" transform="translate(1040.609375 0)"/>
+     <use xlink:href="#Montserrat-Regular-8bd" transform="translate(1101.015625 0)"/>
+     <use xlink:href="#Montserrat-Regular-312" transform="translate(1127.21875 0)"/>
+     <use xlink:href="#Montserrat-Regular-2d7" transform="translate(1233.3125 0)"/>
+     <use xlink:href="#Montserrat-Regular-367" transform="translate(1260.21875 0)"/>
+     <use xlink:href="#Montserrat-Regular-312" transform="translate(1309.125 0)"/>
+     <use xlink:href="#Montserrat-Regular-24c" transform="translate(1415.21875 0)"/>
+     <use xlink:href="#Montserrat-Regular-375" transform="translate(1474.21875 0)"/>
+     <use xlink:href="#Montserrat-Regular-27a" transform="translate(1512.90625 0)"/>
+     <use xlink:href="#Montserrat-Regular-2ca" transform="translate(1568.40625 0)"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <defs>
+     <path id="m29c3d6d332" d="M 0 5
+C 1.326016 5 2.597899 4.473168 3.535534 3.535534
+C 4.473168 2.597899 5 1.326016 5 0
+C 5 -1.326016 4.473168 -2.597899 3.535534 -3.535534
+C 2.597899 -4.473168 1.326016 -5 0 -5
+C -1.326016 -5 -2.597899 -4.473168 -3.535534 -3.535534
+C -4.473168 -2.597899 -5 -1.326016 -5 0
+C -5 1.326016 -4.473168 2.597899 -3.535534 3.535534
+C -2.597899 4.473168 -1.326016 5 0 5
+z
+" style="stroke: #357b62"/>
+    </defs>
+    <g clip-path="url(#p603f7340e9)">
+     <use xlink:href="#m29c3d6d332" x="720.330466" y="359.885854" style="fill: #357b62; stroke: #357b62"/>
+     <use xlink:href="#m29c3d6d332" x="791.232905" y="359.885854" style="fill: #357b62; stroke: #357b62"/>
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <g clip-path="url(#p603f7340e9)">
+     <use xlink:href="#md2e2e5c6ba" x="755.781685" y="359.885854" style="fill: #ffffff; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#p603f7340e9)">
+     <use xlink:href="#mb3c189a493" x="720.330466" y="359.885854" style="fill: #ba641b; stroke: #ba641b"/>
+    </g>
+   </g>
+  </g>
+  <g id="text_13">
+   <!-- When velocities do not match -->
+   <g style="fill: #193448" transform="translate(184.390312 59.328) scale(0.36 -0.36)">
+    <defs>
+     <path id="Montserrat-Bold-14d" d="M 1613 0
+L 2720 0
+L 3738 3034
+L 4723 0
+L 5837 0
+L 7302 4480
+L 6310 4480
+L 5267 1306
+L 4243 4480
+L 3283 4480
+L 2227 1331
+L 1216 4480
+L 141 4480
+L 1613 0
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-2ca" d="M 461 0
+L 1459 0
+L 1459 1702
+C 1459 2336 1805 2630 2285 2630
+C 2726 2630 2982 2374 2982 1818
+L 2982 0
+L 3981 0
+L 3981 1971
+C 3981 3021 3366 3494 2554 3494
+C 2112 3494 1728 3354 1459 3085
+L 1459 4749
+L 461 4749
+L 461 0
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-295" d="M 2170 -51
+C 2790 -51 3270 141 3590 506
+L 3059 1082
+C 2822 858 2560 749 2195 749
+C 1670 749 1306 1011 1210 1440
+L 3814 1440
+C 3821 1523 3834 1632 3834 1709
+C 3834 2816 3053 3494 2042 3494
+C 992 3494 205 2752 205 1722
+C 205 698 979 -51 2170 -51
+z
+M 1203 2022
+C 1274 2458 1594 2739 2048 2739
+C 2496 2739 2822 2458 2893 2022
+L 1203 2022
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-318" d="M 461 0
+L 1459 0
+L 1459 1702
+C 1459 2336 1805 2630 2285 2630
+C 2726 2630 2982 2374 2982 1818
+L 2982 0
+L 3981 0
+L 3981 1971
+C 3981 3021 3366 3494 2554 3494
+C 2086 3494 1683 3334 1414 3034
+L 1414 3443
+L 461 3443
+L 461 0
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-8bd" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-3a4" d="M 1395 0
+L 2426 0
+L 3878 3443
+L 2918 3443
+L 1933 1101
+L 979 3443
+L -51 3443
+L 1395 0
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-301" d="M 461 0
+L 1459 0
+L 1459 4749
+L 461 4749
+L 461 0
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-327" d="M 2099 -51
+C 3194 -51 3987 685 3987 1722
+C 3987 2758 3194 3494 2099 3494
+C 1005 3494 205 2758 205 1722
+C 205 685 1005 -51 2099 -51
+z
+M 2099 768
+C 1600 768 1216 1126 1216 1722
+C 1216 2317 1600 2675 2099 2675
+C 2598 2675 2976 2317 2976 1722
+C 2976 1126 2598 768 2099 768
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-27a" d="M 2125 -51
+C 2848 -51 3418 269 3667 819
+L 2893 1242
+C 2707 909 2432 768 2118 768
+C 1613 768 1216 1120 1216 1722
+C 1216 2323 1613 2675 2118 2675
+C 2432 2675 2707 2528 2893 2202
+L 3667 2618
+C 3418 3181 2848 3494 2125 3494
+C 1005 3494 205 2758 205 1722
+C 205 685 1005 -51 2125 -51
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-2d7" d="M 461 0
+L 1459 0
+L 1459 3443
+L 461 3443
+L 461 0
+z
+M 960 3923
+C 1338 3923 1587 4166 1587 4499
+C 1587 4806 1331 5037 960 5037
+C 595 5037 339 4794 339 4480
+C 339 4166 595 3923 960 3923
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-375" d="M 1869 -51
+C 2176 -51 2477 19 2682 166
+L 2413 870
+C 2304 787 2157 742 2010 742
+C 1741 742 1581 902 1581 1197
+L 1581 2675
+L 2438 2675
+L 2438 3443
+L 1581 3443
+L 1581 4205
+L 582 4205
+L 582 3443
+L 51 3443
+L 51 2675
+L 582 2675
+L 582 1184
+C 582 365 1056 -51 1869 -51
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-367" d="M 1619 -51
+C 2650 -51 3245 403 3245 1043
+C 3245 2400 1165 1830 1165 2419
+C 1165 2598 1357 2739 1805 2739
+C 2118 2739 2458 2675 2797 2483
+L 3130 3194
+C 2803 3386 2278 3494 1805 3494
+C 800 3494 211 3034 211 2381
+C 211 1542 986 1427 1594 1344
+C 1978 1286 2291 1235 2291 1018
+C 2291 826 2118 704 1658 704
+C 1235 704 768 838 461 1037
+L 128 320
+C 448 109 1037 -51 1619 -51
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-286" d="M 1939 -51
+C 2400 -51 2765 96 3014 397
+L 3014 0
+L 3968 0
+L 3968 4749
+L 2970 4749
+L 2970 3078
+C 2714 3360 2362 3494 1939 3494
+C 966 3494 218 2803 218 1722
+C 218 640 966 -51 1939 -51
+z
+M 2112 768
+C 1613 768 1229 1126 1229 1722
+C 1229 2317 1613 2675 2112 2675
+C 2605 2675 2989 2317 2989 1722
+C 2989 1126 2605 768 2112 768
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-312" d="M 461 0
+L 1459 0
+L 1459 1728
+C 1459 2342 1773 2630 2214 2630
+C 2630 2630 2867 2374 2867 1818
+L 2867 0
+L 3866 0
+L 3866 1728
+C 3866 2342 4179 2630 4627 2630
+C 5030 2630 5280 2374 5280 1818
+L 5280 0
+L 6278 0
+L 6278 1971
+C 6278 3021 5690 3494 4870 3494
+C 4352 3494 3904 3283 3629 2931
+C 3392 3309 2976 3494 2496 3494
+C 2054 3494 1670 3341 1414 3046
+L 1414 3443
+L 461 3443
+L 461 0
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Bold-24c" d="M 2573 0
+L 3507 0
+L 3507 1965
+C 3507 3008 2899 3494 1850 3494
+C 1299 3494 742 3347 365 3078
+L 723 2381
+C 973 2579 1350 2701 1715 2701
+C 2253 2701 2509 2451 2509 2022
+L 1715 2022
+C 666 2022 237 1600 237 992
+C 237 397 717 -51 1523 -51
+C 2029 -51 2381 115 2573 422
+L 2573 0
+z
+M 2509 1088
+C 2394 774 2106 621 1773 621
+C 1421 621 1210 787 1210 1037
+C 1210 1267 1357 1440 1824 1440
+L 2509 1440
+L 2509 1088
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#Montserrat-Bold-14d"/>
+    <use xlink:href="#Montserrat-Bold-2ca" transform="translate(115.796875 0)"/>
+    <use xlink:href="#Montserrat-Bold-295" transform="translate(185.296875 0)"/>
+    <use xlink:href="#Montserrat-Bold-318" transform="translate(248.390625 0)"/>
+    <use xlink:href="#Montserrat-Bold-8bd" transform="translate(317.484375 0)"/>
+    <use xlink:href="#Montserrat-Bold-3a4" transform="translate(345.78125 0)"/>
+    <use xlink:href="#Montserrat-Bold-295" transform="translate(404.078125 0)"/>
+    <use xlink:href="#Montserrat-Bold-301" transform="translate(467.171875 0)"/>
+    <use xlink:href="#Montserrat-Bold-327" transform="translate(497.265625 0)"/>
+    <use xlink:href="#Montserrat-Bold-27a" transform="translate(562.765625 0)"/>
+    <use xlink:href="#Montserrat-Bold-2d7" transform="translate(621.453125 0)"/>
+    <use xlink:href="#Montserrat-Bold-375" transform="translate(651.546875 0)"/>
+    <use xlink:href="#Montserrat-Bold-2d7" transform="translate(695.046875 0)"/>
+    <use xlink:href="#Montserrat-Bold-295" transform="translate(725.140625 0)"/>
+    <use xlink:href="#Montserrat-Bold-367" transform="translate(788.234375 0)"/>
+    <use xlink:href="#Montserrat-Bold-8bd" transform="translate(841.328125 0)"/>
+    <use xlink:href="#Montserrat-Bold-286" transform="translate(869.625 0)"/>
+    <use xlink:href="#Montserrat-Bold-327" transform="translate(938.828125 0)"/>
+    <use xlink:href="#Montserrat-Bold-8bd" transform="translate(1004.328125 0)"/>
+    <use xlink:href="#Montserrat-Bold-318" transform="translate(1032.625 0)"/>
+    <use xlink:href="#Montserrat-Bold-327" transform="translate(1102.125 0)"/>
+    <use xlink:href="#Montserrat-Bold-375" transform="translate(1167.625 0)"/>
+    <use xlink:href="#Montserrat-Bold-8bd" transform="translate(1211.125 0)"/>
+    <use xlink:href="#Montserrat-Bold-312" transform="translate(1239.421875 0)"/>
+    <use xlink:href="#Montserrat-Bold-24c" transform="translate(1344.328125 0)"/>
+    <use xlink:href="#Montserrat-Bold-375" transform="translate(1406.03125 0)"/>
+    <use xlink:href="#Montserrat-Bold-27a" transform="translate(1447.828125 0)"/>
+    <use xlink:href="#Montserrat-Bold-2ca" transform="translate(1506.515625 0)"/>
+   </g>
+  </g>
+  <g id="text_14">
+   <!-- Tip: 10 m/s → cargo: 11 m/s -->
+   <g style="fill: #193448" transform="translate(51.48 474.3) scale(0.17 -0.17)">
+    <defs>
+     <path id="Montserrat-Regular-845" d="M 2118 -38
+C 3155 -38 3910 813 3910 2240
+C 3910 3667 3155 4518 2118 4518
+C 1082 4518 333 3667 333 2240
+C 333 813 1082 -38 2118 -38
+z
+M 2118 384
+C 1338 384 800 1043 800 2240
+C 800 3437 1338 4096 2118 4096
+C 2899 4096 3437 3437 3437 2240
+C 3437 1043 2899 384 2118 384
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Regular-8d5" d="M -160 -640
+L 256 -640
+L 2368 5389
+L 1952 5389
+L -160 -640
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Regular-976" d="M 1875 480
+L 2304 480
+L 3162 1747
+L 2304 3002
+L 1875 3002
+L 2586 1920
+L 474 1920
+L 474 1568
+L 2579 1568
+L 1875 480
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#Montserrat-Regular-119"/>
+    <use xlink:href="#Montserrat-Regular-2d7" transform="translate(57.40625 0)"/>
+    <use xlink:href="#Montserrat-Regular-351" transform="translate(84.3125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8ca" transform="translate(152.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(173.3125 0)"/>
+    <use xlink:href="#Montserrat-Regular-846" transform="translate(199.515625 0)"/>
+    <use xlink:href="#Montserrat-Regular-845" transform="translate(235.609375 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(301.8125 0)"/>
+    <use xlink:href="#Montserrat-Regular-312" transform="translate(328.015625 0)"/>
+    <use xlink:href="#Montserrat-Regular-8d5" transform="translate(434.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(460.8125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(509.71875 0)"/>
+    <use xlink:href="#Montserrat-Regular-976" transform="translate(535.921875 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(595.921875 0)"/>
+    <use xlink:href="#Montserrat-Regular-27a" transform="translate(622.125 0)"/>
+    <use xlink:href="#Montserrat-Regular-24c" transform="translate(678.421875 0)"/>
+    <use xlink:href="#Montserrat-Regular-359" transform="translate(737.421875 0)"/>
+    <use xlink:href="#Montserrat-Regular-2bb" transform="translate(776.21875 0)"/>
+    <use xlink:href="#Montserrat-Regular-327" transform="translate(844.8125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8ca" transform="translate(907.515625 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(928.71875 0)"/>
+    <use xlink:href="#Montserrat-Regular-846" transform="translate(954.921875 0)"/>
+    <use xlink:href="#Montserrat-Regular-846" transform="translate(991.015625 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(1027.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-312" transform="translate(1053.3125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8d5" transform="translate(1159.40625 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(1186.109375 0)"/>
+   </g>
+  </g>
+  <g id="text_15">
+   <!-- Release Δv: 1 m/s -->
+   <g style="fill: #193448" transform="translate(51.48 514.08) scale(0.17 -0.17)">
+    <use xlink:href="#Montserrat-Regular-100"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(72.296875 0)"/>
+    <use xlink:href="#Montserrat-Regular-301" transform="translate(132.703125 0)"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(159.609375 0)"/>
+    <use xlink:href="#Montserrat-Regular-24c" transform="translate(218.515625 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(277.515625 0)"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(326.421875 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(386.828125 0)"/>
+    <use xlink:href="#Montserrat-Regular-828" transform="translate(413.03125 0)"/>
+    <use xlink:href="#Montserrat-Regular-3a4" transform="translate(484.734375 0)"/>
+    <use xlink:href="#Montserrat-Regular-8ca" transform="translate(539.734375 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(560.9375 0)"/>
+    <use xlink:href="#Montserrat-Regular-846" transform="translate(587.140625 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(623.234375 0)"/>
+    <use xlink:href="#Montserrat-Regular-312" transform="translate(649.4375 0)"/>
+    <use xlink:href="#Montserrat-Regular-8d5" transform="translate(755.53125 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(782.234375 0)"/>
+   </g>
+  </g>
+  <g id="text_16">
+   <!-- Push can speed up or slow down. -->
+   <g style="fill: #193448" transform="translate(51.48 553.86) scale(0.17 -0.17)">
+    <defs>
+     <path id="Montserrat-Regular-3a9" d="M 1318 0
+L 1747 0
+L 2816 2752
+L 3872 0
+L 4301 0
+L 5574 3366
+L 5158 3366
+L 4090 512
+L 3014 3366
+L 2624 3366
+L 1536 512
+L 486 3366
+L 51 3366
+L 1318 0
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Regular-8c8" d="M 678 -32
+C 864 -32 1024 122 1024 320
+C 1024 518 864 666 678 666
+C 493 666 339 518 339 320
+C 339 122 493 -32 678 -32
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#Montserrat-Regular-f8"/>
+    <use xlink:href="#Montserrat-Regular-383" transform="translate(71.796875 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(139.09375 0)"/>
+    <use xlink:href="#Montserrat-Regular-2ca" transform="translate(188 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(255.703125 0)"/>
+    <use xlink:href="#Montserrat-Regular-27a" transform="translate(281.90625 0)"/>
+    <use xlink:href="#Montserrat-Regular-24c" transform="translate(338.203125 0)"/>
+    <use xlink:href="#Montserrat-Regular-318" transform="translate(397.203125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(464.90625 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(491.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-351" transform="translate(540.015625 0)"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(607.8125 0)"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(668.21875 0)"/>
+    <use xlink:href="#Montserrat-Regular-286" transform="translate(728.625 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(796.421875 0)"/>
+    <use xlink:href="#Montserrat-Regular-383" transform="translate(822.625 0)"/>
+    <use xlink:href="#Montserrat-Regular-351" transform="translate(889.921875 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(957.71875 0)"/>
+    <use xlink:href="#Montserrat-Regular-327" transform="translate(983.921875 0)"/>
+    <use xlink:href="#Montserrat-Regular-359" transform="translate(1046.625 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(1086.71875 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(1112.921875 0)"/>
+    <use xlink:href="#Montserrat-Regular-301" transform="translate(1161.828125 0)"/>
+    <use xlink:href="#Montserrat-Regular-327" transform="translate(1188.734375 0)"/>
+    <use xlink:href="#Montserrat-Regular-3a9" transform="translate(1249.9375 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(1337.84375 0)"/>
+    <use xlink:href="#Montserrat-Regular-286" transform="translate(1364.046875 0)"/>
+    <use xlink:href="#Montserrat-Regular-327" transform="translate(1431.84375 0)"/>
+    <use xlink:href="#Montserrat-Regular-3a9" transform="translate(1493.046875 0)"/>
+    <use xlink:href="#Montserrat-Regular-318" transform="translate(1580.953125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8c8" transform="translate(1648.65625 0)"/>
+   </g>
+  </g>
+  <g id="text_17">
+   <!-- Cargo: 10 m/s · tip: 8 m/s -->
+   <g style="fill: #193448" transform="translate(510.12 474.3) scale(0.17 -0.17)">
+    <defs>
+     <path id="Montserrat-Regular-8d1" d="M 806 1382
+C 998 1382 1152 1530 1152 1734
+C 1152 1939 998 2086 806 2086
+C 614 2086 467 1939 467 1734
+C 467 1530 614 1382 806 1382
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Regular-84d" d="M 2035 -38
+C 3104 -38 3776 454 3776 1248
+C 3776 1779 3462 2163 2899 2349
+C 3360 2528 3616 2867 3616 3334
+C 3616 4064 2982 4518 2035 4518
+C 1088 4518 467 4064 467 3334
+C 467 2867 717 2528 1171 2349
+C 614 2163 307 1786 307 1248
+C 307 454 960 -38 2035 -38
+z
+M 2035 352
+C 1242 352 774 698 774 1254
+C 774 1805 1242 2150 2035 2150
+C 2829 2150 3302 1805 3302 1254
+C 3302 698 2829 352 2035 352
+z
+M 2035 2515
+C 1338 2515 928 2829 928 3322
+C 928 3821 1357 4128 2035 4128
+C 2707 4128 3149 3821 3149 3315
+C 3149 2829 2733 2515 2035 2515
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#Montserrat-Regular-2d"/>
+    <use xlink:href="#Montserrat-Regular-24c" transform="translate(70.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-359" transform="translate(129.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-2bb" transform="translate(167.90625 0)"/>
+    <use xlink:href="#Montserrat-Regular-327" transform="translate(236.5 0)"/>
+    <use xlink:href="#Montserrat-Regular-8ca" transform="translate(299.203125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(320.40625 0)"/>
+    <use xlink:href="#Montserrat-Regular-846" transform="translate(346.609375 0)"/>
+    <use xlink:href="#Montserrat-Regular-845" transform="translate(382.703125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(448.90625 0)"/>
+    <use xlink:href="#Montserrat-Regular-312" transform="translate(475.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-8d5" transform="translate(581.203125 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(607.90625 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(656.8125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8d1" transform="translate(683.015625 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(708.21875 0)"/>
+    <use xlink:href="#Montserrat-Regular-375" transform="translate(734.421875 0)"/>
+    <use xlink:href="#Montserrat-Regular-2d7" transform="translate(775.015625 0)"/>
+    <use xlink:href="#Montserrat-Regular-351" transform="translate(801.921875 0)"/>
+    <use xlink:href="#Montserrat-Regular-8ca" transform="translate(869.71875 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(890.921875 0)"/>
+    <use xlink:href="#Montserrat-Regular-84d" transform="translate(917.125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(980.921875 0)"/>
+    <use xlink:href="#Montserrat-Regular-312" transform="translate(1007.125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8d5" transform="translate(1113.21875 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(1139.921875 0)"/>
+   </g>
+  </g>
+  <g id="text_18">
+   <!-- Capture Δv: 2 m/s -->
+   <g style="fill: #193448" transform="translate(510.12 514.08) scale(0.17 -0.17)">
+    <use xlink:href="#Montserrat-Regular-2d"/>
+    <use xlink:href="#Montserrat-Regular-24c" transform="translate(70.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-351" transform="translate(129.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-375" transform="translate(196.90625 0)"/>
+    <use xlink:href="#Montserrat-Regular-383" transform="translate(237.5 0)"/>
+    <use xlink:href="#Montserrat-Regular-359" transform="translate(304.796875 0)"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(343.59375 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(404 0)"/>
+    <use xlink:href="#Montserrat-Regular-828" transform="translate(430.203125 0)"/>
+    <use xlink:href="#Montserrat-Regular-3a4" transform="translate(501.90625 0)"/>
+    <use xlink:href="#Montserrat-Regular-8ca" transform="translate(556.90625 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(578.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-847" transform="translate(604.3125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(661.109375 0)"/>
+    <use xlink:href="#Montserrat-Regular-312" transform="translate(687.3125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8d5" transform="translate(793.40625 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(820.109375 0)"/>
+   </g>
+  </g>
+  <g id="text_19">
+   <!-- Measured just before attachment. -->
+   <g style="fill: #193448" transform="translate(510.12 553.86) scale(0.17 -0.17)">
+    <defs>
+     <path id="Montserrat-Regular-b9" d="M 730 0
+L 1184 0
+L 1184 3552
+L 2944 570
+L 3168 570
+L 4928 3578
+L 4928 0
+L 5382 0
+L 5382 4480
+L 4992 4480
+L 3066 1158
+L 1120 4480
+L 730 4480
+L 730 0
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Regular-2f0" d="M 134 -1274
+C 774 -1274 1120 -870 1120 -250
+L 1120 3366
+L 666 3366
+L 666 -250
+C 666 -666 467 -883 109 -883
+C -102 -883 -282 -826 -416 -710
+L -576 -1056
+C -410 -1203 -134 -1274 134 -1274
+z
+M 896 4102
+C 1088 4102 1229 4250 1229 4435
+C 1229 4608 1082 4749 896 4749
+C 704 4749 563 4602 563 4429
+C 563 4250 704 4102 896 4102
+z
+" transform="scale(0.015625)"/>
+     <path id="Montserrat-Regular-2b9" d="M 710 0
+L 1165 0
+L 1165 2982
+L 2189 2982
+L 2189 3366
+L 1152 3366
+L 1152 3763
+C 1152 4179 1357 4397 1747 4397
+C 1939 4397 2118 4339 2246 4230
+L 2400 4570
+C 2234 4710 1978 4781 1728 4781
+C 1069 4781 710 4384 710 3782
+L 710 3366
+L 109 3366
+L 109 2982
+L 710 2982
+L 710 0
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#Montserrat-Regular-b9"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(95.5 0)"/>
+    <use xlink:href="#Montserrat-Regular-24c" transform="translate(154.40625 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(213.40625 0)"/>
+    <use xlink:href="#Montserrat-Regular-383" transform="translate(262.3125 0)"/>
+    <use xlink:href="#Montserrat-Regular-359" transform="translate(329.609375 0)"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(368.40625 0)"/>
+    <use xlink:href="#Montserrat-Regular-286" transform="translate(428.8125 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(496.609375 0)"/>
+    <use xlink:href="#Montserrat-Regular-2f0" transform="translate(522.8125 0)"/>
+    <use xlink:href="#Montserrat-Regular-383" transform="translate(550.21875 0)"/>
+    <use xlink:href="#Montserrat-Regular-367" transform="translate(617.515625 0)"/>
+    <use xlink:href="#Montserrat-Regular-375" transform="translate(666.421875 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(707.015625 0)"/>
+    <use xlink:href="#Montserrat-Regular-271" transform="translate(733.21875 0)"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(801.015625 0)"/>
+    <use xlink:href="#Montserrat-Regular-2b9" transform="translate(861.421875 0)"/>
+    <use xlink:href="#Montserrat-Regular-327" transform="translate(894.421875 0)"/>
+    <use xlink:href="#Montserrat-Regular-359" transform="translate(957.125 0)"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(995.921875 0)"/>
+    <use xlink:href="#Montserrat-Regular-8bd" transform="translate(1056.328125 0)"/>
+    <use xlink:href="#Montserrat-Regular-24c" transform="translate(1082.53125 0)"/>
+    <use xlink:href="#Montserrat-Regular-375" transform="translate(1141.53125 0)"/>
+    <use xlink:href="#Montserrat-Regular-375" transform="translate(1180.71875 0)"/>
+    <use xlink:href="#Montserrat-Regular-24c" transform="translate(1219.3125 0)"/>
+    <use xlink:href="#Montserrat-Regular-27a" transform="translate(1278.3125 0)"/>
+    <use xlink:href="#Montserrat-Regular-2ca" transform="translate(1333.8125 0)"/>
+    <use xlink:href="#Montserrat-Regular-312" transform="translate(1401.515625 0)"/>
+    <use xlink:href="#Montserrat-Regular-295" transform="translate(1507.609375 0)"/>
+    <use xlink:href="#Montserrat-Regular-318" transform="translate(1568.015625 0)"/>
+    <use xlink:href="#Montserrat-Regular-375" transform="translate(1635.71875 0)"/>
+    <use xlink:href="#Montserrat-Regular-8c8" transform="translate(1677.3125 0)"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p00fe98b92c">
+   <rect x="58.937827" y="128.52" width="343.317073" height="306"/>
+  </clipPath>
+  <clipPath id="p603f7340e9">
+   <rect x="533.7451" y="128.52" width="343.317073" height="306"/>
+  </clipPath>
+ </defs>
+</svg>

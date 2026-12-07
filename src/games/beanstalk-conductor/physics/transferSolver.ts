@@ -211,6 +211,7 @@ export function computeOrbitApsides(position: Vec2, velocity: Vec2, gravitationa
 import { orbitalPeriod, propagateKepler, type OrbitalState } from './kepler';
 import { WorldForecast, transferHorizon } from './forecast';
 export type SolveOptions = {
+  continuationOnly?: boolean;
   dt?: number;
   tolerance?: number;
   maxIterations?: number;
@@ -309,6 +310,7 @@ export function solveTransferCorrection(state: BeanstalkSystemState, target: Tra
     if (continued)
       return continued;
   }
+  if (options.continuationOnly) return best;
   const sourceRadius = length(source.position), targetRadius = length(destinationState(state, target).position);
   const transferSpeed = state.gravitationalParameter > 0 ? Math.sqrt(state.gravitationalParameter * (2 / sourceRadius - 2 / (sourceRadius + targetRadius))) : length(source.velocity);
   const preferred = transferSpeed - dot(source.velocity, source.tangentDirection);

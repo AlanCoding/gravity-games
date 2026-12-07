@@ -29,9 +29,25 @@ export function acceptableAutoplaySolution(state: BeanstalkSystemState, target: 
   return computeOrbitApsides(source.position, add(source.velocity, solution.deltaVelocity), state.gravitationalParameter).specificEnergy < 0;
 }
 
+/** Reused only while the caller's physics revision is unchanged. */
+export class AutoplayCache {
+  private forecasts = new Map<string, WorldForecast>();
+  readonly solutions = new Map<string, Map<number, TransferSolveResult>>();
+  forecast(state: BeanstalkSystemState, horizon: number, key: string): WorldForecast {
+    let forecast = this.forecasts.get(key);
+    if (!forecast || forecast.horizon < horizon || forecast.current.timeSeconds > state.timeSeconds + 1e-7) {
+      forecast = new WorldForecast(state, horizon + PHYSICS_STEP);
+      this.forecasts.set(key, forecast);
+    } else {
+      while (forecast.current.timeSeconds + forecast.dt <= state.timeSeconds + 1e-7) forecast.advance();
+    }
+    return forecast;
+  }
+}
+
 /** Search distinct windows and sign crossings, retaining the existing release-time grid. */
-export function planAutoplay(state: BeanstalkSystemState, flights: Flight[], preferredSource: 'upmass' | 'downmass', options: { forecastFactory?: (state: BeanstalkSystemState, horizon: number) => WorldForecast; solveTolerance?: number; netAdmittedTons?: number } = {}): AutoPlan | null {
-  const available = availableTrafficTransfers(state, flights).filter(t => allowedByFeedBalance(t, options.netAdmittedTons ?? 0));
+export function planAutoplay(state: BeanstalkSystemState, flights: Flight[], preferredSource: 'upmass' | 'downmass', options: { forecastFactory?: (state: BeanstalkSystemState, horizon: number) => WorldForecast; solveTolerance?: number; netAdmittedTons?: number; available?: TransferOpportunity[]; cache?: AutoplayCache } = {}): AutoPlan | null {
+  const available = (options.available ?? availableTrafficTransfers(state, flights)).filter(t => allowedByFeedBalance(t, options.netAdmittedTons ?? 0));
   const shift = available.find(t => t.mode === 'cross-tether');
   if (shift) return { target: shift, releaseTime: state.timeSeconds, samples: 0 };
   // Advance existing cargo first. Alternate feeds when the ladder needs fresh cargo.
@@ -42,10 +58,13 @@ export function planAutoplay(state: BeanstalkSystemState, flights: Flight[], pre
   for (const target of candidates) {
     const horizon = transferHorizon(state, target);
     if (!Number.isFinite(horizon) || horizon <= 0) continue;
-    const forecast = options.forecastFactory ? options.forecastFactory(state, horizon) : new WorldForecast(state, horizon);
+    const forecast = options.forecastFactory ? options.forecastFactory(state, horizon) : options.cache?.forecast(state, horizon, transferKey(target)) ?? new WorldForecast(state, horizon);
     const lastTick = Math.floor((horizon - PHYSICS_STEP) / PHYSICS_STEP);
     const coarseStep = Math.max(1, Math.floor(lastTick / 64));
     const evaluated = new Map<number, TransferSolveResult>();
+    const saved = options.cache?.solutions.get(transferKey(target)) ?? new Map<number, TransferSolveResult>();
+    options.cache?.solutions.set(transferKey(target), saved);
+    for (const [key, value] of saved) if (value.releaseTimeSeconds! < state.timeSeconds - 1e-7) saved.delete(key);
     let bestTick = -1;
     let best: TransferSolveResult | undefined;
 
@@ -53,7 +72,13 @@ export function planAutoplay(state: BeanstalkSystemState, flights: Flight[], pre
       tick = Math.max(0, Math.min(lastTick, tick));
       if (evaluated.has(tick)) return evaluated.get(tick)!;
       const future = forecast.sample(state.timeSeconds + tick * PHYSICS_STEP);
-      const solution = solveTransferCorrection(future, target, { forecast, seed, tolerance: options.solveTolerance });
+      const absoluteTick = Math.round(future.timeSeconds / PHYSICS_STEP);
+      const cached = saved.get(absoluteTick);
+      const remaining = horizon - tick * PHYSICS_STEP;
+      const solution = cached?.converged && Math.abs(cached.releaseTimeSeconds! - future.timeSeconds) < 1e-7
+        && cached.catchElapsedSeconds! <= remaining
+        ? cached : solveTransferCorrection(future, target, { forecast, seed, tolerance: options.solveTolerance, maxSeconds: remaining });
+      if (solution.converged) saved.set(absoluteTick, solution);
       evaluated.set(tick, solution);
       if (acceptableAutoplaySolution(future, target, solution, false)) {
         if (!best || solution.correctionMagnitude < best.correctionMagnitude - 1e-7
@@ -65,7 +90,10 @@ export function planAutoplay(state: BeanstalkSystemState, flights: Flight[], pre
       return solution;
     };
     let continuation: TransferSolveResult | undefined;
-    for (let tick = 0, sample = 0; tick <= lastTick; tick += coarseStep, sample++) {
+    evaluate(0);
+    // Anchor coarse samples to the simulation clock so overlapping searches reuse them.
+    const firstCoarse = (coarseStep - Math.round(state.timeSeconds / PHYSICS_STEP) % coarseStep) % coarseStep;
+    for (let tick = firstCoarse, sample = 0; tick <= lastTick; tick += coarseStep, sample++) {
       // Periodically restart the multi-start solver so continuation cannot lock the entire search to one branch.
       const value = evaluate(tick, sample % 4 === 0 ? undefined : continuation);
       continuation = value.converged ? value : undefined;

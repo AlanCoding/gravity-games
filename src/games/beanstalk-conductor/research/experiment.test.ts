@@ -66,6 +66,23 @@ describe('sustainability research controls',()=>{
     expect(available.some(t=>t.sourceBarbellId==='civic-prime-space-gun')).toBe(false);
     expect(available.some(t=>t.sourceBarbellId==='fleet-central-downmass-source')).toBe(true);
   });
+  it('matches eager RK4 samples exactly when requests repeat or move backward in time',()=>{
+    const state=createTerminalMatchedLadder().state;
+    const step=0.2, horizon=5;
+    const eager=[state];
+    for(let t=step;t<horizon+step;t+=step)eager.push(rk4(eager[eager.length-1],step));
+    const forecast=new ResearchForecast(state,horizon,step);
+    for(const time of [0,0.13,4.91,1.27,4.91,5,0.13]) {
+      const index=Math.min(eager.length-1,Math.floor(time/step));
+      const start=eager[index],remainder=Math.max(0,time-start.timeSeconds);
+      const expected=remainder<1e-10?start:rk4(start,remainder);
+      const actual=forecast.sample(time);
+      expect(actual).toEqual(expected);
+      actual.barbells[0].center.x=999;
+      actual.barbells[0].inner.upmassTons=999;
+      expect(forecast.sample(time)).toEqual(expected);
+    }
+  });
   it('samples fractional times consistently without mutating the committed reference',()=>{
     const state=createTerminalMatchedLadder().state;
     const forecast=new ResearchForecast(state,5,0.2);

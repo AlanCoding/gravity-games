@@ -1,5 +1,6 @@
+import type { PlanningRequest, PlanningResponse } from './autoplay.worker';
 import { flowLine } from './flow';
-import { acceptableAutoplaySolution, planAutoplay, transferKey, type AutoPlan } from './autoplay';
+import { acceptableAutoplaySolution, transferKey, type AutoPlan } from './autoplay';
 import { RunLedger, transferReadout } from './runLedger';
 import { advanceTraffic, availableTrafficTransfers, makeFlight, type Flight } from './traffic';
 import { WorldForecast, PHYSICS_STEP, transferHorizon } from './physics/forecast';
@@ -108,6 +109,10 @@ export class BeanstalkConductorGame {
   private autoplay = false;
   private autoPlan: AutoPlan | null = null;
   private autoRetryAt = 0;
+  private autoWorker: Worker | null = null;
+  private autoPlanning = false;
+  private physicsRevision = 0;
+  private orbitPaths = new WeakMap<object, { full: Vec2[]; flight: Vec2[]; catchPoint: Vec2 }>();
   private preferredSource: 'upmass' | 'downmass' = 'upmass';
   private ledger = new RunLedger();
   private stickyRecordId: string | null = null;
@@ -163,6 +168,7 @@ export class BeanstalkConductorGame {
     this.updateSpeedButtons();
     this.resize();
     window.addEventListener('resize', this.resize);
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
   }
 
   start(): void {
@@ -171,6 +177,9 @@ export class BeanstalkConductorGame {
   }
 
   stop(): void {
+    this.autoWorker?.terminate();
+    this.autoWorker = null;
+    this.autoPlanning = false;
     if (this.animationFrame !== null) {
       window.cancelAnimationFrame(this.animationFrame);
       this.animationFrame = null;
@@ -181,6 +190,7 @@ export class BeanstalkConductorGame {
     this.transferControls?.removeEventListener('click', this.handleTransferControl);
     this.releaseButton?.removeEventListener('click', this.handleReleaseClick);
     window.removeEventListener('resize', this.resize);
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     document.removeEventListener('keydown', this.handleKeyDown);
     this.canvas.removeEventListener('click', this.handleCanvasClick);
     this.resetButton?.removeEventListener('click', this.handleResetClick);
@@ -216,7 +226,7 @@ export class BeanstalkConductorGame {
     this.hasAwardedFirstLaunch = false;
     this.gameOver = false;
     this.autoplay = false;
-    this.autoPlan = null;
+    this.invalidateAutoSearch();
     this.autoRetryAt = 0;
     this.preferredSource = 'upmass';
     this.ledger = new RunLedger();
@@ -364,6 +374,7 @@ export class BeanstalkConductorGame {
       this.message = issue.message;
       return;
     }
+    this.invalidateAutoSearch();
     const releaseStarted = performance.now();
     if (target.mode === 'cross-tether') {
       const resolved = resolveTransfer(this.state, target);
@@ -403,7 +414,7 @@ export class BeanstalkConductorGame {
 
   private takeManualControl(): void {
     this.autoplay = false;
-    this.autoPlan = null;
+    this.invalidateAutoSearch();
     this.stickyRecordId = null;
     this.stickyCatchRecordId = null;
   }
@@ -415,21 +426,53 @@ export class BeanstalkConductorGame {
   private readonly handleAutoplayToggle = (): void => {
     if (this.gameOver) return;
     this.autoplay = !this.autoplay;
-    this.autoPlan = null;
+    this.invalidateAutoSearch();
     this.autoRetryAt = this.state.timeSeconds;
     this.prediction = null;
     if (!this.autoplay) this.refreshPrediction();
     this.updateDisplays();
   };
 
+  private invalidateAutoSearch(): void {
+    this.physicsRevision++;
+    this.autoPlan = null;
+  }
+
+  private requestAutoPlan(transfers: TransferOpportunity[]): void {
+    if (!this.autoWorker) {
+      this.autoWorker = new Worker(new URL('./autoplay.worker.ts', import.meta.url), { type: 'module' });
+      this.autoWorker.onmessage = (event: MessageEvent<PlanningResponse>) => {
+        this.autoPlanning = false;
+        const result = event.data;
+        if (result.revision !== this.physicsRevision || !this.autoplay || this.gameOver) return;
+        this.canvas.dataset.autoplayPlanningMilliseconds = result.milliseconds.toFixed(2);
+        if (result.error) {
+          this.autoplay = false;
+          this.message = `Auto-play planning stopped: ${result.error}`;
+          return;
+        }
+        this.autoPlan = result.plan;
+        this.autoRetryAt = this.state.timeSeconds + (result.plan ? 0 : 2);
+      };
+      this.autoWorker.onerror = () => {
+        this.autoPlanning = false;
+        this.autoplay = false;
+        this.autoWorker?.terminate();
+        this.autoWorker = null;
+        this.message = 'Auto-play planning failed. Toggle auto-play to retry.';
+      };
+    }
+    this.autoPlanning = true;
+    this.autoWorker.postMessage({ revision: this.physicsRevision, state: this.state,
+      available: transfers, preferred: this.preferredSource,
+      netAdmittedTons: this.ledger.flow().netAdmittedTons } satisfies PlanningRequest);
+  }
+
   private advanceAutoplay(): void {
     const transfers = availableTrafficTransfers(this.state, this.flights);
     if (this.autoPlan && !transfers.some(t => transferKey(t) === transferKey(this.autoPlan!.target))) this.autoPlan = null;
-    if (!this.autoPlan && this.state.timeSeconds >= this.autoRetryAt) {
-      const planningStarted = performance.now();
-      this.autoPlan = planAutoplay(this.state, this.flights, this.preferredSource, { netAdmittedTons: this.ledger.flow().netAdmittedTons });
-      this.canvas.dataset.autoplayPlanningMilliseconds = (performance.now() - planningStarted).toFixed(2);
-      this.autoRetryAt = this.state.timeSeconds + 2;
+    if (!this.autoPlan && !this.autoPlanning && this.state.timeSeconds >= this.autoRetryAt) {
+      this.requestAutoPlan(transfers);
     }
     const plan = this.autoPlan;
     if (!plan) return;
@@ -442,8 +485,9 @@ export class BeanstalkConductorGame {
     if (!this.forecast || this.gameOver) return;
     if (plan.target.mode !== 'cross-tether') {
       // Revalidate at the real grid tick. No historical launch or future state is committed.
-      this.prediction = solveTransferCorrection(this.state, plan.target, { forecast: this.forecast, seed: plan.solution });
+      this.prediction = solveTransferCorrection(this.state, plan.target, { forecast: this.forecast, seed: plan.solution, continuationOnly: true });
       this.predictionKey = `${plan.target.sourceBarbellId}:${plan.target.sourceEndpoint}:${plan.target.targetBarbellId}:${plan.target.targetEndpoint}:${plan.target.kind}`;
+      // A missed window changes no masses: retain the worker's rolling forecast and other solved windows.
       if (!acceptableAutoplaySolution(this.state, plan.target, this.prediction)) { this.autoPlan = null; this.autoRetryAt = this.state.timeSeconds + 1; return; }
     }
     this.launchSelectedTransfer(transfers);
@@ -457,7 +501,7 @@ export class BeanstalkConductorGame {
     if (this.gameOver) return;
     this.gameOver = true;
     this.autoplay = false;
-    this.autoPlan = null;
+    this.invalidateAutoSearch();
     this.message = `Admiral Voss: ${reason}`;
     this.hideGiveUpDialog();
     if (this.scoreboard) {
@@ -504,8 +548,13 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     this.updateDisplays();
   }
 
+  private readonly handleVisibilityChange = (): void => {
+    this.lastTimestamp = performance.now();
+  };
+
   private readonly tick = (timestamp: number): void => {
-    const dt = Math.max(0, Math.min((timestamp - this.lastTimestamp) / 1000, 0.05));
+    // Keep foreground elapsed time, including calculation time. Do not catch up a hidden tab.
+    const dt = document.hidden ? 0 : Math.max(0, (timestamp - this.lastTimestamp) / 1000);
     this.lastTimestamp = timestamp;
     this.update(dt);
     this.render();
@@ -515,7 +564,8 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
   private update(dt: number): void {
     if (this.gameOver || (this.giveUpDialog && !this.giveUpDialog.hidden)) return;
     this.accumulator += dt * NORMAL_TIME_SCALE * this.speedMultiplier;
-    while (this.accumulator >= PHYSICS_STEP && !this.gameOver) {
+    const updateStarted = performance.now();
+    while (this.accumulator >= PHYSICS_STEP && !this.gameOver && performance.now() - updateStarted < 8) {
       this.accumulator -= PHYSICS_STEP;
       if (this.autoplay) this.advanceAutoplay();
       this.ensureForecast();
@@ -531,7 +581,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
         this.stickyCatchRecordId = completion.payloadId;
       }
       if (result.messages.length) {
-        this.autoPlan = null;
+        this.invalidateAutoSearch();
         this.autoRetryAt = this.state.timeSeconds;
         this.message = `Admiral Voss: ${result.messages.join(' ')}`;
         this.prediction = null;
@@ -580,6 +630,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
   }
 
   private drawOrbitPreview(ctx: CanvasRenderingContext2D, center: Vec2, scale: number): void {
+    if (this.autoplay) return;
     const selected = availableTrafficTransfers(this.state, this.flights)[this.selectedIndex];
     const solution = this.prediction;
     const previews = this.flights.map(({ launch }) => ({ payload: launch.initialPayload, flight: launch.catchElapsedSeconds,
@@ -593,20 +644,29 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
       const arrival = release + flight;
       const remaining = Math.max(0, arrival - this.state.timeSeconds);
       const mu = this.state.gravitationalParameter;
-      const period = orbitalPeriod(payload, mu);
+      const pathKey = active ? payload : solution!;
+      let paths = this.orbitPaths.get(pathKey);
+      if (!paths) {
+        const period = orbitalPeriod(payload, mu);
+        const points = (duration: number) => Array.from({ length: 161 }, (_, i) =>
+          propagateKepler(payload, mu, duration * i / 160).position);
+        paths = { full: points(Number.isFinite(period) ? period : flight), flight: points(flight),
+          catchPoint: propagateKepler(payload, mu, flight).position };
+        this.orbitPaths.set(pathKey, paths);
+      }
       ctx.save();
       ctx.lineCap = 'round';
       ctx.globalAlpha = active ? 0.45 : 1;
-      const drawArc = (duration: number, color: string, width: number) => {
+      const drawArc = (points: Vec2[], color: string, width: number) => {
         ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash([1, 7]);
-        for (let i = 0; i <= 160; i++) {
-          const point = worldToCanvas(propagateKepler(payload, mu, duration * i / 160).position, center, scale);
+        points.forEach((position, i) => {
+          const point = worldToCanvas(position, center, scale);
           if (i === 0) ctx.moveTo(point.x, point.y); else ctx.lineTo(point.x, point.y);
-        }
+        });
         ctx.stroke();
       };
-      drawArc(Number.isFinite(period) ? period : flight, '#ffffff25', 1);
-      drawArc(flight, payload.kind === 'upmass' ? '#7dd3fc' : '#f59e0b', 2.5);
+      drawArc(paths.full, '#ffffff25', 1);
+      drawArc(paths.flight, payload.kind === 'upmass' ? '#7dd3fc' : '#f59e0b', 2.5);
       if (!active && target.destinationKind !== 'planet-disposal') {
         ctx.strokeStyle = '#eac460'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 6]); ctx.beginPath();
         for (let i = 0; i <= 80; i++) {
@@ -627,7 +687,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
           for (const point of [a,b]) { ctx.beginPath(); ctx.arc(point.x,point.y,6,0,Math.PI*2); ctx.stroke(); }
         }
       }
-      const catchPoint = worldToCanvas(propagateKepler(payload,mu,flight).position,center,scale);
+      const catchPoint = worldToCanvas(paths.catchPoint,center,scale);
       ctx.setLineDash([]); ctx.strokeStyle = '#eac460'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(catchPoint.x,catchPoint.y,10,0,Math.PI*2); ctx.stroke();
       if (!active) {

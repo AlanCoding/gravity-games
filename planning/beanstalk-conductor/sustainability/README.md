@@ -20,6 +20,10 @@ The lower tether's **outer end moves faster than circular-orbit speed at its alt
 
 **Zero relative velocity means no push at release and no impact at catch—not stationary cargo.** Position, timing, speed, and direction must match. Cargo handling still exchanges energy with the tether; zero mismatch does not imply energy-free transport.
 
+[![Tangential velocity mismatch: release adds a push; capture measures the incoming cargo velocity relative to the receiving tether tip](figures/nonideal-delta-v.svg)](figures/nonideal-delta-v.png)
+
+*Two illustrative encounters, not one calculated flight. At release, the solver adds a signed tangential velocity correction; its magnitude is the release Δv. At capture, Δv is the magnitude of the incoming cargo velocity minus the tip velocity immediately before attachment. The example shows only tangential mismatch; the calculation includes radial mismatch too. Attachment shares momentum and changes the tether's motion. These are tether-to-tether examples; the terminal maneuvers use the ideal-baseline subtraction described below.*
+
 ### Why the perfect geometry does not stay perfect
 
 Passive release changes the remaining mass distribution and gravitational balance. Endpoint velocities remain continuous, but later motion can depart from the circular reference and drive angular wobble.
@@ -358,6 +362,8 @@ python tools/beanstalk_publication_diagrams.py
 python tools/beanstalk_libration_figures.py
 ```
 
-The commands run the capped experiment/reference and isolated cycle checks, then regenerate the article, data plots, and SVG/PNG illustrations. Python plotting requires Matplotlib. Uncapped/restarted input is rejected. Raw telemetry stays in Git-ignored `output/`.
+The first command now runs the accelerated Python experiment and unloaded reference, writing separate `output/python-run.json` and `output/python-unloaded-reference.json` files. These are new numerical realizations, not exact replays of this article’s data. The original TypeScript runner is preserved in Git history at `ea1d646`; the retained TypeScript modules also provide independent validation fixtures. See [Python runner instructions](../../../tools/beanstalk_python/README.md) for dependencies, tests, and measured performance.
+
+The remaining commands run the isolated cycle checks and regenerate the article, plots, and SVG/PNG illustrations from the saved original `output/current-run.json` and `output/unloaded-reference.json`. Python plotting requires Matplotlib. Uncapped/restarted input is rejected. Raw telemetry stays in Git-ignored `output/`.
 
 Source SHA-256: `59d64579ebc74253e7fa5390ca144c018a8d72a6afba6cfd225921c37e318ff8`. Node: `v22.13.0`. Compute time: 30.28 minutes. The one-hour wall guard is a computational limit, not a physical failure criterion; a run stopped by it must be reported as partial.
