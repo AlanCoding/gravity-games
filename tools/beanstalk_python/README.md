@@ -37,6 +37,30 @@ The output retains the TypeScript research event/snapshot schema, adding runtime
 and implementation metadata. Raw output defaults to `/tmp`; publication output
 folders are already ignored. **Do not replace the published baseline implicitly.**
 
+## Experimental wobble gate
+
+`--policy delta-v` (the default) preserves the original controller. Use
+`--policy wobble --wobble-band-degrees 0.2` for the phase-sensitive experiment.
+It gates the exact source-release and destination-capture state changes before
+minimizing the existing combined release/catch residual. Outside the band, each
+barbell's local amplitude proxy must decrease; inside, either direction is allowed
+provided the post-event value remains inside. The gate is rechecked at launch.
+The proxy combines radial tilt and radial-relative angular rate using a fixed
+small-angle libration frequency. It is **not a guaranteed future peak tilt**.
+Cross-tether shifts remain instantaneous and ungated in both policies.
+
+The gate uses 49 coarse timing samples rather than 13, followed by the same local
+refinement. Rejected regions can hide very narrow feasible windows; this is not
+an exhaustive search or optimal controller. `wobbleGate` output counts candidate
+checks/rejections (not unique physical opportunities). Launch/catch/shift events
+record before/after amplitudes in radians, and snapshots record each stage's proxy.
+
+Run `PYTHONPATH=tools python -m unittest beanstalk_python.test_wobble -v` for gate,
+endpoint torque-sign, and live accepted-event/accounting tests. The comparison
+and plots live in the existing sustainability README; generate them with
+`tools/beanstalk_wobble_report.py` (requires Matplotlib). Keep raw data in `/tmp`
+or the already ignored sustainability `output/` directory.
+
 ## What makes it faster
 
 - Numba compiles RK4, Kepler propagation, and the complete intercept solver.

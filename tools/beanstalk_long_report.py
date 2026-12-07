@@ -546,7 +546,17 @@ The remaining commands run the isolated cycle checks and regenerate the article,
 
 Source SHA-256: `{run['sourceSha256']}`. Node: `{run['nodeVersion']}`. Compute time: {run['elapsedWallSeconds']/60:.2f} minutes. The one-hour wall guard is a computational limit, not a physical failure criterion; a run stopped by it must be reported as partial.
 '''
-    (REPORT/'README.md').write_text(text)
+    # The controller comparison has independent Python telemetry and renderer.
+    # Regenerating the historical article must not discard that newer section.
+    document = REPORT / 'README.md'
+    if document.exists():
+        existing = document.read_text()
+        begin, end = '<!-- wobble-policy:start -->', '<!-- wobble-policy:end -->'
+        if (begin in existing) != (end in existing):
+            raise ValueError('Incomplete wobble-policy section; refusing to overwrite it')
+        if begin in existing:
+            text += '\n\n' + existing[existing.index(begin):existing.index(end) + len(end)] + '\n'
+    document.write_text(text)
     # Superseded generated figure; its numerical source remains untouched.
     (REPORT/'long-run-release.png').unlink(missing_ok=True)
     print(REPORT/'README.md')

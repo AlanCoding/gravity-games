@@ -8,6 +8,7 @@ import numpy as np
 
 from . import physics as p
 from .geometry import terminal_matched
+from .wobble import amplitude, handoff
 
 
 @dataclass(frozen=True)
@@ -275,7 +276,20 @@ def next_window(b, time, t, n):
     return 0.0 if period - delay < 1e-6 or delay < 1e-6 else delay
 
 
-def plan_research(b, time, flights, reference, n, preferred, dt, held, net, cap):
+def plan_research(
+    b,
+    time,
+    flights,
+    reference,
+    n,
+    preferred,
+    dt,
+    held,
+    net,
+    cap,
+    wobble_band=None,
+    stats=None,
+):
     targets = [
         t
         for t in available(b, flights)
@@ -339,6 +353,21 @@ def plan_research(b, time, flights, reference, n, preferred, dt, held, net, cap)
                 ]
                 if release > cap + 1e-9:
                     continue
+                if wobble_band is not None:
+                    if stats is not None:
+                        stats["candidates"] += 1
+                    if not handoff(
+                        future,
+                        forecast.sample(arrival),
+                        time + delay,
+                        t,
+                        solved,
+                        reference,
+                        wobble_band,
+                    ):
+                        if stats is not None:
+                            stats["rejected"] += 1
+                        continue
                 objective = math.hypot(release, catch)
                 if objective < score:
                     score = objective
@@ -359,7 +388,9 @@ def plan_research(b, time, flights, reference, n, preferred, dt, held, net, cap)
             return score
 
         if evaluate(window) > 1e-4:
-            grid = [lo + (hi - lo) * i / 12 for i in range(13)]
+            # The gate can split a smooth minimum into separate feasible windows.
+            divisions = 48 if wobble_band is not None else 12
+            grid = [lo + (hi - lo) * i / divisions for i in range(divisions + 1)]
             for point in grid:
                 evaluate(point)
 
@@ -372,13 +403,13 @@ def plan_research(b, time, flights, reference, n, preferred, dt, held, net, cap)
                     for i, x in enumerate(grid)
                     if math.isfinite(score_at(x))
                     and score_at(x) <= score_at(grid[max(0, i - 1)])
-                    and score_at(x) <= score_at(grid[min(12, i + 1)])
+                    and score_at(x) <= score_at(grid[min(divisions, i + 1)])
                 ),
                 key=lambda i: score_at(grid[i]),
             )[:3]
             for i in minima:
                 left = grid[max(0, i - 1)]
-                right = grid[min(12, i + 1)]
+                right = grid[min(divisions, i + 1)]
                 for _ in range(18):
                     if right - left <= 1e-4:
                         break
@@ -432,6 +463,12 @@ def run(config, progress=None):
     held = config["control"] == "frozen"
     unloaded = config["control"] == "unloaded"
     cap = config.get("releaseCap", math.inf)
+    wobble_band = (
+        math.radians(config.get("wobbleBandDegrees", 0.2))
+        if config.get("policy", "delta-v") == "wobble"
+        else None
+    )
+    gate_stats = dict(candidates=0, rejected=0, launchRejections=0)
     outer = 2 * math.pi / reference[2, 5]
     end = config["orbits"] * outer
     bin_size = config.get("binOrbits", 1) * outer
@@ -504,6 +541,9 @@ def run(config, progress=None):
                 maxRadiusDrift=max(radii),
                 maxEndpointVelocityDrift=max(velocities),
                 maxTiltRad=max(tilts),
+                wobbleAmplitudeRad=[
+                    amplitude(bar, reference[i]) for i, bar in enumerate(b)
+                ],
                 periodRms=rms(
                     [
                         math.hypot(e["releaseResidual"], e["catchResidual"])
@@ -547,6 +587,8 @@ def run(config, progress=None):
                 if config["feedPolicy"] == "balanced"
                 else None,
                 cap,
+                wobble_band,
+                gate_stats,
             )
             max_planning = max(max_planning, clock.perf_counter() - before)
             if plan is None:
@@ -557,9 +599,17 @@ def run(config, progress=None):
             if t not in available(b, flights):
                 raise RuntimeError("Reservation changed before release")
             if t.mode == "cross-tether":
+                before_a = amplitude(b[t.src], reference[t.src])
                 b[t.src] = p.shift(b[t.src], t.se, t.kind, t.mass)
                 events.append(
-                    dict(time=time, event="shift", route=t.label, kind=t.name)
+                    dict(
+                        time=time,
+                        event="shift",
+                        route=t.label,
+                        kind=t.name,
+                        wobbleBefore=before_a,
+                        wobbleAfter=amplitude(b[t.src], reference[t.src]),
+                    )
                 )
                 if held:
                     b = p.frozen(reference, b, time)
@@ -577,10 +627,26 @@ def run(config, progress=None):
                     remaining,
                     abs(u) + cap if math.isfinite(cap) else 80.0,
                 )
-                if solution[3] and abs(solution[0] - u) <= cap + 1e-9:
+                gate_ok = True
+                if solution[3] and wobble_band is not None:
+                    gate_ok = handoff(
+                        b,
+                        prediction.sample(time + solution[1]),
+                        time,
+                        t,
+                        solution,
+                        reference,
+                        wobble_band,
+                    )
+                    if not gate_ok:
+                        gate_stats["launchRejections"] += 1
+                if solution[3] and abs(solution[0] - u) <= cap + 1e-9 and gate_ok:
                     ident += 1
                     src = p.source(b, time, t.src, t.se)
                     dv = p.tangent(src, t.src) * solution[0]
+                    before_a = (
+                        amplitude(b[t.src], reference[t.src]) if t.src >= 0 else None
+                    )
                     if t.src >= 0:
                         b[t.src], payload = p.detach(b[t.src], t.se, t.kind, t.mass, dv)
                     else:
@@ -623,6 +689,10 @@ def run(config, progress=None):
                             id=ident,
                             route=t.label,
                             kind=t.name,
+                            wobbleBefore=before_a,
+                            wobbleAfter=amplitude(b[t.src], reference[t.src])
+                            if t.src >= 0
+                            else None,
                             releaseResidual=residual,
                             rawRelease=solution[0],
                             flightSeconds=solution[1],
@@ -710,7 +780,9 @@ def run(config, progress=None):
             elif t.dst == -3:
                 completed_mass[1] += t.mass
             else:
+                event["wobbleBefore"] = amplitude(b[t.dst], reference[t.dst])
                 b[t.dst] = p.attach(b[t.dst], t.de, t.kind, t.mass, payload)
+                event["wobbleAfter"] = amplitude(b[t.dst], reference[t.dst])
             flights = [other for other in flights if other.id != f.id]
             last_completion = time
             if held:
@@ -732,6 +804,7 @@ def run(config, progress=None):
         elapsedWallSeconds=clock.perf_counter() - started,
         events=events,
         snapshots=snapshots,
+        wobbleGate=gate_stats,
         attempts=attempts,
         emptySearches=empty,
         maximumPlanningSeconds=max_planning,

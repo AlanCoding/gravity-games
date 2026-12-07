@@ -367,3 +367,112 @@ The first command now runs the accelerated Python experiment and unloaded refere
 The remaining commands run the isolated cycle checks and regenerate the article, plots, and SVG/PNG illustrations from the saved original `output/current-run.json` and `output/unloaded-reference.json`. Python plotting requires Matplotlib. Uncapped/restarted input is rejected. Raw telemetry stays in Git-ignored `output/`.
 
 Source SHA-256: `59d64579ebc74253e7fa5390ca144c018a8d72a6afba6cfd225921c37e318ff8`. Node: `v22.13.0`. Compute time: 30.28 minutes. The one-hour wall guard is a computational limit, not a physical failure criterion; a run stopped by it must be reported as partial.
+
+
+<!-- wobble-policy:start -->
+## Wobble-aware controller experiment
+
+**Result: less late-run wobble, at a cost.** In this 2,000-orbit realization, the gate reduces the largest sampled tilt from 6.98° to 5.06° while retaining 88.3% of completed end-to-end mass. Catch-error RMS rises by 3.84×. This is a useful wobble/throughput/correction tradeoff, not an improvement in every objective or proof of indefinite stability.
+
+This is a new Python comparison, not a replacement of the original publication run above. Both policies use the same initial geometry, 12-ton cargo, 1,200-ton dry barbells, balanced source feeds, 0.1-second RK4 step, 1 m/s release-error cap, and one-orbit flight deadline. Across-tether shifts and reservations are unchanged.
+
+The original controller minimizes **√(release error² + catch error²)** by varying release time. The experimental policy first gates both barbell events independently, then minimizes the same objective among admissible candidates. It measures radial tilt δ and relative angular rate δ̇, with **A = √(δ² + (δ̇/ν)²)** and fixed ν = √3 × initial stage angular frequency. An event is admissible if its post-event A is at most **0.2°**, or if it decreases A by more than 10⁻¹⁰ radians. Source recoil, receiver momentum, and mass redistribution use the actual physics maps. Terminal bodies have no wobble gate.
+
+**The band is a local amplitude diagnostic, not a bound on future tilt.** Eccentric orbital motion and temporary cargo imbalance can drive subsequent wobble. Instantaneous cross-tether shifts are logged separately and are not gated. The new search samples 49 release times rather than the baseline’s 13 before refining up to three minima, to find feasible regions separated by the gate; this is a finite local search, not a proof that no admissible trajectory exists.
+
+| Duration (outer orbits) | Policy | Completed handoffs | Up / down end-to-end tons | Largest sampled tilt | Release RMS | Catch RMS |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 100 | Δv-only | 171 | 252 / 252 | 1.261° | 0.0254 | 0.1668 |
+| 100 | Wobble gate (0.2°) | 158 | 228 / 228 | 1.449° | 0.0909 | 0.6654 |
+| 100 | Δv-only, dense search | 171 | 252 / 252 | 1.261° | 0.0254 | 0.1653 |
+| 2000 | Δv-only | 3348 | 5028 / 5016 | 6.985° | 0.0732 | 0.2899 |
+| 2000 | Wobble gate (0.2°) | 2957 | 4440 / 4428 | 5.064° | 0.1383 | 1.1136 |
+| 2000 | Δv-only, dense search | 3366 | 5052 / 5040 | 6.619° | 0.1116 | 0.4311 |
+
+| Policy | RMS of largest sampled tilt, orbits 1,500–2,000 |
+| --- | ---: |
+| Δv-only | 3.773° |
+| Wobble gate (0.2°) | 1.049° |
+| Δv-only, dense search | 3.393° |
+
+At equal transported mass (8868 tons), the original controller had already reached 6.18° sampled tilt, versus 5.06° in the gated run. The benefit is therefore not explained solely by fewer completed journeys; timing and coast duration also differ.
+
+RMS values are in model m/s, weighted equally over completed handoffs; terminal ideal velocities are subtracted. Different route mixes can change the aggregate. Tilt is sampled once per outer orbit, so reported maxima are lower bounds on continuous peaks. Plot compression keeps the largest sampled tilt in each block and limits each series to 1,000 points. Velocity plots use 20-orbit bins; empty bins are gaps.
+
+| Policy | Combined mass payoff (outer orbits) | Earth-scaled payoff (days) | Wall seconds |
+| --- | ---: | ---: | ---: |
+| Δv-only | 709.97 | 274.7 | 127.7 |
+| Wobble gate (0.2°) | 799.45 | 309.3 | 429.2 |
+| Δv-only, dense search | 704.27 | 272.5 | 284.6 |
+
+Payoff credits each completed end-to-end journey once, in either direction, against the 3,600-ton dry ladder. Earth times use the same similarity scaling described above; this is not a new Earth simulation.
+
+
+### Where the wobble changes
+
+For an unforced oscillator with constant frequency, A² would stay constant during the coast. This ladder does not satisfy that assumption: orbital motion, temporary mass imbalance, and cargo handling change the forcing. The table sums the exact jumps in ΣA² at logged events and attributes the remaining net change to evolution between events (including numerical evolution). A² is a diagnostic in degrees², not physical energy. Negative event sums mean local damping, not guaranteed future stability.
+
+| Policy | Release jumps | Catch jumps | Cross-tether shifts | Between events | Final ΣA² |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Δv-only | 170.937 | -188.664 | -0.592 | 74.988 | 56.668 |
+| Wobble gate (0.2°) | -45.408 | -81.534 | -0.815 | 131.108 | 3.351 |
+| Δv-only, dense search | 163.480 | -145.242 | -0.798 | 10.634 | 28.074 |
+
+### Short sensitivity checks (100 outer orbits)
+
+These checks are diagnostic, not a parameter sweep used to select a winner. The effectively disabled gate (10⁹-degree band) retains the new search density without rejecting events.
+
+| Policy / band | RK4 step | End-to-end tons | Largest sampled tilt | Release RMS | Catch RMS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| delta-v | 0.1 s | 504 | 1.261° | 0.0254 | 0.1668 |
+| wobble / 0.2° | 0.1 s | 456 | 1.449° | 0.0909 | 0.6654 |
+| wobble / 1e+09° | 0.1 s | 504 | 1.261° | 0.0254 | 0.1653 |
+| delta-v | 0.05 s | 516 | 1.447° | 0.0323 | 0.1709 |
+| wobble / 0.2° | 0.05 s | 456 | 1.181° | 0.1407 | 1.0111 |
+| wobble / 0.3° | 0.1 s | 468 | 1.756° | 0.1105 | 0.8677 |
+
+Halving the timestep reverses the 100-orbit tilt ranking. Both resolutions show lower throughput and larger corrections with the 0.2° gate. The denser ungated search closely matches the original 100-orbit result. These short checks do not establish timestep convergence of the long-run ranking or a precise peak-tilt limit.
+
+
+The full-duration dense-search control uses the same 49-point search as the wobble policy with an effectively disabled (10⁹-degree) band. It rejects no candidates, isolating search density from the gate. All three runs are shown in the plots.
+
+![Does the wobble gate reduce tilt?](figures/wobble-policy-tilt.svg)
+![Completed cargo, counted once per journey](figures/wobble-policy-mass.svg)
+![Release error relative to ideal](figures/wobble-policy-releaseResidual.svg)
+![Catch error relative to ideal](figures/wobble-policy-catchResidual.svg)
+
+### Reproduce this comparison
+
+```sh
+npm run research:beanstalk -- --orbits 2000 --policy delta-v --out /tmp/baseline-2000.json
+npm run research:beanstalk -- --orbits 2000 --policy wobble --out /tmp/wobble-2000.json
+python tools/beanstalk_wobble_report.py /tmp/baseline-2000.json /tmp/wobble-2000.json
+```
+
+The report renderer requires Matplotlib. Locally retained telemetry is in Git-ignored `output/wobble-control/`. These are deterministic matched runs, not a statistical ensemble or timestep-convergence proof.
+
+- Δv-only source SHA-256: `5679c5ad8e7ded7194c2d1b7de063de8881561147532a90bec5fa2aabaf69fd7`; completed requested horizon; gate counters `{'candidates': 0, 'rejected': 0, 'launchRejections': 0}`.
+- Wobble gate (0.2°) source SHA-256: `5679c5ad8e7ded7194c2d1b7de063de8881561147532a90bec5fa2aabaf69fd7`; completed requested horizon; gate counters `{'candidates': 501851, 'rejected': 162921, 'launchRejections': 0}`.
+- Δv-only, dense search source SHA-256: `5679c5ad8e7ded7194c2d1b7de063de8881561147532a90bec5fa2aabaf69fd7`; completed requested horizon; gate counters `{'candidates': 438913, 'rejected': 0, 'launchRejections': 0}`.
+
+Dense-search control:
+
+```sh
+npm run research:beanstalk -- --orbits 2000 --policy wobble --wobble-band-degrees 1000000000 --out /tmp/dense-2000.json
+python tools/beanstalk_wobble_report.py /tmp/baseline-2000.json /tmp/wobble-2000.json --dense /tmp/dense-2000.json
+```
+
+<details><summary>Reproduce the short sensitivity checks and the complete report</summary>
+
+```sh
+npm run research:beanstalk -- --orbits 100 --policy delta-v --dt 0.1 --wobble-band-degrees 0.2 --out /tmp/baseline-100.json
+npm run research:beanstalk -- --orbits 100 --policy wobble --dt 0.1 --wobble-band-degrees 0.2 --out /tmp/wobble-100.json
+npm run research:beanstalk -- --orbits 100 --policy wobble --dt 0.1 --wobble-band-degrees 1e+09 --out /tmp/dense-100.json
+npm run research:beanstalk -- --orbits 100 --policy delta-v --dt 0.05 --wobble-band-degrees 0.2 --out /tmp/baseline-fine-100.json
+npm run research:beanstalk -- --orbits 100 --policy wobble --dt 0.05 --wobble-band-degrees 0.2 --out /tmp/wobble-fine-100.json
+npm run research:beanstalk -- --orbits 100 --policy wobble --dt 0.1 --wobble-band-degrees 0.3 --out /tmp/wobble-band03-100.json
+python tools/beanstalk_wobble_report.py /tmp/baseline-2000.json /tmp/wobble-2000.json --dense /tmp/dense-2000.json --checks /tmp/baseline-100.json /tmp/wobble-100.json /tmp/dense-100.json /tmp/baseline-fine-100.json /tmp/wobble-fine-100.json /tmp/wobble-band03-100.json
+```
+
+</details>
+<!-- wobble-policy:end -->

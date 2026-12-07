@@ -50,6 +50,8 @@ def main():
     parser.add_argument(
         "--feed-policy", choices=["balanced", "fallback"], default="balanced"
     )
+    parser.add_argument("--policy", choices=["delta-v", "wobble"], default="delta-v")
+    parser.add_argument("--wobble-band-degrees", type=float, default=0.2)
     parser.add_argument("--release-cap", type=float, default=1.0)
     parser.add_argument("--wall-seconds", type=float, default=3600.0)
     parser.add_argument("--bin-orbits", type=float, default=1.0)
@@ -61,6 +63,7 @@ def main():
         any(
             not np.isfinite(x) or x <= 0
             for x in [
+                args.wobble_band_degrees,
                 args.ratio,
                 args.orbits,
                 args.dt,
@@ -75,6 +78,8 @@ def main():
             "Durations, ratio and timestep must be positive and finite; cap must be finite and nonnegative."
         )
     config = dict(
+        policy=args.policy,
+        wobbleBandDegrees=args.wobble_band_degrees,
         ratio=args.ratio,
         orbits=args.orbits,
         dt=args.dt,
