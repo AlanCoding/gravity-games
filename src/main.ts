@@ -321,7 +321,6 @@ function renderBeanstalkConductorPlay(): void {
             <div class="beanstalk-status" id="beanstalkStats">Money: 5000 vBucks
 Time: t=0.0 s</div>
             <div class="beanstalk-status" id="beanstalkSelection">Selection: loading transfer options</div>
-            <div class="beanstalk-status beanstalk-timing" id="beanstalkTiming">Timing: --</div>
           </aside>
           <aside class="beanstalk-overlay beanstalk-transfer-banner" id="beanstalkTransferBanner" aria-live="polite" hidden>
             Hold tight, transfer in progress.
@@ -370,8 +369,12 @@ Time: t=0.0 s</div>
             </div>`; }).join('')}
             </div>`).join('')}
         </div>
-        <div class="beanstalk-dispatch-heading">
-          <button type="button" class="beanstalk-run-button" id="beanstalkReleaseButton">Release · Enter / Space</button></div>
+        <section class="beanstalk-guidance" id="beanstalkTiming" aria-label="Launch guidance"></section>
+        <div class="beanstalk-dispatch-heading beanstalk-launch-actions">
+          <button type="button" class="beanstalk-run-button" id="beanstalkReleaseButton">Release · Enter / Space</button>
+          <button type="button" class="beanstalk-run-button" id="beanstalkSlowAssistButton" aria-pressed="true" title="Briefly slow near a gentle tether handoff; return to the selected speed after six seconds.">Window slow-down: on</button>
+          <span id="beanstalkSlowAssistStatus">Normal playback</span>
+        </div>
         <div class="beanstalk-flow" id="beanstalkFlow" aria-label="Cumulative mass flow" title="Admitted counts source launches, including cargo still in flight. Completed journeys count Fleet deliveries and surface disposals. Auto-play balances admissions; intermediate hops are not counted again."></div>
         <p class="beanstalk-auto-status" id="beanstalkAutoplayStatus">Manual control · 0 m/s added Δv means passive release.</p>
         <div class="beanstalk-last-transfer" id="beanstalkLastTransfer" hidden></div>
@@ -411,6 +414,8 @@ Time: t=0.0 s</div>
     statsDisplay: document.querySelector<HTMLElement>('#beanstalkStats'),
     selectionDisplay: document.querySelector<HTMLElement>('#beanstalkSelection'),
     timingDisplay: document.querySelector<HTMLElement>('#beanstalkTiming'),
+    slowAssistButton: document.querySelector<HTMLButtonElement>('#beanstalkSlowAssistButton'),
+    slowAssistStatus: document.querySelector<HTMLElement>('#beanstalkSlowAssistStatus'),
     transferControls: document.querySelector<HTMLElement>('#beanstalkTransferControls'),
     releaseButton: document.querySelector<HTMLButtonElement>('#beanstalkReleaseButton'),
     autoplayButton: document.querySelector<HTMLButtonElement>('#beanstalkAutoplayButton'),

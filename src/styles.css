@@ -722,13 +722,6 @@ h1 {
   white-space: pre-line;
 }
 
-.beanstalk-timing {
-  border-top: 1px solid #eac46055;
-  padding-top: 0.55rem;
-  font-variant-numeric: tabular-nums;
-  color: #f4d786;
-}
-.beanstalk-timing-unavailable { color: #b6bfc1; }
 .beanstalk-dispatch { width: 100%; }
 .beanstalk-dispatch-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; font-size: .85rem; }
 .beanstalk-locations { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .5rem; margin: .75rem 0; }
@@ -1122,4 +1115,37 @@ h1 {
   min-height: 0;
   max-height: none;
   aspect-ratio: auto;
+}
+
+/* Beanstalk launch guidance: fixed space, exact readings, and labels in addition to color. */
+.beanstalk-guidance { margin: .85rem 0 .6rem; padding: .8rem 1rem; border: 1px solid #73868d66; border-radius: 8px; background: #0d181f; white-space: normal; }
+.beanstalk-guidance[data-tone="good"] { border-color: #73e2b5; background: #102820; }
+.beanstalk-guidance-heading { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1rem; }
+.beanstalk-guidance-heading strong { font-size: 1.05rem; min-height: 1.5em; color: #edf6f3; }
+.beanstalk-guidance[data-tone="good"] .beanstalk-guidance-heading strong { color: #90f4ca; }
+.beanstalk-guidance-heading > span, .beanstalk-guidance [data-detail] { color: #afc4c8; font-size: .8rem; }
+.beanstalk-guidance-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: .7rem; }
+.beanstalk-guidance-meter { --signal: #9dc8dd; min-width: 0; }
+.beanstalk-guidance-meter[data-tone="good"] { --signal: #73e2b5; }
+.beanstalk-guidance-meter[data-tone="warm"] { --signal: #f1ca73; }
+.beanstalk-guidance-meter[data-tone="poor"] { --signal: #ff9c91; }
+.beanstalk-guidance-label, .beanstalk-guidance-verdict { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.beanstalk-guidance-label { font-size: .88rem; color: #e5f1ef; }
+.beanstalk-guidance-label [data-value] { font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.beanstalk-guidance-track { position: relative; height: 10px; margin: .6rem 5px .45rem; border-radius: 6px; background: linear-gradient(to right, #73e2b522, #f1ca7322 40%, #ff9c9122); border: 1px solid #ffffff25; }
+.beanstalk-guidance-track i { position: absolute; top: -4px; left: var(--marker, 0%); width: 5px; height: 16px; border-radius: 2px; transform: translateX(-50%); background: var(--signal); box-shadow: 0 0 0 2px #0d181f; }
+.beanstalk-guidance-meter[data-known="false"] .beanstalk-guidance-track i { visibility: hidden; }
+.beanstalk-guidance-meter[data-tone="neutral"] .beanstalk-guidance-track { background: #9dc8dd18; }
+.beanstalk-guidance-verdict { font-size: .75rem; color: var(--signal); }
+.beanstalk-guidance-verdict > span:last-child { color: #96aeb4; font-size: .7rem; }
+.beanstalk-guidance [data-detail] { min-height: 2.6em; margin: .6rem 0 0; }
+.beanstalk-launch-actions { justify-content: flex-start; min-height: 2.7rem; }
+#beanstalkReleaseButton { min-width: min(16rem, 100%); }
+#beanstalkReleaseButton[data-window="ready"] { background: #164735; border-color: #73e2b5; color: #b4ffdb; box-shadow: 0 0 0 2px #73e2b533; }
+#beanstalkSlowAssistButton[aria-pressed="true"] { border-color: #97bbcf; }
+#beanstalkSlowAssistStatus { color: #afc4c8; font-size: .8rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 540px) {
+  .beanstalk-guidance-meters { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .beanstalk-guidance-heading > span { display: none; }
+  .beanstalk-launch-actions button { flex: 1; }
 }

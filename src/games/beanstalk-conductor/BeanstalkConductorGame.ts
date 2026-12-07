@@ -1,3 +1,5 @@
+import { handoffQuality, LaunchWindowAssist } from './launchGuidance';
+import { LaunchGuidanceView, type GuidanceReading } from './launchGuidanceView';
 import type { PlanningRequest, PlanningResponse } from './autoplay.worker';
 import { flowLine } from './flow';
 import { acceptableAutoplaySolution, transferKey, type AutoPlan } from './autoplay';
@@ -37,6 +39,8 @@ type BeanstalkGameOptions = {
   statsDisplay: HTMLElement | null;
   selectionDisplay: HTMLElement | null;
   timingDisplay: HTMLElement | null;
+  slowAssistButton: HTMLButtonElement | null;
+  slowAssistStatus: HTMLElement | null;
   admiralDisplay: HTMLElement | null;
   admiralPortraitDisplay: HTMLImageElement | null;
   transferBannerDisplay: HTMLElement | null;
@@ -69,7 +73,13 @@ export class BeanstalkConductorGame {
   private readonly fleetCentralImage = new Image();
   private readonly statsDisplay: HTMLElement | null;
   private readonly selectionDisplay: HTMLElement | null;
-  private readonly timingDisplay: HTMLElement | null;
+  private readonly guidanceView: LaunchGuidanceView | null;
+  private readonly slowAssistButton: HTMLButtonElement | null;
+  private readonly slowAssistStatus: HTMLElement | null;
+  private readonly launchAssist = new LaunchWindowAssist();
+  private slowAssistEnabled = true;
+  private effectiveSpeed = 1;
+  private readonly impactSpeeds = new WeakMap<TransferSolveResult, number>();
   private readonly admiralDisplay: HTMLElement | null;
   private readonly admiralPortraitDisplay: HTMLImageElement | null;
   private readonly transferBannerDisplay: HTMLElement | null;
@@ -130,7 +140,10 @@ export class BeanstalkConductorGame {
     this.fleetCentralImage.src = fleetCentralUrl;
     this.statsDisplay = options.statsDisplay;
     this.selectionDisplay = options.selectionDisplay;
-    this.timingDisplay = options.timingDisplay;
+    this.guidanceView = options.timingDisplay ? new LaunchGuidanceView(options.timingDisplay) : null;
+    this.slowAssistButton = options.slowAssistButton;
+    this.slowAssistStatus = options.slowAssistStatus;
+    this.slowAssistButton?.addEventListener('click', this.handleSlowAssistToggle);
     this.admiralDisplay = options.admiralDisplay;
     this.admiralPortraitDisplay = options.admiralPortraitDisplay;
     this.transferBannerDisplay = options.transferBannerDisplay;
@@ -177,6 +190,7 @@ export class BeanstalkConductorGame {
   }
 
   stop(): void {
+    this.slowAssistButton?.removeEventListener('click', this.handleSlowAssistToggle);
     this.autoWorker?.terminate();
     this.autoWorker = null;
     this.autoPlanning = false;
@@ -212,7 +226,16 @@ export class BeanstalkConductorGame {
     this.updateSpeedButtons();
   };
 
+  private readonly handleSlowAssistToggle = (): void => {
+    this.slowAssistEnabled = !this.slowAssistEnabled;
+    this.launchAssist.reset();
+    this.effectiveSpeed = this.speedMultiplier;
+    this.updateDisplays();
+  };
+
   private readonly handleResetClick = (): void => {
+    this.launchAssist.reset();
+    this.effectiveSpeed = this.speedMultiplier;
     this.state = createInitialBeanstalkSystem();
     this.moneyVBucks = 5000;
     this.selectedIndex = 0;
@@ -563,7 +586,15 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
 
   private update(dt: number): void {
     if (this.gameOver || (this.giveUpDialog && !this.giveUpDialog.hidden)) return;
-    this.accumulator += dt * NORMAL_TIME_SCALE * this.speedMultiplier;
+    const selected = availableTrafficTransfers(this.state, this.flights).find(t => transferKey(t) === this.selectedTransferKey);
+    const manualHandoff = !this.autoplay && selected?.mode === 'transfer' && selected.destinationKind !== 'planet-disposal' && this.prediction?.converged;
+    this.effectiveSpeed = this.launchAssist.advance(dt, {
+      enabled: this.slowAssistEnabled && !this.autoplay,
+      key: selected ? transferKey(selected) : '', speed: this.speedMultiplier,
+      release: manualHandoff ? this.prediction!.scalarCorrection : undefined,
+      catchSpeed: manualHandoff ? this.prediction!.relativeCatchSpeed : undefined,
+    });
+    this.accumulator += dt * NORMAL_TIME_SCALE * this.effectiveSpeed;
     const updateStarted = performance.now();
     while (this.accumulator >= PHYSICS_STEP && !this.gameOver && performance.now() - updateStarted < 8) {
       this.accumulator -= PHYSICS_STEP;
@@ -931,6 +962,15 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     ctx.beginPath();
     ctx.arc(markerPoint.x, markerPoint.y, 13, 0, Math.PI * 2);
     ctx.stroke();
+    if (this.isSoftHandoff(selected)) {
+      ctx.strokeStyle = '#73e2b5'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(markerPoint.x, markerPoint.y, 18, 0, Math.PI * 2); ctx.stroke();
+      const x = Math.max(8, Math.min(this.canvas.clientWidth - 98, markerPoint.x + 23));
+      const y = Math.max(8, Math.min(this.canvas.clientHeight - 24, markerPoint.y - 25));
+      ctx.fillStyle = '#102820'; ctx.fillRect(x, y, 90, 22);
+      ctx.fillStyle = '#90f4ca'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'left';
+      ctx.fillText('Release now', x + 6, y + 15);
+    }
     ctx.restore();
   }
 
@@ -1024,6 +1064,15 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
   }
 
   private updateDisplays(): void {
+    if (this.slowAssistButton) {
+      this.slowAssistButton.textContent = `Window slow-down: ${this.slowAssistEnabled ? 'on' : 'off'}`;
+      this.slowAssistButton.setAttribute('aria-pressed', String(this.slowAssistEnabled));
+      this.slowAssistButton.disabled = this.gameOver;
+    }
+    if (this.slowAssistStatus) this.slowAssistStatus.textContent = this.gameOver ? 'Run ended'
+      : this.autoplay ? 'Manual assist paused during auto-play'
+      : this.launchAssist.active ? `Near-zero window · ${this.effectiveSpeed.toFixed(2)}× speed`
+      : `Normal playback · ${this.speedMultiplier}×`;
     const flow = this.ledger.flow();
     if (this.flowDisplay) this.flowDisplay.textContent = [
       flowLine('Admitted', flow.admittedUpTons, flow.admittedDownTons),
@@ -1060,10 +1109,12 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
           ? `Selection: ${selected.label} | ${selected.massTons.toFixed(0)} tons`
           : 'Selection: no legal transfer';
     }
-    if (this.timingDisplay) this.updateTimingDisplay(selected);
+    this.updateTimingDisplay(selected);
     if (this.releaseButton) {
       this.releaseButton.disabled = this.gameOver || !selected || (selected.mode !== 'cross-tether' && !this.prediction?.converged);
-      this.releaseButton.textContent = selected?.mode === 'cross-tether' ? 'Move across tether' : 'Release · Enter / Space';
+      const goodWindow = this.isSoftHandoff(selected);
+      this.releaseButton.dataset.window = goodWindow ? 'ready' : 'waiting';
+      this.releaseButton.textContent = selected?.mode === 'cross-tether' ? 'Move across tether' : goodWindow ? 'Release now · Enter / Space' : 'Release · Enter / Space';
     }
     for (const button of this.transferControls?.querySelectorAll<HTMLButtonElement>('button[data-location]') ?? []) {
       const location = Number(button.dataset.location);
@@ -1088,41 +1139,53 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     }
   }
 
+  private isSoftHandoff(selected: TransferOpportunity | undefined): boolean {
+    return !this.gameOver && !this.autoplay && selected?.mode === 'transfer' && selected.destinationKind !== 'planet-disposal'
+      && this.prediction?.converged === true && handoffQuality(this.prediction.scalarCorrection, this.prediction.relativeCatchSpeed ?? Infinity) === 'ideal';
+  }
+
   private updateTimingDisplay(selected: TransferOpportunity | undefined): void {
-    if (!this.timingDisplay) {
-      return;
-    }
-    if (this.autoplay) {
-      this.timingDisplay.textContent = 'Auto-play active · planned release shown below.';
-      this.timingDisplay.classList.remove('beanstalk-timing-unavailable');
-      return;
-    }
-    if (!selected) {
-      this.timingDisplay.textContent = 'Tethers reserved until catch.';
-      this.timingDisplay.style.setProperty('--beanstalk-timing-quality', '0');
-      this.timingDisplay.classList.add('beanstalk-timing-unavailable');
-      return;
-    }
-    if (selected.mode === 'cross-tether') {
-      this.timingDisplay.textContent = 'Tether shift ready';
-      return;
-    }
+    if (!this.guidanceView) return;
+    const empty = (headline: string, detail: string) => this.guidanceView!.update({ headline, detail, tone: 'neutral',
+      release: { label: 'Release push', tone: 'neutral', verdict: 'No current reading' },
+      catch: { label: 'Catch mismatch', tone: 'neutral', verdict: 'No current reading' },
+    });
+    if (this.gameOver) { empty('Run complete', 'Your transfer history is in the scoreboard.'); return; }
+    if (this.autoplay) { empty('Auto-play is choosing transfers', 'Take manual control to see a live release window.'); return; }
+    if (!selected) { empty('Choose available cargo', 'Occupied tethers become available after catch.'); return; }
+    if (selected.mode === 'cross-tether') { empty('Ready to move across the tether', 'This is a cargo shift, not a free-flight handoff.'); return; }
     const solution = this.prediction;
-    const ready = solution?.converged === true;
-    this.timingDisplay.classList.toggle('beanstalk-timing-unavailable', !ready);
-    if (!ready) {
-      this.timingDisplay.textContent = 'No intercept this orbit — wait for a release window.';
-      return;
-    }
-    const source = getTransferSourceState(this.state, selected);
-    const payload = createPayloadFromSourceState('preview', selected, source, solution.deltaVelocity);
-    const cost = quoteTransferCost(selected, solution.correctionMagnitude, solution.relativeCatchSpeed ?? 0);
+    if (!solution?.converged) { empty('Wait for an intercept', 'No solution within one orbit for the selected cargo.'); return; }
     const disposal = selected.destinationKind === 'planet-disposal';
-    const arrivalSpeed = disposal ? length(propagateKepler(payload, this.state.gravitationalParameter, solution.catchElapsedSeconds!).velocity) : solution.relativeCatchSpeed ?? 0;
-    this.timingDisplay.textContent = `Throw Δv ${solution.scalarCorrection >= 0 ? '+' : ''}${solution.scalarCorrection.toFixed(2)} m/s
-Release speed ${length(payload.velocity).toFixed(2)} m/s
-${disposal ? 'Impact' : 'Catch'} ${arrivalSpeed.toFixed(2)} m/s · in ${solution.catchElapsedSeconds!.toFixed(1)} s
-${cost < 0 ? 'Net earns' : 'Total cost'} ${Math.abs(cost)} vBucks`;
+    const powered = selected.mode === 'source-load';
+    let arrival = solution.relativeCatchSpeed;
+    if (disposal) {
+      arrival = this.impactSpeeds.get(solution);
+      if (arrival === undefined) {
+        const payload = createPayloadFromSourceState('preview', selected, getTransferSourceState(this.state, selected), solution.deltaVelocity);
+        arrival = length(propagateKepler(payload, this.state.gravitationalParameter, solution.catchElapsedSeconds!).velocity);
+        this.impactSpeeds.set(solution, arrival);
+      }
+    }
+    const release = Math.abs(solution.scalarCorrection);
+    const quality = handoffQuality(release, arrival ?? Infinity);
+    const cost = quoteTransferCost(selected, solution.correctionMagnitude, solution.relativeCatchSpeed ?? 0);
+    const softCatch = arrival !== undefined && arrival <= .25;
+    const reading: GuidanceReading = {
+      headline: powered ? 'Powered launch ready' : disposal ? 'Disposal trajectory ready'
+        : quality === 'ideal' ? 'Release now — soft handoff'
+        : release <= .05 && !softCatch ? 'Light release, harder catch'
+        : quality === 'gentle' ? 'Good window — room to improve' : 'Wait for a softer handoff',
+      detail: `${powered ? 'Source launches need thrust. ' : disposal ? 'Surface impact is expected. ' : 'Aim for both markers near zero. '}${solution.catchElapsedSeconds!.toFixed(1)} s to ${disposal ? 'impact' : 'catch'} · ${cost < 0 ? 'earns' : 'costs'} ${Math.abs(cost)} vBucks`,
+      tone: powered || disposal ? 'neutral' : quality === 'ideal' ? 'good' : 'warm',
+      release: { label: powered ? 'Launch thrust Δv' : 'Release push Δv', value: solution.scalarCorrection, signed: true,
+        tone: powered ? 'neutral' : release <= .05 ? 'good' : release <= .2 ? 'warm' : 'poor',
+        verdict: powered ? 'Powered launch' : release <= .05 ? 'Nearly passive' : release <= .2 ? 'Small push' : 'Large push' },
+      catch: { label: disposal ? 'Impact speed' : 'Catch mismatch', value: arrival,
+        tone: disposal || arrival === undefined ? 'neutral' : softCatch ? 'good' : arrival <= 1 ? 'warm' : 'poor',
+        verdict: disposal ? 'Controlled disposal' : arrival === undefined ? 'Unknown' : softCatch ? 'Soft catch' : arrival <= 1 ? 'Firm catch' : 'Hard catch' },
+    };
+    this.guidanceView.update(reading);
   }
 
   private getAdmiralPortraitUrl(): string {
