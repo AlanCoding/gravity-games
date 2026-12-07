@@ -66,7 +66,7 @@ describe('ideal ladder calibration', () => {
     }
   });
 
-  it('exposes integrator error separately and shows it shrinking with the time step', () => {
+  it('preserves calibrated encounters with RK4 and converges under timestep refinement', () => {
     const { state, links } = createIdealLadder();
     const flight = links[0].flightSeconds;
     const release = getEndpointState(state.barbells[0], 'outer');
@@ -78,7 +78,8 @@ describe('ideal ladder calibration', () => {
       return { position: length(sub(target.position, arrival.position)), velocity: length(sub(target.velocity, arrival.velocity)) };
     };
     const coarse = errorAt(0.05), fine = errorAt(0.0125);
-    expect(coarse.position).toBeGreaterThan(0.001);
+    expect(coarse.position).toBeLessThan(1e-7);
+    expect(coarse.velocity).toBeLessThan(1e-7);
     expect(fine.position).toBeLessThan(coarse.position / 3);
     expect(fine.velocity).toBeLessThan(coarse.velocity / 3);
   });

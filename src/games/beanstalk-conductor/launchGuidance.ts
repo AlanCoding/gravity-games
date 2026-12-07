@@ -47,8 +47,11 @@ export class LaunchWindowAssist {
     }
     const desired = this.exhausted ? 0 : proximity * proximity * (3 - 2 * proximity);
     this.blend += (desired - this.blend) * (1 - Math.exp(-Math.max(0, dt) / 0.12));
+    // Brake immediately at a verified ideal window; easing into it can consume
+    // the entire window before the player sees a single highlighted frame.
+    if (!this.exhausted && valid && release <= .05 && input.catchSpeed! <= .25) this.blend = 1;
     this.active = this.blend > 0.02;
-    // Near zero, slow to 0.2× normal playback even if the player selected fast-forward.
-    return input.speed + (0.2 - input.speed) * this.blend;
+    // Brief 0.01× playback makes a narrow window human-readable even from fast-forward.
+    return input.speed + (0.01 - input.speed) * this.blend;
   }
 }

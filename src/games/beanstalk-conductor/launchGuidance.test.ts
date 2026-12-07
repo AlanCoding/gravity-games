@@ -23,11 +23,11 @@ describe('manual launch guidance', () => {
     expect(velocityMarker(.1)).toBeLessThan(velocityMarker(1));
     expect(velocityMarker(80)).toBe(100);
   });
-  it('smoothly slows near zero without stopping or changing the selected speed', () => {
+  it('brakes immediately at an ideal window without stopping or changing the selected speed', () => {
     const assist = new LaunchWindowAssist();
     const first = assist.advance(1 / 60, near);
-    expect(first).toBeGreaterThan(.2); expect(first).toBeLessThan(1);
-    expect(advance(assist, near, 1)).toBeCloseTo(.2, 3);
+    expect(first).toBeCloseTo(.01, 10);
+    expect(advance(assist, near, 1)).toBeCloseTo(.01, 3);
     expect(near.speed).toBe(1);
   });
   it('never slows absent, invalid, high-release or hard-catch solutions', () => {
@@ -48,7 +48,7 @@ describe('manual launch guidance', () => {
     advance(assist, { ...near, release: undefined }, .1);
     expect(advance(assist, near, 1)).toBeCloseTo(1, 5);
     advance(assist, { ...near, release: .4 }, .1);
-    expect(advance(assist, near, 1)).toBeCloseTo(.2, 3);
+    expect(advance(assist, near, 1)).toBeCloseTo(.01, 3);
     expect(assist.advance(1 / 60, { ...near, key: 'other', release: undefined })).toBe(1);
   });
   it('remains frame-rate independent and slows fast-forward to human reaction speed', () => {
@@ -58,6 +58,6 @@ describe('manual launch guidance', () => {
     let coarse = 32;
     for (let i = 0; i < 10; i++) coarse = b.advance(.1, input);
     expect(fine).toBeCloseTo(coarse, 8);
-    expect(coarse).toBeLessThan(.21);
+    expect(coarse).toBeLessThan(.011);
   });
 });

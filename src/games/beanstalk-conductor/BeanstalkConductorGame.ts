@@ -1,3 +1,5 @@
+import { manualHandoffHint, solveManualHandoff } from './manualHandoff';
+import { createGameplaySystem } from './physics/gameplayInitialState';
 import { AutomaticCargo, slideProgress } from './automaticCargo';
 import { handoffQuality, LaunchWindowAssist } from './launchGuidance';
 import { LaunchGuidanceView, type GuidanceReading } from './launchGuidanceView';
@@ -8,7 +10,7 @@ import { RunLedger, transferReadout } from './runLedger';
 import { advanceTraffic, makeFlight, type Flight } from './traffic';
 import { WorldForecast, PHYSICS_STEP, transferHorizon } from './physics/forecast';
 import { propagateKepler, orbitalPeriod } from './physics/kepler';
-import { createInitialBeanstalkSystem, createSurfaceLauncherState, getFleetCentralState } from './physics/initialState';
+import { createSurfaceLauncherState, getFleetCentralState } from './physics/initialState';
 import admiralVossAlarmedUrl from './assets/generated/admiral-voss-alarmed.png';
 import admiralVossApprovalUrl from './assets/generated/admiral-voss-approval.png';
 import admiralVossConcernUrl from './assets/generated/admiral-voss-concern.png';
@@ -99,7 +101,7 @@ export class BeanstalkConductorGame {
   private readonly scoreboard: HTMLElement | null;
   private readonly achievementNotifier?: (message: string) => void;
   private readonly achievementUnlocker?: (id: BeanstalkAchievementId) => void;
-  private state: BeanstalkSystemState = createInitialBeanstalkSystem();
+  private state: BeanstalkSystemState = createGameplaySystem();
   private moneyVBucks = 5000;
   private selectedIndex = 0;
   private selectedTransferKey: string | null = null;
@@ -237,7 +239,7 @@ export class BeanstalkConductorGame {
   private readonly handleResetClick = (): void => {
     this.launchAssist.reset();
     this.effectiveSpeed = this.speedMultiplier;
-    this.state = createInitialBeanstalkSystem();
+    this.state = createGameplaySystem();
     this.moneyVBucks = 5000;
     this.selectedIndex = 0;
     this.selectedTransferKey = null;
@@ -606,14 +608,20 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
       catchSpeed: manualHandoff ? this.prediction!.relativeCatchSpeed : undefined,
     });
     this.accumulator += dt * NORMAL_TIME_SCALE * this.effectiveSpeed;
+    // Slowdown intentionally changes wall-clock playback. Don't spend an old
+    // fast-forward backlog after entering the newly highlighted window.
+    if (this.launchAssist.active) this.accumulator = Math.min(this.accumulator, PHYSICS_STEP / 4);
     const updateStarted = performance.now();
-    while (this.accumulator >= PHYSICS_STEP && !this.gameOver && performance.now() - updateStarted < 8) {
-      this.accumulator -= PHYSICS_STEP;
+    while (!this.gameOver && performance.now() - updateStarted < 8) {
+      const current = this.availableDepartures().find(t => transferKey(t) === this.selectedTransferKey);
+      const step = !this.autoplay ? manualHandoffHint(this.state, current)?.step ?? PHYSICS_STEP : PHYSICS_STEP;
+      if (this.accumulator < step) break;
+      this.accumulator -= step;
       if (this.autoplay) this.advanceAutoplay();
       this.ensureForecast();
       if (this.gameOver) break;
       if (!this.forecast) break;
-      const result = advanceTraffic(this.state, this.forecast, this.flights, PHYSICS_STEP);
+      const result = advanceTraffic(this.state, this.forecast, this.flights, step);
       this.state = result.state;
       this.forecast = result.forecast;
       this.flights = result.flights;
@@ -632,6 +640,10 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
       if (this.gameOver) break;
       this.startAutomaticCargo();
       this.checkInfrastructureCollision();
+      if (!this.autoplay && step < PHYSICS_STEP) {
+        this.refreshPrediction();
+        if (this.isSoftHandoff(current)) break;
+      }
     }
     if (!this.gameOver) this.refreshPrediction();
   }
@@ -670,7 +682,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
     const key = `${selected.sourceBarbellId}:${selected.sourceEndpoint}:${selected.targetBarbellId}:${selected.targetEndpoint}:${selected.kind}`;
     if (key === this.predictionKey && this.prediction?.releaseTimeSeconds === this.state.timeSeconds) return;
     const seed = key === this.predictionKey ? this.prediction ?? undefined : undefined;
-    this.prediction = solveTransferCorrection(this.state, selected, { forecast: this.forecast, seed });
+    this.prediction = solveManualHandoff(this.state, selected, this.forecast, seed);
     this.predictionKey = key;
   }
 
@@ -1246,7 +1258,7 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
       return;
     }
     if (this.selectedTransferKey) {
-      const existingIndex = transfers.findIndex(transfer => this.transferKey(transfer) === this.selectedTransferKey);
+      const existingIndex = transfers.findIndex(transfer => transferKey(transfer) === this.selectedTransferKey);
       if (existingIndex >= 0) {
         this.selectedIndex = existingIndex;
         return;
@@ -1260,20 +1272,8 @@ Tether releases |Δv|: best ${summary.bestTetherDeltaV?.toFixed(4) ?? '—'} m/s
 
   private storeSelectedTransfer(transfers: TransferOpportunity[]): void {
     this.selectedTransferKey = transfers[this.selectedIndex]
-      ? this.transferKey(transfers[this.selectedIndex])
+      ? transferKey(transfers[this.selectedIndex])
       : null;
-  }
-
-  private transferKey(transfer: TransferOpportunity): string {
-    return [
-      transfer.mode,
-      transfer.kind,
-      transfer.sourceBarbellId,
-      transfer.sourceEndpoint,
-      transfer.targetBarbellId,
-      transfer.targetEndpoint,
-      transfer.destinationKind ?? 'barbell-end',
-    ].join(':');
   }
 }
 

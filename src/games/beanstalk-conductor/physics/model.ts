@@ -237,12 +237,28 @@ export function stepSystem(state: BeanstalkSystemState, dt: number): BeanstalkSy
   const next = cloneSystem(state);
   next.timeSeconds += dt;
 
+  // RK4 preserves the calibrated free-flight windows without resetting the tethers
+  // to circular motion. The force/torque and mass-exchange models are unchanged.
   for (const barbell of next.barbells) {
-    const derivative = computeBarbellDerivative(barbell, next.gravitationalParameter);
-    barbell.velocity = add(barbell.velocity, scale(derivative.centerAcceleration, dt));
-    barbell.angularVelocityRadPerSecond += derivative.angularAcceleration * dt;
-    barbell.center = add(barbell.center, scale(barbell.velocity, dt));
-    barbell.angleRad += barbell.angularVelocityRadPerSecond * dt;
+    const derivative = (body: BarbellState) => ({
+      ...computeBarbellDerivative(body, state.gravitationalParameter),
+      velocity: body.velocity, omega: body.angularVelocityRadPerSecond,
+    });
+    const offset = (k: ReturnType<typeof derivative>, h: number): BarbellState => ({
+      ...barbell,
+      center: add(barbell.center, scale(k.velocity, h)),
+      velocity: add(barbell.velocity, scale(k.centerAcceleration, h)),
+      angleRad: barbell.angleRad + k.omega * h,
+      angularVelocityRadPerSecond: barbell.angularVelocityRadPerSecond + k.angularAcceleration * h,
+    });
+    const k1 = derivative(barbell), k2 = derivative(offset(k1, dt / 2));
+    const k3 = derivative(offset(k2, dt / 2)), k4 = derivative(offset(k3, dt));
+    for (const axis of ['x', 'y'] as const) {
+      barbell.center[axis] += dt / 6 * (k1.velocity[axis] + 2 * k2.velocity[axis] + 2 * k3.velocity[axis] + k4.velocity[axis]);
+      barbell.velocity[axis] += dt / 6 * (k1.centerAcceleration[axis] + 2 * k2.centerAcceleration[axis] + 2 * k3.centerAcceleration[axis] + k4.centerAcceleration[axis]);
+    }
+    barbell.angleRad += dt / 6 * (k1.omega + 2 * k2.omega + 2 * k3.omega + k4.omega);
+    barbell.angularVelocityRadPerSecond += dt / 6 * (k1.angularAcceleration + 2 * k2.angularAcceleration + 2 * k3.angularAcceleration + k4.angularAcceleration);
   }
 
   for (const payload of next.payloads) {

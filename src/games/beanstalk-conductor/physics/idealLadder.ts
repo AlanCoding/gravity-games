@@ -1,4 +1,4 @@
-/** Calibration model only: live gameplay still uses initialState.ts. */
+/** Calibrated ladder geometry shared by gameplay and research. */
 import { CIVIC_PRIME_MU, CIVIC_PRIME_RADIUS, BARBELL_ENDPOINT_DRY_MASS_TONS } from './initialState';
 import { type BeanstalkSystemState, type BarbellState, fromAngle, scale, rotate90, cloneSystem } from './model';
 
