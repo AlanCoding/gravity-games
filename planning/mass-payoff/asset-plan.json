@@ -1,0 +1,5627 @@
+{
+  "schemaVersion": 2,
+  "artDirection": {
+    "id": "faceted-svg-v1",
+    "format": "svg",
+    "viewBox": "0 0 128 128",
+    "status": "adopted",
+    "brief": "Original compact technical illustrations, transparent background, broad facets, dark outlines, teal/blue/stone with warm accents. Quantities and names stay in HTML."
+  },
+  "counts": {
+    "items": 306,
+    "locations": 39,
+    "concepts": 46,
+    "endings": 12,
+    "sources": 35,
+    "sourceBytes": 22725,
+    "largestSourceBytes": 1517
+  },
+  "sources": [
+    {
+      "id": "starbarge",
+      "path": "src/games/mass-payoff/assets/svg/starbarge.svg",
+      "bytes": 1308
+    },
+    {
+      "id": "construction-robot",
+      "path": "src/games/mass-payoff/assets/svg/construction-robot.svg",
+      "bytes": 1517
+    },
+    {
+      "id": "internet-satellite",
+      "path": "src/games/mass-payoff/assets/svg/internet-satellite.svg",
+      "bytes": 1229
+    },
+    {
+      "id": "anorthite",
+      "path": "src/games/mass-payoff/assets/svg/anorthite.svg",
+      "bytes": 1121
+    },
+    {
+      "id": "nitrogen-gas",
+      "path": "src/games/mass-payoff/assets/svg/nitrogen-gas.svg",
+      "bytes": 1261
+    },
+    {
+      "id": "solar-array",
+      "path": "src/games/mass-payoff/assets/svg/solar-array.svg",
+      "bytes": 1049
+    },
+    {
+      "id": "ingot",
+      "path": "src/games/mass-payoff/assets/svg/ingot.svg",
+      "bytes": 426
+    },
+    {
+      "id": "granules",
+      "path": "src/games/mass-payoff/assets/svg/granules.svg",
+      "bytes": 510
+    },
+    {
+      "id": "liquid-vessel",
+      "path": "src/games/mass-payoff/assets/svg/liquid-vessel.svg",
+      "bytes": 519
+    },
+    {
+      "id": "electronics",
+      "path": "src/games/mass-payoff/assets/svg/electronics.svg",
+      "bytes": 510
+    },
+    {
+      "id": "battery",
+      "path": "src/games/mass-payoff/assets/svg/battery.svg",
+      "bytes": 447
+    },
+    {
+      "id": "factory",
+      "path": "src/games/mass-payoff/assets/svg/factory.svg",
+      "bytes": 557
+    },
+    {
+      "id": "processor",
+      "path": "src/games/mass-payoff/assets/svg/processor.svg",
+      "bytes": 578
+    },
+    {
+      "id": "repair-shop",
+      "path": "src/games/mass-payoff/assets/svg/repair-shop.svg",
+      "bytes": 501
+    },
+    {
+      "id": "service-robot",
+      "path": "src/games/mass-payoff/assets/svg/service-robot.svg",
+      "bytes": 719
+    },
+    {
+      "id": "excavator",
+      "path": "src/games/mass-payoff/assets/svg/excavator.svg",
+      "bytes": 596
+    },
+    {
+      "id": "depot",
+      "path": "src/games/mass-payoff/assets/svg/depot.svg",
+      "bytes": 521
+    },
+    {
+      "id": "tug",
+      "path": "src/games/mass-payoff/assets/svg/tug.svg",
+      "bytes": 578
+    },
+    {
+      "id": "scoop",
+      "path": "src/games/mass-payoff/assets/svg/scoop.svg",
+      "bytes": 567
+    },
+    {
+      "id": "mass-driver",
+      "path": "src/games/mass-payoff/assets/svg/mass-driver.svg",
+      "bytes": 524
+    },
+    {
+      "id": "launch-pad",
+      "path": "src/games/mass-payoff/assets/svg/launch-pad.svg",
+      "bytes": 552
+    },
+    {
+      "id": "habitat",
+      "path": "src/games/mass-payoff/assets/svg/habitat.svg",
+      "bytes": 497
+    },
+    {
+      "id": "person",
+      "path": "src/games/mass-payoff/assets/svg/person.svg",
+      "bytes": 400
+    },
+    {
+      "id": "chamber",
+      "path": "src/games/mass-payoff/assets/svg/chamber.svg",
+      "bytes": 474
+    },
+    {
+      "id": "biomatter",
+      "path": "src/games/mass-payoff/assets/svg/biomatter.svg",
+      "bytes": 502
+    },
+    {
+      "id": "food",
+      "path": "src/games/mass-payoff/assets/svg/food.svg",
+      "bytes": 464
+    },
+    {
+      "id": "supplies",
+      "path": "src/games/mass-payoff/assets/svg/supplies.svg",
+      "bytes": 448
+    },
+    {
+      "id": "waste",
+      "path": "src/games/mass-payoff/assets/svg/waste.svg",
+      "bytes": 503
+    },
+    {
+      "id": "economy",
+      "path": "src/games/mass-payoff/assets/svg/economy.svg",
+      "bytes": 520
+    },
+    {
+      "id": "reactor",
+      "path": "src/games/mass-payoff/assets/svg/reactor.svg",
+      "bytes": 488
+    },
+    {
+      "id": "earth",
+      "path": "src/games/mass-payoff/assets/svg/earth.svg",
+      "bytes": 566
+    },
+    {
+      "id": "rocky-world",
+      "path": "src/games/mass-payoff/assets/svg/rocky-world.svg",
+      "bytes": 666
+    },
+    {
+      "id": "gas-world",
+      "path": "src/games/mass-payoff/assets/svg/gas-world.svg",
+      "bytes": 568
+    },
+    {
+      "id": "asteroid",
+      "path": "src/games/mass-payoff/assets/svg/asteroid.svg",
+      "bytes": 524
+    },
+    {
+      "id": "earth-moon",
+      "path": "src/games/mass-payoff/assets/svg/earth-moon.svg",
+      "bytes": 515
+    }
+  ],
+  "bindings": [
+    {
+      "entity": "item",
+      "entityId": "argon-gas",
+      "label": "argon gas",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "hydrogen-gas",
+      "label": "Hydrogen gas",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#75add4",
+        "light": "#d0ebef",
+        "dark": "#365a85",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "helium-gas",
+      "label": "Helium gas",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sodium-metal",
+      "label": "sodium metal",
+      "artworkId": "ingot",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "graphite",
+      "label": "Graphite",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#7cab81",
+        "light": "#cde4b0",
+        "dark": "#375f56",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "nitrogen-gas",
+      "label": "Nitrogen gas",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "oxygen-gas",
+      "label": "oxygen gas",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#75add4",
+        "light": "#d0ebef",
+        "dark": "#365a85",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "silicon-solid",
+      "label": "silicon solid",
+      "artworkId": "ingot",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "aluminum-metal",
+      "label": "aluminum metal",
+      "artworkId": "ingot",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "native-iron",
+      "label": "Native iron",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "magnesium-metal",
+      "label": "magnesium metal",
+      "artworkId": "ingot",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "calcium-metal",
+      "label": "calcium metal",
+      "artworkId": "ingot",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "titanium-metal",
+      "label": "titanium metal",
+      "artworkId": "ingot",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "native-nickel",
+      "label": "Native nickel",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "native-copper",
+      "label": "Native copper",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "red-phosphorus",
+      "label": "red phosphorus",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "native-sulfur",
+      "label": "Native sulfur",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "anorthite",
+      "label": "Anorthite",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "olivine",
+      "label": "Forsterite (Mg olivine endmember)",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "fayalite",
+      "label": "Fayalite (Fe olivine endmember)",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "pyroxene",
+      "label": "Enstatite (Mg pyroxene endmember)",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "ferrosilite",
+      "label": "Ferrosilite (Fe pyroxene endmember)",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "ilmenite",
+      "label": "Ilmenite",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "silica",
+      "label": "Quartz",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "iron-oxide",
+      "label": "Hematite",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "magnetite",
+      "label": "Magnetite",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "serpentine",
+      "label": "Serpentine (Mg endmember)",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "troilite",
+      "label": "Troilite",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "albite",
+      "label": "Albite",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "hydroxylapatite",
+      "label": "Hydroxylapatite",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "water",
+      "label": "Water ice",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "ammonia",
+      "label": "Ammonia ice",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "co2",
+      "label": "Carbon dioxide",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "diamond",
+      "label": "diamond",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "amorphous-carbon",
+      "label": "amorphous carbon",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "aluminum-slag",
+      "label": "aluminum slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "liquid-oxygen",
+      "label": "liquid oxygen",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#75add4",
+        "light": "#d0ebef",
+        "dark": "#365a85",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "liquid-hydrogen",
+      "label": "liquid hydrogen",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#75add4",
+        "light": "#d0ebef",
+        "dark": "#365a85",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "liquid-nitrogen",
+      "label": "liquid nitrogen",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sodium-vapor",
+      "label": "sodium vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "magnesium-vapor",
+      "label": "magnesium vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "carbon-vapor",
+      "label": "carbon vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "silicon-vapor",
+      "label": "silicon vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "aluminum-vapor",
+      "label": "aluminum vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "iron-vapor",
+      "label": "iron vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "calcium-vapor",
+      "label": "calcium vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "titanium-vapor",
+      "label": "titanium vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "nickel-vapor",
+      "label": "nickel vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#7cab81",
+        "light": "#cde4b0",
+        "dark": "#375f56",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "copper-vapor",
+      "label": "copper vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "phosphorus-vapor",
+      "label": "phosphorus vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sulfur-vapor",
+      "label": "sulfur vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "ammonia-gas",
+      "label": "ammonia gas",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "methane",
+      "label": "methane",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "air",
+      "label": "air",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "steel",
+      "label": "steel",
+      "artworkId": "ingot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "electronics",
+      "label": "electronics",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "polymer",
+      "label": "polymer",
+      "artworkId": "supplies",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "power-electronics",
+      "label": "Power electronics and motor drives",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "battery",
+      "label": "battery",
+      "artworkId": "battery",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "robot",
+      "label": "Construction robot",
+      "artworkId": "construction-robot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "service-robot",
+      "label": "service robot",
+      "artworkId": "service-robot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "factory",
+      "label": "factory",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "excavator",
+      "label": "excavator",
+      "artworkId": "excavator",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "separator",
+      "label": "separator",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "refinery",
+      "label": "refinery",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "chemical-plant",
+      "label": "chemical plant",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "chip-fab",
+      "label": "chip fab",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "solar-array",
+      "label": "solar array",
+      "artworkId": "solar-array",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "vacuum-pv-fabricator",
+      "label": "Chamberless photovoltaic fabricator",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "radiator",
+      "label": "radiator",
+      "artworkId": "solar-array",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "robot-repair-factory",
+      "label": "robot repair factory",
+      "artworkId": "repair-shop",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "repair-unit",
+      "label": "repair unit",
+      "artworkId": "repair-shop",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "depot",
+      "label": "depot",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "exploration-probe",
+      "label": "exploration probe",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "internet-satellite",
+      "label": "internet satellite",
+      "artworkId": "internet-satellite",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "ai-compute",
+      "label": "ai compute",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "scientific-compute",
+      "label": "scientific compute",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "information-hub",
+      "label": "information hub",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "mass-driver",
+      "label": "mass driver",
+      "artworkId": "mass-driver",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "launch-pad",
+      "label": "launch pad",
+      "artworkId": "launch-pad",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "flight-computer",
+      "label": "flight computer",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starhauler-lox-tank",
+      "label": "starhauler lox tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starhauler-methane-tank",
+      "label": "starhauler methane tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starhauler-engine-cluster",
+      "label": "starhauler engine cluster",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starhauler-airframe",
+      "label": "starhauler airframe",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starbarge",
+      "label": "Starhauler",
+      "artworkId": "starbarge",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "booster-lox-tank",
+      "label": "booster lox tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "booster-methane-tank",
+      "label": "booster methane tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "booster-engine-cluster",
+      "label": "booster engine cluster",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "booster-airframe",
+      "label": "booster airframe",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "booster",
+      "label": "booster",
+      "artworkId": "starbarge",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cinderburn-lox-tank",
+      "label": "cinderburn lox tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cinderburn-metal-hopper",
+      "label": "cinderburn metal hopper",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cinderburn-thruster",
+      "label": "cinderburn thruster",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cinderburn-guidance",
+      "label": "cinderburn guidance",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cinderburn",
+      "label": "cinderburn",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "frostfire-lox-tank",
+      "label": "frostfire lox tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "frostfire-hydrogen-tank",
+      "label": "frostfire hydrogen tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "frostfire-engine",
+      "label": "frostfire engine",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "frostfire-airframe",
+      "label": "frostfire airframe",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "frostfire",
+      "label": "frostfire",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sol-invictus-lox-tank",
+      "label": "sol invictus lox tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sol-invictus-electric-drive",
+      "label": "sol invictus electric drive",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sol-invictus-airframe",
+      "label": "sol invictus airframe",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sol-invictus",
+      "label": "sol invictus",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "scoop-diver",
+      "label": "scoop diver",
+      "artworkId": "scoop",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "olivine-slag",
+      "label": "olivine slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "fayalite-slag",
+      "label": "fayalite slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "pyroxene-slag",
+      "label": "pyroxene slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "ferrosilite-slag",
+      "label": "ferrosilite slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "ilmenite-slag",
+      "label": "ilmenite slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "silica-slag",
+      "label": "silica slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "iron-oxide-slag",
+      "label": "iron oxide slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "magnetite-slag",
+      "label": "magnetite slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "serpentine-slag",
+      "label": "serpentine slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "troilite-slag",
+      "label": "troilite slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "albite-slag",
+      "label": "albite slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "hydroxylapatite-slag",
+      "label": "hydroxylapatite slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "alumina",
+      "label": "alumina",
+      "artworkId": "anorthite",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "anorthite-residue",
+      "label": "anorthite residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "anorthite-slag",
+      "label": "anorthite slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "person",
+      "label": "person",
+      "artworkId": "person",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "person-true-believer",
+      "label": "person true believer",
+      "artworkId": "person",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "person-redneck",
+      "label": "person redneck",
+      "artworkId": "person",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "hibernating-person",
+      "label": "hibernating person",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "occupied"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "hibernating-true-believer",
+      "label": "hibernating true believer",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "occupied"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "hibernating-redneck",
+      "label": "hibernating redneck",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "occupied"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "food",
+      "label": "food",
+      "artworkId": "food",
+      "palette": {
+        "primary": "#7cab81",
+        "light": "#cde4b0",
+        "dark": "#375f56",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "biomatter",
+      "label": "biomatter",
+      "artworkId": "biomatter",
+      "palette": {
+        "primary": "#7cab81",
+        "light": "#cde4b0",
+        "dark": "#375f56",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "liquid-water",
+      "label": "liquid water",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "water-vapor",
+      "label": "water vapor",
+      "artworkId": "nitrogen-gas",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "wastewater",
+      "label": "wastewater",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "biological-residue",
+      "label": "biological residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "medical-supplies",
+      "label": "medical supplies",
+      "artworkId": "supplies",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "textiles",
+      "label": "textiles",
+      "artworkId": "supplies",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "precision-parts",
+      "label": "precision parts",
+      "artworkId": "supplies",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "food-bioreactor",
+      "label": "food bioreactor",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#7cab81",
+        "light": "#cde4b0",
+        "dark": "#375f56",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "hibernation-chamber",
+      "label": "hibernation chamber",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "reanimation-chamber",
+      "label": "reanimation chamber",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "plasma-arc-plant",
+      "label": "plasma arc plant",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "civil-services-complex",
+      "label": "civil services complex",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "minimal-habitat",
+      "label": "minimal habitat",
+      "artworkId": "habitat",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "standard-habitat",
+      "label": "standard habitat",
+      "artworkId": "habitat",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "palace-habitat",
+      "label": "palace habitat",
+      "artworkId": "habitat",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "service-trash",
+      "label": "service trash",
+      "artworkId": "waste",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "medical-residue",
+      "label": "medical residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "steel-residue",
+      "label": "steel residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "electronics-residue",
+      "label": "electronics residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "polymer-residue",
+      "label": "polymer residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "power-electronics-residue",
+      "label": "power electronics residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "battery-residue",
+      "label": "battery residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "robot-residue",
+      "label": "robot residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "service-robot-residue",
+      "label": "service robot residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "factory-residue",
+      "label": "factory residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "excavator-residue",
+      "label": "excavator residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "separator-residue",
+      "label": "separator residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "refinery-residue",
+      "label": "refinery residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "chemical-plant-residue",
+      "label": "chemical plant residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "chip-fab-residue",
+      "label": "chip fab residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "solar-array-residue",
+      "label": "solar array residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "vacuum-pv-fabricator-residue",
+      "label": "vacuum pv fabricator residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "radiator-residue",
+      "label": "radiator residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "robot-repair-factory-residue",
+      "label": "robot repair factory residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "repair-unit-residue",
+      "label": "repair unit residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "depot-residue",
+      "label": "depot residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "exploration-probe-residue",
+      "label": "exploration probe residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "internet-satellite-residue",
+      "label": "internet satellite residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "ai-compute-residue",
+      "label": "ai compute residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "scientific-compute-residue",
+      "label": "scientific compute residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "information-hub-residue",
+      "label": "information hub residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "mass-driver-residue",
+      "label": "mass driver residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "launch-pad-residue",
+      "label": "launch pad residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "flight-computer-residue",
+      "label": "flight computer residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starhauler-lox-tank-residue",
+      "label": "starhauler lox tank residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starhauler-methane-tank-residue",
+      "label": "starhauler methane tank residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starhauler-engine-cluster-residue",
+      "label": "starhauler engine cluster residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starhauler-airframe-residue",
+      "label": "starhauler airframe residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starbarge-residue",
+      "label": "starbarge residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "booster-lox-tank-residue",
+      "label": "booster lox tank residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "booster-methane-tank-residue",
+      "label": "booster methane tank residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "booster-engine-cluster-residue",
+      "label": "booster engine cluster residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "booster-airframe-residue",
+      "label": "booster airframe residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "booster-residue",
+      "label": "booster residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cinderburn-lox-tank-residue",
+      "label": "cinderburn lox tank residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cinderburn-metal-hopper-residue",
+      "label": "cinderburn metal hopper residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cinderburn-thruster-residue",
+      "label": "cinderburn thruster residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cinderburn-guidance-residue",
+      "label": "cinderburn guidance residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cinderburn-residue",
+      "label": "cinderburn residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "frostfire-lox-tank-residue",
+      "label": "frostfire lox tank residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "frostfire-hydrogen-tank-residue",
+      "label": "frostfire hydrogen tank residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "frostfire-engine-residue",
+      "label": "frostfire engine residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "frostfire-airframe-residue",
+      "label": "frostfire airframe residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "frostfire-residue",
+      "label": "frostfire residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sol-invictus-lox-tank-residue",
+      "label": "sol invictus lox tank residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sol-invictus-electric-drive-residue",
+      "label": "sol invictus electric drive residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sol-invictus-airframe-residue",
+      "label": "sol invictus airframe residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "sol-invictus-residue",
+      "label": "sol invictus residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "scoop-diver-residue",
+      "label": "scoop diver residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "medical-supplies-residue",
+      "label": "medical supplies residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "textiles-residue",
+      "label": "textiles residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "precision-parts-residue",
+      "label": "precision parts residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "food-bioreactor-residue",
+      "label": "food bioreactor residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "hibernation-chamber-residue",
+      "label": "hibernation chamber residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "reanimation-chamber-residue",
+      "label": "reanimation chamber residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "plasma-arc-plant-residue",
+      "label": "plasma arc plant residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "civil-services-complex-residue",
+      "label": "civil services complex residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "minimal-habitat-residue",
+      "label": "minimal habitat residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "standard-habitat-residue",
+      "label": "standard habitat residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "palace-habitat-residue",
+      "label": "palace habitat residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-battery",
+      "label": "broken battery",
+      "artworkId": "battery",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-factory",
+      "label": "broken factory",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-excavator",
+      "label": "broken excavator",
+      "artworkId": "excavator",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-separator",
+      "label": "broken separator",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-refinery",
+      "label": "broken refinery",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-chemical-plant",
+      "label": "broken chemical plant",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-chip-fab",
+      "label": "broken chip fab",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-solar-array",
+      "label": "broken solar array",
+      "artworkId": "solar-array",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-vacuum-pv-fabricator",
+      "label": "broken vacuum pv fabricator",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-radiator",
+      "label": "broken radiator",
+      "artworkId": "solar-array",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-robot-repair-factory",
+      "label": "broken robot repair factory",
+      "artworkId": "repair-shop",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-repair-unit",
+      "label": "broken repair unit",
+      "artworkId": "repair-shop",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-depot",
+      "label": "broken depot",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-exploration-probe",
+      "label": "broken exploration probe",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-internet-satellite",
+      "label": "broken internet satellite",
+      "artworkId": "internet-satellite",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-ai-compute",
+      "label": "broken ai compute",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-scientific-compute",
+      "label": "broken scientific compute",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-information-hub",
+      "label": "broken information hub",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-mass-driver",
+      "label": "broken mass driver",
+      "artworkId": "mass-driver",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-launch-pad",
+      "label": "broken launch pad",
+      "artworkId": "launch-pad",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-flight-computer",
+      "label": "broken flight computer",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-starhauler-lox-tank",
+      "label": "broken starhauler lox tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-starhauler-methane-tank",
+      "label": "broken starhauler methane tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-starhauler-engine-cluster",
+      "label": "broken starhauler engine cluster",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-starhauler-airframe",
+      "label": "broken starhauler airframe",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-starbarge",
+      "label": "broken starbarge",
+      "artworkId": "starbarge",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-booster-lox-tank",
+      "label": "broken booster lox tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-booster-methane-tank",
+      "label": "broken booster methane tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-booster-engine-cluster",
+      "label": "broken booster engine cluster",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-booster-airframe",
+      "label": "broken booster airframe",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-booster",
+      "label": "broken booster",
+      "artworkId": "starbarge",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-cinderburn-lox-tank",
+      "label": "broken cinderburn lox tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-cinderburn-metal-hopper",
+      "label": "broken cinderburn metal hopper",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-cinderburn-thruster",
+      "label": "broken cinderburn thruster",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-cinderburn-guidance",
+      "label": "broken cinderburn guidance",
+      "artworkId": "electronics",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-cinderburn",
+      "label": "broken cinderburn",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-frostfire-lox-tank",
+      "label": "broken frostfire lox tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-frostfire-hydrogen-tank",
+      "label": "broken frostfire hydrogen tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-frostfire-engine",
+      "label": "broken frostfire engine",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-frostfire-airframe",
+      "label": "broken frostfire airframe",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-frostfire",
+      "label": "broken frostfire",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-sol-invictus-lox-tank",
+      "label": "broken sol invictus lox tank",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-sol-invictus-electric-drive",
+      "label": "broken sol invictus electric drive",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-sol-invictus-airframe",
+      "label": "broken sol invictus airframe",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-sol-invictus",
+      "label": "broken sol invictus",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-scoop-diver",
+      "label": "broken scoop diver",
+      "artworkId": "scoop",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-food-bioreactor",
+      "label": "broken food bioreactor",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#7cab81",
+        "light": "#cde4b0",
+        "dark": "#375f56",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-hibernation-chamber",
+      "label": "broken hibernation chamber",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-reanimation-chamber",
+      "label": "broken reanimation chamber",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-plasma-arc-plant",
+      "label": "broken plasma arc plant",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-civil-services-complex",
+      "label": "broken civil services complex",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-minimal-habitat",
+      "label": "broken minimal habitat",
+      "artworkId": "habitat",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-standard-habitat",
+      "label": "broken standard habitat",
+      "artworkId": "habitat",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-palace-habitat",
+      "label": "broken palace habitat",
+      "artworkId": "habitat",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-robot",
+      "label": "broken robot",
+      "artworkId": "construction-robot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "robot-repair-residue",
+      "label": "robot repair residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-service-robot",
+      "label": "broken service robot",
+      "artworkId": "service-robot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "landfill-trash",
+      "label": "landfill trash",
+      "artworkId": "waste",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "civilization-rubble",
+      "label": "civilization rubble",
+      "artworkId": "waste",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "civilization-metal-slag",
+      "label": "civilization metal slag",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "civilization-residue",
+      "label": "civilization residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "earth-economy",
+      "label": "EarthEconomy",
+      "artworkId": "economy",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "commercial-satellite",
+      "label": "Commercial customer satellite",
+      "artworkId": "internet-satellite",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "gas-vessel",
+      "label": "gas vessel",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-gas-vessel",
+      "label": "Broken gas vessel",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "gas-vessel-maintenance-residue",
+      "label": "gas vessel maintenance residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "gas-vessel-residue",
+      "label": "gas vessel recovery residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cryo-vessel",
+      "label": "cryo vessel",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-cryo-vessel",
+      "label": "Broken cryo vessel",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "cryo-vessel-maintenance-residue",
+      "label": "cryo vessel maintenance residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "cryo-vessel-residue",
+      "label": "cryo vessel recovery residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "industrial-vessel",
+      "label": "industrial vessel",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-industrial-vessel",
+      "label": "Broken industrial vessel",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "industrial-vessel-maintenance-residue",
+      "label": "industrial vessel maintenance residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "industrial-vessel-residue",
+      "label": "industrial vessel recovery residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "reservoir",
+      "label": "reservoir",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-reservoir",
+      "label": "Broken reservoir",
+      "artworkId": "liquid-vessel",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "reservoir-maintenance-residue",
+      "label": "reservoir maintenance residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "reservoir-residue",
+      "label": "reservoir recovery residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "refurbishment-bay",
+      "label": "Whole-craft refurbishment bay",
+      "artworkId": "repair-shop",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-refurbishment-bay",
+      "label": "Broken Whole-craft refurbishment bay",
+      "artworkId": "repair-shop",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "refurbishment-bay-maintenance-residue",
+      "label": "Whole-craft refurbishment bay maintenance residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "refurbishment-bay-residue",
+      "label": "Whole-craft refurbishment bay recovery residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "ai-satellite",
+      "label": "Commercial AI satellite",
+      "artworkId": "internet-satellite",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-ai-satellite",
+      "label": "Broken Commercial AI satellite",
+      "artworkId": "internet-satellite",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "ai-satellite-maintenance-residue",
+      "label": "Commercial AI satellite maintenance residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "ai-satellite-residue",
+      "label": "Commercial AI satellite recovery residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "question-satellite",
+      "label": "Question computer satellite",
+      "artworkId": "internet-satellite",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "broken-question-satellite",
+      "label": "Broken Question computer satellite",
+      "artworkId": "internet-satellite",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "broken"
+      ]
+    },
+    {
+      "entity": "item",
+      "entityId": "question-satellite-maintenance-residue",
+      "label": "Question computer satellite maintenance residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "question-satellite-residue",
+      "label": "Question computer satellite recovery residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "transit-person",
+      "label": "Supported transit berth · person",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "transit-true-believer",
+      "label": "Supported transit berth · person true believer",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "transit-redneck",
+      "label": "Supported transit berth · person redneck",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "tested-steel-residue",
+      "label": "Tested steel coupons",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "worn-starbarge",
+      "label": "Starhauler · needs refurbishment",
+      "artworkId": "starbarge",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "item",
+      "entityId": "starbarge-refurbishment-residue",
+      "label": "Starhauler refurbishment residue",
+      "artworkId": "granules",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "earth",
+      "label": "Earth surface",
+      "artworkId": "earth",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "leo",
+      "label": "Commercial LEO",
+      "artworkId": "earth",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "industrial-orbit",
+      "label": "Industrial Earth orbit",
+      "artworkId": "earth",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "heo",
+      "label": "High Earth orbit",
+      "artworkId": "earth",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "scoop-orbit",
+      "label": "Scoop operating ellipse",
+      "artworkId": "earth",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "llo",
+      "label": "Low lunar orbit",
+      "artworkId": "rocky-world",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "moon-equator",
+      "label": "Lunar equatorial highlands",
+      "artworkId": "rocky-world",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "moon-pole",
+      "label": "Lunar south pole",
+      "artworkId": "rocky-world",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "polar"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "bennu",
+      "label": "Bennu — carbonaceous NEA",
+      "artworkId": "asteroid",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "ryugu",
+      "label": "Ryugu — carbonaceous NEA",
+      "artworkId": "asteroid",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "eros",
+      "label": "Eros — stony NEA",
+      "artworkId": "asteroid",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "mars-orbit",
+      "label": "Mars orbit",
+      "artworkId": "rocky-world",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "mars",
+      "label": "Mars midlatitude industry",
+      "artworkId": "rocky-world",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "phobos",
+      "label": "Phobos",
+      "artworkId": "asteroid",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "ceres",
+      "label": "Ceres",
+      "artworkId": "rocky-world",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "vesta",
+      "label": "Vesta",
+      "artworkId": "rocky-world",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "psyche",
+      "label": "Psyche",
+      "artworkId": "asteroid",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "venus-orbit",
+      "label": "Venus orbit",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "venus",
+      "label": "Venus surface — placeholder",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "earth-moon-l1",
+      "label": "Earth–Moon L1",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "earth-moon-l4",
+      "label": "Earth–Moon L4",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "earth-moon-l5",
+      "label": "Earth–Moon L5",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "saturn-orbit",
+      "label": "Saturn capture orbit",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": [
+        "orbit",
+        "rings"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "mercury-atmosphere",
+      "label": "Mercury exosphere",
+      "artworkId": "rocky-world",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": [
+        "atmosphere"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "venus-atmosphere",
+      "label": "Venus atmosphere",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": [
+        "atmosphere"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "earth-atmosphere",
+      "label": "Earth atmosphere",
+      "artworkId": "earth",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "atmosphere"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "mars-atmosphere",
+      "label": "Mars atmosphere",
+      "artworkId": "rocky-world",
+      "palette": {
+        "primary": "#bb8462",
+        "light": "#ecd0a6",
+        "dark": "#754f48",
+        "accent": "#e5ba78"
+      },
+      "overlays": [
+        "atmosphere"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "jupiter-atmosphere",
+      "label": "Jupiter atmosphere",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": [
+        "atmosphere"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "saturn-atmosphere",
+      "label": "Saturn atmosphere",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": [
+        "atmosphere",
+        "rings"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "uranus-atmosphere",
+      "label": "Uranus atmosphere",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "atmosphere"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "neptune-atmosphere",
+      "label": "Neptune atmosphere",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#75add4",
+        "light": "#d0ebef",
+        "dark": "#365a85",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "atmosphere"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "mercury",
+      "label": "Mercury surface",
+      "artworkId": "rocky-world",
+      "palette": {
+        "primary": "#91a5ac",
+        "light": "#d9dfd5",
+        "dark": "#526773",
+        "accent": "#d8c99b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "location",
+      "entityId": "jupiter-interior",
+      "label": "jupiter deep bulk inventory",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": [
+        "interior"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "jupiter-orbit",
+      "label": "jupiter orbit",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "saturn-interior",
+      "label": "saturn deep bulk inventory",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": [
+        "interior",
+        "rings"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "uranus-interior",
+      "label": "uranus deep bulk inventory",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "interior"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "uranus-orbit",
+      "label": "uranus orbit",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "neptune-interior",
+      "label": "neptune deep bulk inventory",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#75add4",
+        "light": "#d0ebef",
+        "dark": "#365a85",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "interior"
+      ]
+    },
+    {
+      "entity": "location",
+      "entityId": "neptune-orbit",
+      "label": "neptune orbit",
+      "artworkId": "gas-world",
+      "palette": {
+        "primary": "#75add4",
+        "light": "#d0ebef",
+        "dark": "#365a85",
+        "accent": "#dfbc75"
+      },
+      "overlays": [
+        "orbit"
+      ]
+    },
+    {
+      "entity": "concept",
+      "entityId": "methane-tank",
+      "label": "Methane tank",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "oxygen-tank",
+      "label": "Liquid oxygen tank",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "lunar-catcher",
+      "label": "Orbital payload catcher",
+      "artworkId": "mass-driver",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "cargo-capsule",
+      "label": "Accelerated cargo capsule",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "fission-power-module",
+      "label": "Fission power module",
+      "artworkId": "reactor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "solar-thermal-tug",
+      "label": "Solar thermal tug",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "water-resistojet",
+      "label": "Water resistojet tug",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "argon-hall-tug",
+      "label": "Argon Hall tug",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "ion-tug",
+      "label": "Gridded ion tug",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "mpd-tug",
+      "label": "Magnetoplasmadynamic tug",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "solid-core-ntr",
+      "label": "Solid-core nuclear thermal tug",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "bimodal-ntr",
+      "label": "Bimodal nuclear tug",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "gas-core-ntr",
+      "label": "Gas-core nuclear thermal tug",
+      "artworkId": "reactor",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "nuclear-pulse-tug",
+      "label": "External nuclear-pulse tug",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "fission-fragment-tug",
+      "label": "Fission fragment tug",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "nswr",
+      "label": "Nuclear salt-water rocket",
+      "artworkId": "reactor",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "fusion-tokamak-tug",
+      "label": "Magnetic-confinement fusion tug",
+      "artworkId": "reactor",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "fusion-pulse-tug",
+      "label": "Pulsed fusion tug",
+      "artworkId": "reactor",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "antimatter-catalyzed-tug",
+      "label": "Antimatter-catalyzed tug",
+      "artworkId": "reactor",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "solar-sail",
+      "label": "Solar sail freight carrier",
+      "artworkId": "solar-array",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "beam-sail",
+      "label": "Beamed sail carrier",
+      "artworkId": "solar-array",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "magnetic-sail",
+      "label": "Magnetic braking sail",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#a49bc9",
+        "light": "#e2d5ee",
+        "dark": "#655475",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "rtg",
+      "label": "Radioisotope power module",
+      "artworkId": "battery",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "fusion-power",
+      "label": "Fusion power plant",
+      "artworkId": "reactor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "solar-concentrator",
+      "label": "Solar concentrator",
+      "artworkId": "solar-array",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "beam-transmitter",
+      "label": "Power beam transmitter",
+      "artworkId": "internet-satellite",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "beam-receiver",
+      "label": "Power beam receiver",
+      "artworkId": "solar-array",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "droplet-radiator",
+      "label": "Droplet radiator",
+      "artworkId": "solar-array",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "heat-store",
+      "label": "Thermal storage module",
+      "artworkId": "battery",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "isotope-separator",
+      "label": "Isotope separation plant",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "fuel-fabricator",
+      "label": "Nuclear fuel fabrication plant",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "spent-fuel-recovery",
+      "label": "Spent fuel recovery plant",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "fusion-target-fab",
+      "label": "Fusion target factory",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "antimatter-factory",
+      "label": "Antimatter production plant",
+      "artworkId": "processor",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "superconductor-fab",
+      "label": "Superconductor factory",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "optical-fab",
+      "label": "Optical component factory",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "giant-atmosphere-scoop",
+      "label": "Giant-planet scoop",
+      "artworkId": "scoop",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "venus-aerostat",
+      "label": "Venus aerostat industry",
+      "artworkId": "habitat",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "rotating-habitat",
+      "label": "Rotating habitat",
+      "artworkId": "habitat",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "biosphere-habitat",
+      "label": "Large biosphere habitat",
+      "artworkId": "habitat",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "generation-ship",
+      "label": "Generation ship",
+      "artworkId": "tug",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "hibernation-ark",
+      "label": "Hibernation ark",
+      "artworkId": "chamber",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "seed-factory",
+      "label": "Autonomous seed factory",
+      "artworkId": "factory",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "orbital-tether",
+      "label": "Orbital momentum tether",
+      "artworkId": "mass-driver",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "volatile-carrier",
+      "label": "Cryogenic volatile carrier",
+      "artworkId": "depot",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "concept",
+      "entityId": "interstellar-relay",
+      "label": "Interstellar information relay",
+      "artworkId": "internet-satellite",
+      "palette": {
+        "primary": "#79bec0",
+        "light": "#c1ebe1",
+        "dark": "#326777",
+        "accent": "#dfbc75"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "planet-b",
+      "label": "Planet B",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "venus-project",
+      "label": "The Venus Project",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "beltalowda",
+      "label": "Beltalowda",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "rewilding",
+      "label": "Rewilding",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "silent-running",
+      "label": "Silent Running",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "simulation-argument",
+      "label": "The Simulation Argument",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "just-in-case",
+      "label": "Just in Case We Need Them",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "orphans",
+      "label": "Orphans of the Sky",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "wake-me",
+      "label": "Wake Me When We Get There",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "legion",
+      "label": "We Are Legion",
+      "artworkId": "earth-moon",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "money-retired",
+      "label": "Money Retired",
+      "artworkId": "economy",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": []
+    },
+    {
+      "entity": "ending",
+      "entityId": "42",
+      "label": "Completed calculation",
+      "artworkId": "internet-satellite",
+      "palette": {
+        "primary": "#c7ac76",
+        "light": "#f0dfb7",
+        "dark": "#87724f",
+        "accent": "#d49e7b"
+      },
+      "overlays": [],
+      "hiddenUntilEnding": "42"
+    }
+  ]
+}

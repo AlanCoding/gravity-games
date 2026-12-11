@@ -1,0 +1,31 @@
+import {describe,it,expect} from 'vitest';
+import './register';
+import {items,recipes} from '../data/catalog';
+import {validateCatalog} from '../data/analysis';
+import {initialWorld,credit,DAY,available} from './state';
+import {compileProduction,startProduction,finishProduction,cancelBatch,functionBudget} from './production';
+import {advance} from './engine';
+import {ledgerMass} from './materials';
+import {serialize,deserialize} from './persistence';
+import {locationItem,runAutomaticProduction,resetProcesses,moveProcess} from './automation';
+import {maintenanceParts} from './online-catalog';
+const seed=(stock:Record<string,number>)=>{const w=initialWorld();for(const [id,q] of Object.entries(stock))credit(w,'leo',id,q,true);return w;};
+describe('online infrastructure and maintenance',()=>{
+ it('balances every commissioning, scrapping and maintenance equation by element',()=>{expect(validateCatalog()).toEqual([]);});
+ it('stored hardware supplies no service and does not acquire a wear clock',()=>{const w=seed({'solar-array':1e6,factory:5,robot:100});expect(functionBudget(w,'leo')['electric-power']??0).toBe(0);expect(w.wear.some(c=>c.location==='leo'&&c.item!=='robot')).toBe(false);expect(()=>compileProduction(w,'leo','build-robot')).toThrow('power');});
+ it('commissions with connection materials and preserves age through storage and cancellation',()=>{const w=seed({'solar-array':100,steel:2,'native-copper':.5,electronics:.5,'robot':10,'online-solar-array':1000,'online-radiator':1000});const before=ledgerMass(w.inventories.leo);const id=startProduction(w,'leo','commission-solar-array',100);w.time=w.batches.find(b=>b.id===id)!.finish;finishProduction(w);expect(w.inventories.leo['online-solar-array']).toBe(1100);expect(ledgerMass(w.inventories.leo)).toBeCloseTo(before,8);const cohort=w.wear.find(c=>c.location==='leo'&&c.item==='online-solar-array')!;cohort.due=w.time+10*DAY;const store=startProduction(w,'leo','decommission-solar-array',100);w.time=w.batches.find(b=>b.id===store)!.finish;finishProduction(w);const stored=w.wear.find(c=>c.item==='solar-array'&&c.location==='leo')!;expect(stored.storedRemaining).toBe(10*DAY);w.time+=500*DAY;const restore=startProduction(w,'leo','commission-solar-array',100);cancelBatch(w,restore);expect(w.wear.find(c=>c.item==='solar-array')?.storedRemaining).toBe(10*DAY);expect(()=>deserialize(serialize(w))).not.toThrow();});
+ it('supplied repair prevents a due failure and produces displaced material',()=>{const w=seed({'online-repair-bot':1,'online-solar-array':100,'online-radiator':100,...Object.fromEntries(Object.keys(maintenanceParts).map(id=>[id,100]))});for(const c of w.wear)if(c.location==='leo')c.due=1;const before=ledgerMass(w.inventories.leo);advance(w,3600);expect(w.inventories.leo['broken-online-solar-array']??0).toBe(0);expect(w.inventories.leo['maintenance-residue']).toBeGreaterThan(0);expect(w.wear.filter(c=>c.location==='leo').every(c=>c.due>3600)).toBe(true);expect(ledgerMass(w.inventories.leo)+w.batches.filter(b=>b.location==='leo').reduce((n,b)=>n+ledgerMass(b.inputs),0)).toBeCloseTo(before,8);});
+ it('unsupplied maintenance allows predictable failure and refunds affected work',()=>{const w=seed({'factory':1,'robot':20,'online-solar-array':1e5,'online-radiator':1e5,steel:100,'aluminum-metal':180,electronics:25,polymer:15,battery:120,'power-electronics':60});const id=startProduction(w,'leo','build-robot');for(const c of w.wear)if(c.location==='leo'&&c.item==='online-solar-array')c.due=1;advance(w,2);expect(w.inventories.leo['broken-online-solar-array']).toBe(1e5);expect(w.batches.some(b=>b.id===id&&(b.status??'running')==='running')).toBe(false);expect(w.inventories.leo.battery).toBe(120);expect(available(w,'leo')['robot']).toBe(20);});
+ it('scraps mechanical components at ten times assembly work without undoing chemistry',()=>{const build=recipes.find(r=>r.id==='build-robot')!,scrap=recipes.find(r=>r.id==='scrap-robot')!;expect(scrap.durationSeconds).toBe(build.durationSeconds*10);expect(scrap.outputs.battery).toBe(120);expect(scrap.outputs['power-electronics']).toBe(60);expect(scrap.outputs.steel).toBe(100);expect(scrap.outputs['native-iron']).toBeUndefined();expect(items['robot'].componentBill!.battery).toBe(120);});
+ it('recovered components retain stored parent wear',()=>{
+  const w=seed({'repair-bot':1,'factory':1,'robot':20,'online-solar-array':1e6,'online-radiator':1e6});
+  const remaining=items['online-repair-bot'].lifetimeDays!*DAY/4;
+  w.wear.push({location:'leo',item:'repair-bot',quantity:1,due:remaining,storedRemaining:remaining});
+  const id=startProduction(w,'leo','scrap-repair-bot');w.time=w.batches.find(b=>b.id===id)!.finish;finishProduction(w);
+  expect(w.inventories.leo.robot).toBe(21);
+  expect(w.wear.find(c=>c.location==='leo'&&c.item==='robot'&&c.quantity===1)?.due).toBe(w.time+items['robot'].lifetimeDays!*DAY/4);
+  expect(()=>compileProduction(w,'leo','scrap-repair-bot')).toThrow();
+ });
+ it('keeps reordered defaults and Auto independent from concrete batches',()=>{const w=seed({'plasma-arc-plant':1});const config=locationItem(w,'leo','plasma-arc-plant'),first=config.processes[0].recipe;config.autoEnabled=false;moveProcess(w,'leo','plasma-arc-plant',first,1);expect(config.processes[1].recipe).toBe(first);resetProcesses(w,'leo','plasma-arc-plant');expect(config.processes[0].recipe).toBe(first);expect(config.autoEnabled).toBe(false);runAutomaticProduction(w);expect(w.batches).toEqual([]);});
+ it('rejects retired save models explicitly instead of changing their material stock',()=>{const old=JSON.stringify({version:2,time:'~0',inventories:{earth:{robot:'~1000000000'}}});expect(()=>deserialize(old)).toThrow('preserved');expect(old).toContain('~1000000000');});
+});

@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "startDate": "2027-01-01",
+  "support": [
+    {
+      "location": "earth",
+      "simulatedDays": 7601,
+      "installationMassKg": 56191404,
+      "fullyProvisionedMassKg": 69448093.54524,
+      "pendingGroups": 141,
+      "inventoryVariants": 53,
+      "saveBytes": 7041,
+      "elapsedMs": 17295,
+      "massErrorMicrograms": "0",
+      "admittedPeople": 1000,
+      "installation": {
+        "biomatter": 10,
+        "standard-habitat": 13,
+        "information-hub": 13,
+        "service-robot": 13,
+        "civil-services-complex": 3,
+        "food-bioreactor": 4,
+        "chemical-plant": 15,
+        "factory": 149,
+        "chip-fab": 4,
+        "refinery": 28,
+        "plasma-arc-plant": 35,
+        "robot": 683,
+        "solar-array": 7106578,
+        "radiator": 1421316,
+        "robot-repair-factory": 6,
+        "person": 1000,
+        "industrial-vessel": 277
+      }
+    },
+    {
+      "location": "mars",
+      "simulatedDays": 7601,
+      "installationMassKg": 61028932,
+      "fullyProvisionedMassKg": 74517159.54524,
+      "pendingGroups": 144,
+      "inventoryVariants": 52,
+      "saveBytes": 7137,
+      "elapsedMs": 14046,
+      "massErrorMicrograms": "0",
+      "admittedPeople": 1000,
+      "installation": {
+        "biomatter": 10,
+        "standard-habitat": 13,
+        "information-hub": 13,
+        "service-robot": 13,
+        "civil-services-complex": 3,
+        "food-bioreactor": 4,
+        "chemical-plant": 15,
+        "factory": 202,
+        "chip-fab": 4,
+        "refinery": 28,
+        "plasma-arc-plant": 35,
+        "robot": 689,
+        "solar-array": 11010260,
+        "radiator": 1422162,
+        "robot-repair-factory": 6,
+        "person": 1000,
+        "industrial-vessel": 281
+      }
+    }
+  ],
+  "earthLaunch": {
+    "payloadKg": 100000,
+    "propellantKg": 4600000,
+    "firstLaunchCostUsd": 8000000,
+    "subsequentFuelCostUsd": 1040000,
+    "refurbishmentDays": 14,
+    "refurbishmentInputKg": 120
+  },
+  "routes": [
+    {
+      "origin": "leo",
+      "destination": "llo",
+      "craft": "frostfire",
+      "payloadLimitKg": 50000
+    },
+    {
+      "origin": "leo",
+      "destination": "moon-equator",
+      "craft": "frostfire",
+      "payloadLimitKg": 47024.519034255
+    },
+    {
+      "origin": "leo",
+      "destination": "mars-orbit",
+      "craft": "frostfire",
+      "payloadLimitKg": 49091.327102928
+    },
+    {
+      "origin": "mars-orbit",
+      "destination": "mars",
+      "craft": "frostfire",
+      "payloadLimitKg": 50000
+    },
+    {
+      "origin": "leo",
+      "destination": "mars",
+      "craft": "frostfire",
+      "payloadLimitKg": 2568.083131018
+    }
+  ],
+  "driver": {
+    "launchMps": 1703.1902384241619,
+    "insertionMps": 23.009545851344,
+    "flightSeconds": 3390.4739692409853,
+    "radiusM": 1737400,
+    "apoluneM": 1837400,
+    "mu": 4902800000000,
+    "marginMps": 100,
+    "dutyKgPerDay": 1000000
+  },
+  "note": "Analytical/provisional game envelopes, not precision mission certification. Endgame fixtures do not demonstrate a balanced full playthrough from the starting cash."
+}

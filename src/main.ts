@@ -1,4 +1,5 @@
 import './styles.css';
+import { renderMassPayoffStub } from './games/mass-payoff';
 import trackPlanetBannerUrl from './games/track-planet/assets/track_planet.png';
 import { trackPlanetGame } from './games/track-planet';
 import { BeanstalkConductorGame } from './games/beanstalk-conductor/BeanstalkConductorGame';
@@ -178,6 +179,12 @@ function renderIndex(): void {
             <span>Run a public beanstalk system until orbital operations get messy.</span>
           </a>
           <a class="entry-about-link" href="#beanstalk-conductor-about">About Beanstalk Conductor</a>
+        </article>
+        <article class="index-link game-entry">
+          <a class="index-entry-main" href="#mass-payoff">
+            <strong>Mass Payoff <span class="game-status game-status-development">Playable prototype</span></strong>
+            <span>Grow an aerospace company into a solar-system industrial economy.</span>
+          </a>
         </article>
         <a class="index-link secondary-link" href="#achievements">
           <strong>Achievements</strong>
@@ -969,6 +976,12 @@ function bindEnterOrSpace(selector: string, handler: () => void): void {
 }
 
 function renderRoute(): void {
+  if (window.location.hash === '#mass-payoff') {
+    stopCurrentGame();
+    renderMassPayoffStub(appElement);
+    return;
+  }
+
   if (window.location.hash === '#track-planet') {
     renderTrackPlanet();
     return;

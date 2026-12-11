@@ -1,0 +1,256 @@
+{
+  "snapshot": "December 6, 2026",
+  "generator": "npx vite-node tools/mass_payoff_build_trees.ts",
+  "examples": [
+    {
+      "id": "01-lunar-robot",
+      "title": "A robot, starting with Moon rock",
+      "target": "robot",
+      "site": "moon-equator",
+      "fixtureAdditions": {
+        "factory": 1,
+        "refinery": 1,
+        "robot": 10,
+        "solar-array": 250000,
+        "radiator": 100000,
+        "gas-vessel": 100,
+        "electronics": 25,
+        "steel": 100,
+        "polymer": 15,
+        "battery": 120,
+        "power-electronics": 60
+      },
+      "elapsedSeconds": "138240",
+      "massErrorMicrograms": "0",
+      "queue": [
+        {
+          "recipe": "extract-alumina",
+          "batches": "2",
+          "inputs": {
+            "anorthite": "2000"
+          }
+        },
+        {
+          "recipe": "electrolyze-alumina",
+          "batches": "4",
+          "inputs": {
+            "alumina": "408"
+          }
+        },
+        {
+          "recipe": "build-robot",
+          "batches": "1",
+          "inputs": {
+            "steel": "100",
+            "electronics": "25",
+            "polymer": "15",
+            "battery": "120",
+            "power-electronics": "60",
+            "aluminum-metal": "180"
+          }
+        }
+      ],
+      "exactLocalDelta": {
+        "anorthite": "-2000",
+        "robot": "+1",
+        "gas-vessel": "-15",
+        "electronics": "-25",
+        "steel": "-100",
+        "polymer": "-15",
+        "battery": "-120",
+        "power-electronics": "-60",
+        "alumina": "+252.431654676",
+        "anorthite-residue": "+1139.568345324",
+        "anorthite-slag": "+200",
+        "aluminum-metal": "+36",
+        "tank|gas-vessel|oxygen-gas|13100000000": "+14",
+        "tank|gas-vessel|oxygen-gas|8600000000": "+1"
+      }
+    },
+    {
+      "id": "02-build-the-factory",
+      "title": "No factory? Build that first.",
+      "target": "robot",
+      "site": "moon-equator",
+      "fixtureAdditions": {
+        "robot": 20,
+        "solar-array": 250000,
+        "radiator": 100000,
+        "steel": 5100,
+        "aluminum-metal": 2680,
+        "electronics": 1525,
+        "polymer": 1015,
+        "battery": 120,
+        "power-electronics": 60
+      },
+      "elapsedSeconds": "950400",
+      "massErrorMicrograms": "0",
+      "queue": [
+        {
+          "recipe": "build-factory",
+          "batches": "1",
+          "inputs": {
+            "steel": "5000",
+            "electronics": "1500",
+            "polymer": "1000",
+            "aluminum-metal": "2500"
+          }
+        },
+        {
+          "recipe": "build-robot",
+          "batches": "1",
+          "inputs": {
+            "steel": "100",
+            "electronics": "25",
+            "polymer": "15",
+            "battery": "120",
+            "power-electronics": "60",
+            "aluminum-metal": "180"
+          }
+        }
+      ],
+      "exactLocalDelta": {
+        "robot": "+1",
+        "steel": "-5100",
+        "aluminum-metal": "-2680",
+        "electronics": "-1525",
+        "polymer": "-1015",
+        "battery": "-120",
+        "power-electronics": "-60",
+        "factory": "+1"
+      }
+    },
+    {
+      "id": "03-frostfire",
+      "title": "Frostfire, one component at a time",
+      "target": "frostfire",
+      "site": "earth",
+      "fixtureAdditions": {
+        "robot": 100,
+        "steel": 3000,
+        "aluminum-metal": 12000,
+        "electronics": 3000,
+        "polymer": 2000
+      },
+      "elapsedSeconds": "864000",
+      "massErrorMicrograms": "0",
+      "queue": [
+        {
+          "recipe": "build-frostfire-lox-tank",
+          "batches": "1",
+          "inputs": {
+            "aluminum-metal": "2000"
+          }
+        },
+        {
+          "recipe": "build-frostfire-hydrogen-tank",
+          "batches": "1",
+          "inputs": {
+            "aluminum-metal": "4000"
+          }
+        },
+        {
+          "recipe": "build-frostfire-engine",
+          "batches": "1",
+          "inputs": {
+            "steel": "2000",
+            "electronics": "1000",
+            "polymer": "500",
+            "aluminum-metal": "2000"
+          }
+        },
+        {
+          "recipe": "build-flight-computer",
+          "batches": "5",
+          "inputs": {
+            "electronics": "1000",
+            "polymer": "250",
+            "aluminum-metal": "500"
+          }
+        },
+        {
+          "recipe": "build-frostfire-airframe",
+          "batches": "1",
+          "inputs": {
+            "steel": "1000",
+            "electronics": "1000",
+            "polymer": "1250",
+            "aluminum-metal": "3500"
+          }
+        },
+        {
+          "recipe": "build-frostfire",
+          "batches": "1",
+          "inputs": {
+            "frostfire-lox-tank": "1",
+            "frostfire-hydrogen-tank": "1",
+            "frostfire-engine": "1",
+            "flight-computer": "5",
+            "frostfire-airframe": "1"
+          }
+        }
+      ],
+      "exactLocalDelta": {
+        "steel": "-3000",
+        "aluminum-metal": "-12000",
+        "electronics": "-3000",
+        "polymer": "-2000",
+        "frostfire": "+1"
+      }
+    },
+    {
+      "id": "04-sol-invictus",
+      "title": "Sol Invictus carries its own power",
+      "target": "sol-invictus",
+      "site": "earth",
+      "fixtureAdditions": {
+        "aluminum-metal": 15000,
+        "electronics": 5000
+      },
+      "elapsedSeconds": "1123200",
+      "massErrorMicrograms": "0",
+      "queue": [
+        {
+          "recipe": "build-sol-invictus-lox-tank",
+          "batches": "1",
+          "inputs": {
+            "aluminum-metal": "5000"
+          }
+        },
+        {
+          "recipe": "build-sol-invictus-electric-drive",
+          "batches": "1",
+          "inputs": {
+            "electronics": "5000",
+            "aluminum-metal": "5000"
+          }
+        },
+        {
+          "recipe": "build-sol-invictus-airframe",
+          "batches": "1",
+          "inputs": {
+            "aluminum-metal": "5000"
+          }
+        },
+        {
+          "recipe": "build-sol-invictus",
+          "batches": "1",
+          "inputs": {
+            "sol-invictus-lox-tank": "1",
+            "sol-invictus-electric-drive": "1",
+            "sol-invictus-airframe": "1",
+            "solar-array": "15000",
+            "radiator": "5000"
+          }
+        }
+      ],
+      "exactLocalDelta": {
+        "solar-array": "-15000",
+        "radiator": "-5000",
+        "aluminum-metal": "-15000",
+        "electronics": "-5000",
+        "sol-invictus": "+1"
+      }
+    }
+  ]
+}

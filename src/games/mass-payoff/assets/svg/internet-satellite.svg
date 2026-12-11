@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">Internet satellite</title><desc id="desc">Gold communications satellite with twin blue solar wings and an upward dish.</desc>
+<path d="M43 67h42" stroke="#c0d2ce" stroke-width="7"/>
+<path d="m8 46 34-7v49l-34 7Zm78-7 34 7v49l-34-7Z" fill="#316889" stroke="#203f50" stroke-width="3" stroke-linejoin="round"/>
+<path d="m13 51 24-5v17l-24 5Zm0 23 24-5v14l-24 5Zm78-28 24 5v17l-24-5Zm0 23 24 5v14l-24-5Z" fill="#4b92b5"/>
+<path d="M25 48v38m78-38v38" stroke="#9ed8df" stroke-width="2"/>
+<path d="m47 51 16-7 18 8v35l-18 8-16-8Z" fill="#c39755" stroke="#203f50" stroke-width="3" stroke-linejoin="round"/>
+<path d="m47 51 16 8 18-7-18-8Z" fill="#f0d697"/>
+<path d="M63 59v36" stroke="#8e683f" stroke-width="2"/>
+<path d="M52 63h6v15h-6" fill="#f4ddaa"/>
+<path d="M68 31v16" stroke="#c2d3d4" stroke-width="5"/>
+<path d="M50 21q18 28 36 0Z" fill="#c4dad9" stroke="#203f50" stroke-width="3" stroke-linejoin="round"/>
+<path d="m68 34 7-17" stroke="#203f50" stroke-width="3"/><circle cx="76" cy="14" r="4" fill="#e4c582"/>
+<path d="m63 97 0 14m-8 0h16" stroke="#90afb6" stroke-width="3" stroke-linecap="round"/>
+</svg>

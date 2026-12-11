@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">Nitrogen gas</title><desc id="desc">Teal industrial gas vessel with a protected valve and a two-atom molecule emblem.</desc>
+<defs><linearGradient id="tank" x1="0" x2="1"><stop stop-color="#95d3cb"/><stop offset=".42" stop-color="#62aba9"/><stop offset="1" stop-color="#326777"/></linearGradient></defs>
+<ellipse cx="64" cy="115" rx="34" ry="6" fill="#061421" opacity=".3"/>
+<path d="M48 29v-9q16-9 32 0v9" fill="none" stroke="#203f50" stroke-width="5"/>
+<path d="M64 28V15m-8-2h16" stroke="#dfbc75" stroke-width="5" stroke-linecap="round"/>
+<path d="M49 29h30v7q17 7 17 25v39q0 12-12 12H44q-12 0-12-12V61q0-18 17-25Z" fill="url(#tank)" stroke="#203f50" stroke-width="3"/>
+<path d="M35 55h58v8H35Zm0 34h58v8H35Z" fill="#2e6171" opacity=".75"/>
+<path d="M42 48q-5 5-5 12v22" fill="none" stroke="#c1ebe1" stroke-width="3" stroke-linecap="round"/>
+<rect x="42" y="62" width="44" height="26" rx="6" fill="#203f50"/>
+<path d="M57 73h14m-14 5h14" stroke="#8bc9c9" stroke-width="2"/>
+<circle cx="53" cy="75" r="7" fill="#8bc9c9"/><circle cx="75" cy="75" r="7" fill="#8bc9c9"/>
+<path d="M44 111v5m40-5v5" stroke="#203f50" stroke-width="6"/>
+</svg>

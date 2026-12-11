@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">Construction robot</title><desc id="desc">Tracked industrial robot with a gold articulated lifting arm and blue sensor head.</desc>
+<ellipse cx="65" cy="115" rx="47" ry="6" fill="#061421" opacity=".3"/>
+<rect x="14" y="88" width="98" height="25" rx="12" fill="#203f50"/>
+<rect x="21" y="94" width="84" height="13" rx="6" fill="#607d87"/>
+<g fill="#263f4d"><circle cx="30" cy="101" r="5"/><circle cx="47" cy="101" r="5"/><circle cx="64" cy="101" r="5"/><circle cx="81" cy="101" r="5"/><circle cx="98" cy="101" r="5"/></g>
+<path d="m24 88 7-25h52l16 25Z" fill="#8ca8ad" stroke="#203f50" stroke-width="3" stroke-linejoin="round"/>
+<path d="M31 63h34v25H24Z" fill="#c0d2ce"/>
+<path d="M36 73h17v7H36Z" fill="#427e98"/>
+<path d="M76 74 58 48 76 23" fill="none" stroke="#203f50" stroke-width="15" stroke-linejoin="round"/>
+<path d="M76 74 58 48 76 23" fill="none" stroke="#d9b775" stroke-width="10" stroke-linejoin="round"/>
+<circle cx="58" cy="48" r="9" fill="#f1d595" stroke="#203f50" stroke-width="3"/>
+<circle cx="76" cy="74" r="9" fill="#d9b775" stroke="#203f50" stroke-width="3"/>
+<path d="m76 23 16-3 13 12-4 10m-9-22 2 16-9 7" fill="none" stroke="#203f50" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="27" y="42" width="23" height="17" rx="5" fill="#203f50"/>
+<path d="M32 47h13v6H32Z" fill="#8bd5d2"/>
+<path d="M39 59v5" stroke="#203f50" stroke-width="5"/>
+</svg>

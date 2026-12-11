@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">StarBarge</title><desc id="desc">Reusable silver cargo spacecraft with a dark heat shield and compact fins.</desc>
+<defs><linearGradient id="hull" x1="0" x2="1"><stop stop-color="#e5f0ee"/><stop offset=".48" stop-color="#a7bfc6"/><stop offset="1" stop-color="#537483"/></linearGradient></defs>
+<ellipse cx="64" cy="117" rx="31" ry="5" fill="#061421" opacity=".3"/>
+<path d="M48 73 28 103v10l24-10m28-30 20 30v10l-24-10" fill="#537b8d" stroke="#203f50" stroke-width="3" stroke-linejoin="round"/>
+<path d="M47 40Q47 20 64 7q17 13 17 33v61H47Z" fill="url(#hull)" stroke="#203f50" stroke-width="3"/>
+<path d="M64 7q17 13 17 33v61H69V38Q69 20 64 7Z" fill="#233d4e"/>
+<path d="M50 49h17M50 75h17M50 91h17" stroke="#6a8995" stroke-width="2"/>
+<path d="M53 37h10v5H53Z" fill="#366882"/>
+<path d="M47 51 36 67v9l12-8m33-17 10 16v9L80 68" fill="#7696a4" stroke="#203f50" stroke-width="3" stroke-linejoin="round"/>
+<path d="M49 101h30l-3 9H52Z" fill="#16303e" stroke="#203f50" stroke-width="3"/>
+<path d="m54 108-3 8h10l-2-8m10 0-2 8h10l-3-8" fill="#d9b775" stroke="#203f50" stroke-width="2"/>
+<path d="M54 28q1-6 6-12" fill="none" stroke="#fff5d9" stroke-width="3" stroke-linecap="round"/>
+</svg>

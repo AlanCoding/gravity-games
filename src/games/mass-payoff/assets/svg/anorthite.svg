@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">Anorthite</title><desc id="desc">Pale feldspar crystals with angular ivory and blue-gray facets.</desc>
+<ellipse cx="64" cy="111" rx="44" ry="7" fill="#061421" opacity=".3"/>
+<path d="m15 87 10-39 27-9 15 54-20 15Z" fill="#8fa6ae" stroke="#304956" stroke-width="3" stroke-linejoin="round"/>
+<path d="m25 48 15 10 12-19Zm15 10 7 50 20-15-15-54Z" fill="#c7d6d4"/>
+<path d="m45 90 6-63 23-13 23 16-5 67-24 15Z" fill="#b7c9cc" stroke="#304956" stroke-width="3" stroke-linejoin="round"/>
+<path d="m51 27 19 15 27-12-23-16Z" fill="#f1e7cd"/>
+<path d="m51 27 19 15-2 70-23-22Z" fill="#dce2d6"/>
+<path d="m70 42 27-12-5 67-24 15Z" fill="#8eabb5"/>
+<path d="m70 42-2 70m-13-50 12 8m-14 13 13 7" stroke="#b2c3bd" stroke-width="2"/>
+<path d="m82 76 18-22 17 11-7 37-24 8-11-15Z" fill="#9bb5bd" stroke="#304956" stroke-width="3" stroke-linejoin="round"/>
+<path d="m82 76 20 5 15-16-17-11Z" fill="#e1e5d7"/>
+<path d="m102 81 8 21-24 8-4-34Z" fill="#c0d0ce"/>
+<path d="m22 108 9-4 8 8H20Z" fill="#d4d8c9"/>
+</svg>

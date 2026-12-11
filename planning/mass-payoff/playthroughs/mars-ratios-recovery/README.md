@@ -1,0 +1,9 @@
+# Existing-city composition check
+
+December 8, 2026. Continue the preserved year-25 `mars-autopilot` checkpoint. Reapply the Mars service, construction composition and settlement goal: three additional submissions, eight total in this history. This separate run tests a mature inherited inventory; it is not the normal-start result reported in [the 25-year campaign](../mars-ratios/README.md).
+
+Final year: 25.16. No new residents or Planet B. There are 975 prepared passengers in LEO. At the sampled instant, oxygen and hydrogen free inventory are zero, but committed batches contain **41,938.15 kg oxygen** and **2,297.14 kg hydrogen**. Those are future outputs, not currently spendable materials. The target algorithm counts them to avoid duplicate production; passenger admission still checks real availability.
+
+The location has 80,458 gas-vessel shells. This is total inventory, not a local-manufacturing total. The original recovery snapshots exposed local factory batches producing thousands of shells while other processes waited. Early diagnostic attempts inflated gas reserves by requesting an entire future output stockpile as precursor feed. The fixed planner requests bounded working feed when bootstrapping missing processors instead. The final retained targets are 40 t oxygen, 1.6 t hydrogen, 29.77 t CO₂ and 9 t nitrogen.
+
+The final resumed segment also validates that human-support rates do not cap industrial production from the same machine. Save/reload and one-day continuation match. Full command replay was not run: this investigation resumed across implementation refinements. `capacity-audit.json` reports the saved final state; `result.json` records validation and action counts. This short continuation does not demonstrate passenger arrival, sustainable settlement growth or a complete reusable fleet.

@@ -7,6 +7,7 @@ openai_key.txt
 venv/
 
 .vite/
+# Includes private Mass Payoff reference downloads and derived SVG variants.
 .cache/
 .DS_Store
 Thumbs.db
@@ -36,3 +37,23 @@ planning/beanstalk-conductor/sustainability/**/*.npy
 planning/beanstalk-conductor/sustainability/**/*.npz
 planning/beanstalk-conductor/sustainability/**/*.parquet
 planning/beanstalk-conductor/sustainability/**/*.log
+
+# Mass Payoff simulation outputs stay local. Keep authored code, reports and charts.
+planning/mass-payoff/playthroughs/**/*.json
+planning/mass-payoff/playthroughs/**/*.jsonl
+planning/mass-payoff/playthroughs/**/*.csv
+planning/mass-payoff/playthroughs/**/*.tsv
+planning/mass-payoff/playthroughs/**/*.log
+planning/mass-payoff/playthroughs/**/*.cpuprofile
+planning/mass-payoff/playthroughs/**/*.heapprofile
+planning/mass-payoff/playthroughs/**/*.heapsnapshot
+/core
+/core.*
+planning/mass-payoff/performance/**/*.json
+planning/mass-payoff/performance/*.json
+planning/mass-payoff/**/*.cpuprofile
+planning/mass-payoff/online-infrastructure/*.json
+planning/mass-payoff/robot-charge/*.json
+planning/mass-payoff/shared-capacity/**/*.json
+planning/mass-payoff/shared-capacity/*.json
+planning/mass-payoff/mass-payoff-build-trees.zip

@@ -1,0 +1,12 @@
+import './harness';
+import {writeFileSync,mkdirSync} from 'node:fs';
+import {initialWorld} from '../../src/games/mass-payoff/runtime/state';
+import {humanProgram} from '../../src/games/mass-payoff/runtime/support';
+import {definition} from '../../src/games/mass-payoff/runtime/content';
+import {ledgerMass} from '../../src/games/mass-payoff/runtime/materials';
+const w=initialWorld(),program=humanProgram('mars',{'person-true-believer':1000000});
+const elements=(stock:Record<string,number>)=>{const out:Record<string,number>={};for(const [id,q] of Object.entries(stock)){const i=definition(id);for(const [el,f] of Object.entries(i.composition))out[el]=(out[el]??0)+q*i.kgPerUnit*f;}return out;};
+const surface=elements(w.inventories.mars),atmosphere=elements(w.inventories['mars-atmosphere']),required=elements(program.stock);
+const absent=Object.entries(required).filter(([el,q])=>q>0&&!(surface[el]||atmosphere[el])).map(([element,requiredKg])=>({element,requiredKg}));
+const out={surface,atmosphere,required,absent,requiredKg:ledgerMass(program.stock),naturalItems:Object.keys(w.inventories.mars),note:'Catalog-level lower bound for the authored support program; includes speculative support buffers, excludes passengers and transfer hardware. Absence means missing game-world stock, not real Mars geochemistry.'};
+mkdirSync('planning/mass-payoff/playthroughs/mars-strategies',{recursive:true});writeFileSync('planning/mass-payoff/playthroughs/mars-strategies/resource-audit.json',JSON.stringify(out,null,2)+'\n');console.log(JSON.stringify({absent,requiredKg:out.requiredKg}));

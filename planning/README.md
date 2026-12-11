@@ -4,6 +4,8 @@ This folder holds design and implementation notes for the game projects in this 
 
 Current notes:
 
+- [Mass Payoff specification, MVP strategy, research, and questions](mass-payoff/README.md)
+
 - [Cislunar physical description](cislunar/physical-description-v0.1.md)
 - [Cislunar development plan](cislunar/development-plan-v0.1.md)
 - [Track Planet mechanics](track-planet/mechanics.md)

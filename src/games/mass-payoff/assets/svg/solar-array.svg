@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">Solar array</title><desc id="desc">Angled blue photovoltaic array on a silver deployment mast.</desc>
+<ellipse cx="67" cy="115" rx="34" ry="5" fill="#061421" opacity=".3"/>
+<path d="m65 69 0 38m-18 8 18-8 19 8" stroke="#8ca8b3" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m15 32 79-20 23 68-79 20Z" fill="#c4d9db" stroke="#203f50" stroke-width="3" stroke-linejoin="round"/>
+<path d="m21 36 69-17 21 57-69 18Z" fill="#214760"/>
+<g fill="#4385a9" stroke="#8fcbd8" stroke-width="1.8">
+<path d="m25 39 18-5 5 15-18 5Z"/><path d="m48 33 18-4 5 15-18 4Z"/><path d="m71 27 17-4 5 15-17 4Z"/>
+<path d="m32 59 18-5 5 15-18 5Z"/><path d="m55 53 18-4 5 15-18 4Z"/><path d="m78 47 17-4 5 15-17 4Z"/>
+<path d="m39 79 18-5 4 12-18 5Z"/><path d="m62 73 18-4 4 12-18 4Z"/><path d="m85 67 17-4 4 12-17 4Z"/>
+</g>
+<path d="m20 34 73-18" stroke="#e8efdc" stroke-width="3" stroke-linecap="round"/>
+</svg>

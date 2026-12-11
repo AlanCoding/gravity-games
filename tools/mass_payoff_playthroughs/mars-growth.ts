@@ -1,0 +1,191 @@
+/** Normal-start, player-command Mars campaign. No fixtures, income grants or edited clocks. */
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {Campaign,RunLimit,replay,hash} from './harness';
+import {items,recipes,economy,type Recipe} from '../../src/games/mass-payoff/data/catalog';
+import {defaultElementForms} from '../../src/games/mass-payoff/data/forms';
+import {available,DAY,YEAR,type JourneyPlan} from '../../src/games/mass-payoff/runtime/state';
+import {type Ledger} from '../../src/games/mass-payoff/runtime/exact';
+import {compileProduction,running} from '../../src/games/mass-payoff/runtime/production';
+import {compileJourney} from '../../src/games/mass-payoff/runtime/transport';
+import {contents,ledgerMass} from '../../src/games/mass-payoff/runtime/materials';
+import {runtimeOffers,isFluid,tankInfo,tankMap} from '../../src/games/mass-payoff/runtime/content';
+import {maintenanceKgPerDay,maintenanceParts} from '../../src/games/mass-payoff/runtime/online-catalog';
+import {humanProgram,assessPopulation,residents} from '../../src/games/mass-payoff/runtime/support';
+import {serialize} from '../../src/games/mass-payoff/runtime/persistence';
+import {commercialIncome} from '../../src/games/mass-payoff/runtime/engine';
+const out='planning/mass-payoff/playthroughs/mars-growth';mkdirSync(out,{recursive:true});
+const json=(name:string,value:unknown)=>writeFileSync(`${out}/${name}.json`,JSON.stringify(value,null,2)+'\n');
+const c=new Campaign(25*365.25),w=c.world,blocked:{day:number;stage:string;message:string}[]=[],started=performance.now();
+let stage='startup',nextUpkeep=0,nextProgress=0,deliveredLoads=0,refined=0;
+const have=(id:string,loc='earth')=>contents(available(w,loc),id);
+const stock=(id:string,loc='earth')=>contents(w.inventories[loc],id);
+function mark(label:string,detail:string){c.mark(label,detail);console.log((w.time/DAY).toFixed(2),label,detail);checkpoint();}
+function checkpoint(){json('commands',c.trace);writeFileSync(`${out}/save.json`,serialize(w));json('progress',{stage,day:w.time/DAY,cash:w.cash,deliveredLoads,refined,blockers:blocked,milestones:c.milestones,elapsedMs:performance.now()-started});}
+function buy(item:string,q:number){if(q<1e-8)return;if(!runtimeOffers[item])throw new Error(`No seller for ${item}`);c.act({kind:'purchase',item,quantity:q});}
+function upkeep(){
+ const daily=Object.entries(w.inventories.earth).reduce((n,[id,q])=>n+q*maintenanceKgPerDay(id),0);
+ for(const [id,fraction] of Object.entries(maintenanceParts))buy(id,Math.max(0,daily*120*fraction+10000-stock(id)));
+ // Refurbishment uses slightly different parts; these are ordinary paid inputs.
+ buy('aluminum-metal',Math.max(0,10000-stock('aluminum-metal')));
+ nextUpkeep=w.time+60*DAY;
+}
+function wait(seconds:number){
+ const end=Math.min(c.maximumSeconds,w.time+seconds);
+ do{
+  if(w.time>=nextUpkeep)upkeep();
+  const n=Math.min(end-w.time,30*DAY,nextUpkeep-w.time);if(n<0)throw new Error('Negative strategy interval');c.wait(n);
+  if(w.time>=nextProgress){console.log('progress',stage,'year',(w.time/YEAR).toFixed(2),'cash',Math.round(w.cash??0),'batches',w.batches.length);nextProgress=w.time+YEAR;checkpoint();}
+ }while(w.time<end);
+ if(w.time>=c.maximumSeconds)throw new RunLimit('25-year observation horizon reached');
+}
+function finish(id:string){for(let n=0;n<10000;n++){const b=w.batches.find(b=>b.id===id);if(!b||b.status==='completed')return;if(b.status==='cancelled')throw new Error(`${b.recipe} was cancelled by loss of operating capacity`);if(!running(b))throw new Error(`Unexpected queued work ${id}`);wait(Math.max(0,b.finish-w.time));}throw new Error('Finite work did not finish');}
+function produce(loc:string,r:Recipe,count:number,buyInputs=false){
+ let lanes=count;for(const u of r.uses)if(u.kind==='use-item')lanes=Math.min(lanes,have(u.item,loc)/u.quantity);
+ if(lanes<=0)throw new Error(`No available host for ${r.id} at ${loc}`);
+ let last='';for(let attempt=0;attempt<50;attempt++){
+  try{compileProduction(w,loc,r.id,count,buyInputs,{lanes});break;}catch(e){last=(e as Error).message;if(!/power|heat|construction|robot|available/.test(last))throw e;lanes/=2;if(attempt===49)throw new Error(last);}
+ }
+ c.act({kind:'produce',location:loc,recipe:r.id,count,buy:buyInputs,lanes});const id=w.batches.at(-1)!.id;finish(id);
+}
+const recipe=(id:string)=>{const r=recipes.find(r=>r.id===id);if(!r)throw new Error(`Missing recipe ${id}`);return r;};
+/** Earth procurement: paid commodities and ordinary manufacturing, including commissioning. */
+function ensure(id:string,total:number,path:string[]=[]){
+ const missing=total-have(id);if(missing<=Math.max(1e-7,total*1e-12))return;
+ if(path.includes(id))throw new Error(`Procurement seed cycle: ${[...path,id].join(' -> ')}`);
+ const i=items[id];if(!i)throw new Error(`Unknown procurement Item ${id}`);
+ if(runtimeOffers[id]&&(i.kind!=='equipment'||['battery','ai-compute','scientific-compute','cryo-vessel','industrial-vessel','launch-pad'].includes(id))){
+  if(isFluid(id)){const room=Object.entries(available(w,'earth')).reduce((n,[key,q])=>{const t=tankInfo(key);return n+(t&&(!t.fill||t.material===id)?Math.max(0,(t.design.capacity[id]??0)-t.fill)*q:0);},0);if(room<missing)buy('industrial-vessel',Math.ceil((missing-room)/tankMap['industrial-vessel'].capacity[id]));}
+  buy(id,missing);return;
+ }
+ const r=recipe(i.online&&i.offlineId?`commission-${i.offlineId}`:id==='power-electronics'?'make-power-electronics':id==='precision-parts'?'make-precision-parts':`build-${id}`);
+ let count=missing/r.outputs[id];if(i.discrete)count=Math.ceil(count);const chain=[...path,id];
+ for(const u of r.uses)if(u.kind==='use-item'&&have(u.item)<u.quantity)throw new Error(`Install working ${u.item} before procuring ${id}`);
+ for(const [part,q] of Object.entries(r.inputs))ensure(part,q*count,chain);
+ for(const [el,q] of Object.entries(r.elementInputs))ensure(defaultElementForms[el],q*count,chain);
+ produce('earth',r,count,true);c.built[id]=(c.built[id]??0)+r.outputs[id]*count;
+}
+function maintainBots(){const daily=Object.entries(w.inventories.earth).reduce((n,[id,q])=>n+q*maintenanceKgPerDay(id),0);ensure('online-repair-bot',Math.ceil(daily/100)+1);upkeep();}
+function lift(cargo:Ledger){
+ upkeep();
+ const plan:JourneyPlan={origin:'earth',destination:'leo',craft:'starbarge',returnToOrigin:true,cargo,buyInputs:true};
+ for(let retry=0;retry<1000;retry++){
+  try{for(const [id,q] of Object.entries(cargo))if(runtimeOffers[id]&&items[id]?.kind!=='equipment'&&!items[id]?.discrete)buy(id,Math.max(0,q+10000-have(id)));compileJourney(w,plan);c.act({kind:'launch',plan});wait(.1*DAY);return;}catch(e){
+   if(e instanceof RunLimit)throw e;const msg=(e as Error).message;
+   if(!/Launch pad busy|No available Starhauler|booster and available launch pad/.test(msg))throw e;
+   const due=(msg.includes('pad busy')?Object.values(w.padReady):[...w.flights.map(f=>f.finish),...w.batches.filter(b=>running(b)&&b.recipe==='refurbish-starbarge').map(b=>b.finish)]).filter(t=>t>w.time);wait(due.length?Math.min(...due)-w.time:3600);
+  }
+ }throw new Error('Earth lift readiness exhausted');
+}
+function fillAndLift(material:string,amount:number,chunk:number,design='cryo-vessel'){
+ for(let left=amount;left>1e-7;){const q=Math.min(left,chunk);if(design==='cryo-vessel')buy(design,Math.ceil(q/tankMap[design].capacity[material]));else ensure(design,Math.ceil(q/tankMap[design].capacity[material]));
+  while(have('repair-unit')<1){const due=w.batches.filter(running).map(b=>b.finish).filter(t=>t>w.time);if(!due.length)throw new Error('No active transfer workshop');wait(Math.min(...due)-w.time);}
+  c.act({kind:'fill',design,material,quantity:q});finish(w.batches.at(-1)!.id);
+  const cargo=Object.fromEntries(Object.entries(available(w,'earth')).filter(([id,n])=>{const t=tankInfo(id);return n&&t?.design.id===design&&t.material===material;}));
+  if(Math.abs(contents(cargo,material)-q)>1e-5)throw new Error('Fuel cargo differs from filled amount');lift(cargo);left-=q;
+ }
+}
+function fuelCargo(material:string,fill:number,count=1){const cargo:Ledger={};let left=count;for(const [id,q] of Object.entries(available(w,'leo'))){const t=tankInfo(id);if(t?.design.id===(material==='liquid-oxygen'?'cinderburn-lox-tank':'cryo-vessel')&&t.material===material&&Math.abs(t.fill-fill)<1e-6){const n=Math.min(left,q);if(n)cargo[id]=n;left-=n;}}if(left)throw new Error(`Missing exact ${material} ${fill} kg descent vessels`);return cargo;}
+/** Four separately fueled transfer craft per <=30.5 t landing load. All departures in one window. */
+function deliver(loads:Ledger[]){
+ if(growthWave<portfolio.length)growBusiness();
+ c.act({kind:'commercial-enabled',enabled:false});
+ for(const cargo of loads)if(ledgerMass(cargo)>30500.01)throw new Error('Staged landing manifest exceeds 30.5 t policy');
+ for(const [id,q] of Object.entries(loads.reduce((all,cargo)=>{for(const [id,q] of Object.entries(cargo))all[id]=(all[id]??0)+q;return all;},{} as Ledger)))ensure(id,have(id)+q);
+ // Manufacture the transfer ships instead of buying $80M hulls.
+ ensure('frostfire',4*loads.length);
+ const manifestTotals=loads.reduce((all,cargo)=>{for(const [id,q] of Object.entries(cargo))all[id]=(all[id]??0)+q;return all;},{} as Ledger);
+ for(let pass=0;pass<3;pass++)for(const [id,q] of Object.entries(manifestTotals))ensure(id,q);
+ for(const [id,q] of Object.entries(manifestTotals))if(have(id)+1e-7<q)throw new Error(`Cargo procurement consumed ${id}`);
+ for(const cargo of loads){lift({frostfire:4});lift(cargo);}
+ for(let i=0;i<loads.length;i++){fillAndLift('liquid-oxygen',45120,45120,'cinderburn-lox-tank');fillAndLift('liquid-oxygen',45120,45120,'cinderburn-lox-tank');fillAndLift('liquid-hydrogen',14200,14200);}
+ fillAndLift('liquid-hydrogen',114286*loads.length,85200);fillAndLift('liquid-oxygen',685715*loads.length,99000);
+ c.act({kind:'commercial-enabled',enabled:true});const phase=w.time%(780*DAY);if(phase>30*DAY)wait(780*DAY-phase);
+ for(let i=0;i<loads.length;i++)for(let leg=0;leg<4;leg++){const cargo=leg<2?fuelCargo('liquid-oxygen',3760,12):leg===2?fuelCargo('liquid-hydrogen',7100,2):loads[i];c.act({kind:'launch',plan:{origin:'leo',destination:'mars-orbit',craft:'frostfire',returnToOrigin:false,cargo,buyInputs:false}});}
+ wait(260*DAY);
+ for(const cargo of loads)c.act({kind:'launch',plan:{origin:'mars-orbit',destination:'mars',craft:'frostfire',returnToOrigin:false,cargo,buyInputs:false}});wait(.3*DAY);deliveredLoads+=loads.length;
+ mark('Mars freight landed',`${loads.length} exact load(s), ${loads.reduce((n,s)=>n+ledgerMass(s),0).toFixed(1)} kg; cumulative ${deliveredLoads}.`);
+}
+function attempt(label:string,fn:()=>void){try{fn();return true;}catch(e){if(e instanceof RunLimit)throw e;const message=(e as Error).message;blocked.push({day:w.time/DAY,stage:label,message});console.log('BLOCKED',label,message);checkpoint();return false;}}
+let growthWave=0;
+const portfolio=[{ai:100,net:500,pads:2,ships:3,boosters:2,robots:500,factories:32},{ai:400,net:2000,pads:4,ships:6,boosters:4,robots:1000,factories:64},{ai:1600,net:8000,pads:8,ships:12,boosters:8,robots:2000,factories:128},{ai:6400,net:16000,pads:16,ships:24,boosters:16,robots:4000,factories:256}];
+function fund(cost:number){
+ for(let i=0;(w.cash??0)<cost+1e9;i++){
+  if(!commercialIncome(w).dailyUsd||i>1000)throw new Error('Investment has no operating revenue to fund it');
+  wait(30*DAY);
+ }
+}
+function totalCraft(id:string){return stock(id)+stock(`worn-${id}`)+w.flights.reduce((n,f)=>n+(f.craft[id]??0),0)+w.batches.filter(running).reduce((n,b)=>n+(b.inputs[id]??0)+(b.inputs[`worn-${id}`]??0),0);}
+function growBusiness(replaceOnly=false){
+ const target=portfolio[Math.min(growthWave,portfolio.length-1)],previous=stage;stage='Revenue reinvestment';
+ c.act({kind:'commercial-enabled',enabled:false});
+ if(!replaceOnly){
+  fund((target.pads-stock('launch-pad'))*200e6+(target.ships-totalCraft('starbarge'))*100e6+(target.boosters-totalCraft('booster'))*150e6+500e6);
+  for(const [id,n] of [['starbarge',target.ships],['booster',target.boosters]] as const)buy(id,Math.max(0,n-totalCraft(id)));
+  ensure('launch-pad',target.pads);ensure('online-solar-array',target.robots*1000);ensure('online-radiator',target.robots*500);ensure('factory',target.factories);ensure('robot',target.robots);
+  ensure('refurbishment-bay',Math.ceil(target.ships/3));ensure('repair-unit',Math.ceil(target.ships/3)+2);maintainBots();
+ }
+ for(const [id,targetCount] of [['ai-satellite',target.ai],['internet-satellite',target.net]] as const){
+  const perLaunch=Math.floor(100000/items[id].kgPerUnit);
+  for(let tries=0;stock(id,'leo')<targetCount&&tries<100000;tries++){
+   const n=Math.min(perLaunch,targetCount-stock(id,'leo'));fund(n*runtimeOffers[id].price+10e6);buy(id,n);lift({[id]:n});
+  }
+ }
+ c.act({kind:'commercial-enabled',enabled:true});
+ const income=commercialIncome(w);
+ mark(replaceOnly?'Business fleet renewed':'Capital reinvested',`${income.ai} AI / ${income.internet} internet satellites; $${(income.dailyUsd*365.25/1e9).toFixed(3)}B annual operating receipts; ${totalCraft('starbarge')} Starhaulers, ${totalCraft('booster')} boosters, ${stock('launch-pad')} pads, ${stock('robot')} robots, ${stock('factory')} factories.`);
+ growthWave++;stage=previous;
+}
+function finalBounds(){return {previousGrossIncomeCeilingInvalid:true,reason:'The old shared $1M/day market cap was removed. Income depends on deployed assets and reinvestment.',paidPassengerLaunchServiceFloorUsd:Math.ceil(1e6/Math.floor(100000/items['transit-true-believer'].kgPerUnit))*economy.earthLaunch.nonFuelCostUsd};}
+
+function run(){
+ mark('Normal start','Unmodified initialWorld; hourly admission; $5B and authored starter inventory.');upkeep();
+ c.act({kind:'auto',location:'earth',item:'refurbishment-bay',enabled:true,recipes:['refurbish-starbarge']});c.act({kind:'commercial-schedule'});wait(21*DAY);
+ stage='Earth industrial growth';
+ for(const [robots,factories,solar] of [[200,8,200000],[500,32,500000]] as const){ensure('online-solar-array',solar);ensure('online-radiator',solar/2);ensure('factory',factories);ensure('robot',robots);maintainBots();mark('Earth industry expanded',`${robots} online robots, ${factories} online factories, ${solar} units of online arrays.`);}
+ ensure('repair-unit',2);ensure('launch-pad',2);maintainBots();mark('Earth launch cadence doubled','A second paid launch pad halves pad turnaround; fees and fuel still apply to every launch.');
+ stage='First Mars seed';
+ // Online cargo is disallowed. Ship stored equipment and every commissioning
+ // ingredient, then test the real startup operations after a physical landing.
+ const seed:Ledger={factory:1,robot:10,'repair-bot':1,'solar-array':6000,radiator:3000,steel:500,electronics:200,polymer:100,'native-copper':100,battery:120,'power-electronics':60,'aluminum-metal':180,graphite:300};
+ for(const [id,q] of Object.entries({factory:1,'repair-bot':1,'solar-array':6000,radiator:3000}))for(const [part,n] of Object.entries(recipe(`commission-${id}`).inputs))if(part!==id)seed[part]=(seed[part]??0)+q*n;
+ for(const [id,fraction] of Object.entries(maintenanceParts))seed[id]=(seed[id]??0)+3500*fraction;
+ deliver([seed]);
+ for(const amount of [100,400,2000,3500]){
+  produce('mars',recipe('commission-solar-array'),amount);
+  mark('Mars solar deployed',`${stock('online-solar-array','mars')} online arrays; robots recharge automatically from spare power.`);
+ }
+ produce('mars',recipe('commission-radiator'),3000);produce('mars',recipe('commission-factory'),1);produce('mars',recipe('commission-repair-bot'),1);
+ produce('mars',recipe('build-robot'),1);mark('Mars manufactured a robot','Battery bootstrap succeeded through real batches. Delivered robots required no commissioning.');
+ attempt('First passenger admission',()=>c.act({kind:'prepare-crew',group:'person-true-believer',count:1}));
+ stage='Mars mineral-processing seed';
+ // Ship enough independently stored component kits for a 5 MW refinery, then assemble locally.
+ // Electronics/polymer remain explicit imported bottlenecks.
+ const panels=200000,loads:Ledger[]=[];
+ const payload:Ledger={...Object.fromEntries(Object.entries(recipe('build-refinery').inputs)), 'aluminum-metal':10000+panels*.5+25000*.9,'silicon-solid':panels*.3,steel:25000+6000, electronics:10000+panels*.1+1500,polymer:5000+panels*.1+25000*.1,'native-copper':1500,'gas-vessel':100};
+ // add refinery/panel/radiator commissioning material separately
+ payload.steel+=55000*.02+panels*.02+25000*.02;payload.electronics+=55000*.005+panels*.005+25000*.005;payload['native-copper']+=55000*.005+panels*.005+25000*.005;
+ // Land a complete upkeep kit before bulk factory components; a late copper
+ // delivery must not strand maintenance behind abundant steel.
+ const upkeepCargo=Object.fromEntries(Object.entries(maintenanceParts).map(([id,f])=>[id,10000*f]));loads.push(upkeepCargo);
+ let cargo:Ledger={},mass=0;for(const [id,total] of Object.entries(payload)){let left=total;while(left>1e-7){const unit=items[id].kgPerUnit,room=(30000-mass)/unit,n=items[id].discrete?Math.min(left,Math.floor(room)):Math.min(left,room);if(n>1e-7){cargo[id]=(cargo[id]??0)+n;mass+=n*unit;left-=n;}if(left>1e-7||mass>29999.99){loads.push(cargo);cargo={};mass=0;}}}if(Object.keys(cargo).length)loads.push(cargo);
+ // Stage groups across windows rather than paying a separate window per manifest.
+ for(let i=0;i<loads.length;i+=4){deliver(loads.slice(i,i+4));}
+ for(const [id,n] of [['solar-array',panels/1000],['radiator',25],['refinery',1]] as const){produce('mars',recipe(`build-${id}`),n);produce('mars',recipe(`commission-${id}`),n*(id==='refinery'?1:1000));}
+ produce('mars',recipe('refine-fayalite'),1);refined++;mark('Mars mineral processed','Real fayalite becomes iron, silicon, contained oxygen and slag at authored power.');
+ if(attempt('First local robot from mineral intermediates',()=>c.act({kind:'solution',location:'mars',item:'robot',quantity:1}))){
+  const root=[...w.batches].reverse().find(b=>b.location==='mars'&&b.solution)?.id;
+  for(let n=0;n<1000&&w.batches.some(b=>b.rootId===root&&(running(b)||b.status==='queued'));n++)wait(DAY);
+  mark('Mars mineral construction tree completed',`${stock('robot','mars')} robots; local anorthite became aluminum, then batteries and drive electronics, then a robot. Graphite/electronics/polymer were explicit imports.`);
+ }
+ attempt('First passenger after mineral processing',()=>c.act({kind:'prepare-crew',group:'person-true-believer',count:1}));
+ stage='Assess local settlement bootstrap';
+ const support=humanProgram('mars',{'person-true-believer':1},w.inventories.mars);json('first-resident-required',support);
+ attempt('Local first support chip fab',()=>c.act({kind:'solution',location:'mars',item:'chip-fab',quantity:1}));
+}
+let failure='';try{run();}catch(e){failure=(e as Error).message;if(!(e instanceof RunLimit))blocked.push({day:w.time/DAY,stage,message:failure});console.log('STOP',stage,failure);}
+// Observe the physical state through the full target, maintaining paid Earth operations.
+if(w.time<c.maximumSeconds&&!process.argv.includes('--stop-on-error')){c.act({kind:'commercial-enabled',enabled:true});stage='Observation to year 25';try{while(w.time<c.maximumSeconds){growBusiness(true);wait(Math.min(YEAR,c.maximumSeconds-w.time));}}catch(e){if(!(e instanceof RunLimit)){failure=(e as Error).message;blocked.push({day:w.time/DAY,stage,message:failure});}}}
+const assessment=assessPopulation(w,'mars',{'person-true-believer':1});
+const result={model:'reinvestment-v4-normal-start',years:w.time/YEAR,days:w.time/DAY,completed:'planet-b' in w.endings,endings:w.endings,residents:residents(w,'mars'),cashUsd:w.cash,orbitalIncome:commercialIncome(w),earthIndustry:{robots:stock('robot'),factories:stock('factory'),pads:stock('launch-pad'),starhaulers:totalCraft('starbarge'),boosters:totalCraft('booster')},deliveredLoads,refined,stoppedOperation:failure,blockers:blocked,milestones:c.milestones,marsStock:w.inventories.mars,firstResident:{feasible:assessment.feasible,blockers:assessment.blockers,missing:assessment.missing},bounds:finalBounds(),elapsedMs:performance.now()-started,validation:c.verify(false)};
+json('result',result);checkpoint();console.log('RESULT',JSON.stringify({...result,marsStock:undefined,firstResident:undefined,milestones:undefined}));
+if(!process.argv.includes('--defer-replay')){replay(c.trace,hash(w));result.validation.replay='identical';json('result',result);console.log('REPLAY identical');}

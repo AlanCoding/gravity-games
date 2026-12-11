@@ -1,0 +1,32 @@
+# Inventory composition automation
+
+## December 8 scheduling update
+
+Robot composition rows must be construction outputs, never steel, fuel or other processor outputs. Material replenishment configures the existing producer processes separately; missing assisting equipment joins the construction requests before robots choose work.
+
+Mars no longer waits for every composition row to complete. The daily planner computes built capital mass across the configured construction outputs (tank shell mass only), divides it by the mass of one configured composition, and targets 1.25 times that scale. The scale does not decrease after wear or consumption. This is a default 25% investment horizon, not a promised growth rate or a time multiplier. Completed imported equipment contributes; queued output prevents duplicate commitments but does not itself inflate built capital. Whole-item targets still round down, so fractional fabs are deferred. A zero-weight row does not contribute to the composition denominator.
+
+Automatic production visits essential living/support work first, then industrial replenishment, then discretionary methane/LOX stockpiles. Within a priority class, actor output deficits determine order with a stable Item-ID tie break, rather than inventory insertion order. Each actor retains its recipe ordering/deficit logic. This is a simple deterministic allocation policy, not a global throughput optimizer. Support-required fuel processes retain support priority.
+
+Continuous batches are bounded by available power/cooling and auxiliary machinery before inputs are consumed. Atmospheric capture also reduces its whole machine count to the available services. The first-admission supply allowance includes steel, electronics, textiles and precision parts; upstream mineral feeds are not withheld from the processes needed to create those supplies.
+
+The campaign harness saves exact five-year world checkpoints, process/construction blockers, current free workers/services, and effective interval doubling times. Free workers at a checkpoint are a snapshot, not a measurement of integrated utilization.
+
+The following describes the earlier tier-based implementation and its historical measurements.
+
+
+December 8, 2026. Replaces fixed traversal of construction priorities and single-output control of coupled processes.
+
+For each desired output, compare the location's inventory plus committed batch outputs with its target. Its proportional shortfall is `max(0, (target - projected) / target)`. Construction collects industrial, settlement and refueling requests before committing work, then chooses the largest relative shortfall. Recalculate after each commitment; ties retain configuration order. Filled tank shells count toward the tank composition, and contained fluids count toward material inventory. Future batch outputs count toward the target but cannot be spent before completion.
+
+Mars advances its composition scale only after the current mix is built. An imported robot surplus no longer raises the infrastructure scale by itself. Whole equipment targets are still rounded down at the composition scale: a 0.8-fab allowance cannot build a fab. Feasible counted batches remain aggregated and use existing robot, machinery, material and service claims. Missing ingredients are pursued through the existing local recipe/dependency and import paths. Missing continuous processors are built first; their input requests are limited to one admission day of working feed instead of the entire eventual output stockpile. This is a bounded daily planner, not an exhaustive optimizer; a blocked target does not prevent attempting another output. Existing batches finish rather than being cancelled or paused.
+
+Within each actor type, automatic process rows now accept a map of output targets. Targeted recipes compete by their largest proportional output shortfall, with configured order breaking ties. Untargeted default instructions retain their relative order. A process admits enough batches for the largest required output quantity divided by its fixed recipe yield, bounded by inputs, equipment, power and containment. Electrolysis therefore responds to oxygen OR hydrogen demand while always producing both in the existing fixed proportions. Surplus remains subject to ordinary storage/vent settings. Committed raw fluid output and contained tank inventory are both recognized. The configuration view displays the output targets.
+
+Mars preset tuning: water-electrolysis capacity increases from 0.5 to 1 unit per 100 robots; steelmaking increases from 0.25 to 0.5. Refinery, separator, steelmaking, polymer production and CO₂ electrolysis each have a minimum of one. CO₂ electrolysis increases from 0.25 to 2 units per 100-robot composition scale; atmospheric capture increases from 0.5 to 1.5. One polymer unit consumes 8.5 t carbon/day at full rate, while one CO₂ electrolyzer supplies 1.2 t/day; the old equal counts severely undersupplied carbon. Methane remains 0.5 and oxygen liquefaction 0.8 per 100 robots. These are starting gameplay ratios, not physical recipe changes. The old first-admission hold no longer keeps automatic processors idle: only actual batches claim their capacity. First-wave material spending floors and the construction planner’s free assisting-equipment allowance remain. More electrolysis provides margin for settlement oxygen alongside methane hydrogen; local steelmaking and minimum seed equipment support domestic tank construction. The starter gas-tank seed increases from 2,000 to 4,000 shells. Local gas-tank targets allow twice the retained gas quantities, providing headroom for in-progress output and cancellation refunds. Initial power/cooling targets have minima of 250 t solar arrays and 100 t radiators, matching the paid starter kit. Existing imported starter tanks still bootstrap the site.
+
+A human-support flow is a required contribution, not a maximum factory rate. Targeted processors can produce beyond that flow for industry while preserving the same actual equipment/material/service accounting.
+
+No new Items, free inventory, per-machine simulations, or changes to reaction yields. The independent whole-machine throughput model remains; an oversized automatic batch can still wait for additional containment rather than being split into arbitrarily small retries. No old-save migration.
+
+Validation reports: [fresh-start run](playthroughs/mars-ratios/README.md) and [mature-city continuation](playthroughs/mars-ratios-recovery/README.md).

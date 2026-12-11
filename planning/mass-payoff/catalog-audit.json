@@ -1,0 +1,27 @@
+{
+  "items": 306,
+  "workingEquipment": 64,
+  "brokenEquipment": 63,
+  "processes": 365,
+  "construction": 64,
+  "recovery": 231,
+  "otherProcesses": 70,
+  "locations": 39,
+  "craftProfiles": 4,
+  "cashOffers": 45,
+  "concepts": 46,
+  "beginnerItems": 73,
+  "beginnerConcepts": 2,
+  "mvpConcepts": 5,
+  "unhosted": [
+    "build-factory",
+    "build-chip-fab",
+    "build-vacuum-pv-fabricator",
+    "build-mass-driver",
+    "build-launch-pad",
+    "build-scoop-diver"
+  ],
+  "allProcessesHaveProvisionalEvidence": true,
+  "catalogValidationErrors": 0,
+  "earthFuelSupplyMode": "operation-input-purchases"
+}
