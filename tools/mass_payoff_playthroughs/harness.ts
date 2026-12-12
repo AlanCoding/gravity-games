@@ -1,6 +1,11 @@
-import {configurePlanetBWorkflow,configureFabExpansionWorkflow,reserveFabInputs} from '../../src/games/mass-payoff/runtime/planet-b-workflow';
+import {configureExpansionWorkflow} from '../../src/games/mass-payoff/runtime/expansion-workflows';
+import {configureLunarWorkflow} from '../../src/games/mass-payoff/runtime/lunar-workflow';
+import {configureEarthLogistics} from '../../src/games/mass-payoff/runtime/earth-logistics';
+import {configureQuestionWorkflow} from '../../src/games/mass-payoff/runtime/question-workflow';
+import {configureImportLedFreight} from '../../src/games/mass-payoff/runtime/freight-strategy';
+import {configurePlanetBWorkflow,configureLaterSettlement,configureOrbitalGasSupply} from '../../src/games/mass-payoff/runtime/planet-b-workflow';
 import {configureGrowingFreight} from '../../src/games/mass-payoff/runtime/growing-freight';
-import {createReserve,createReduce,linkTargets,cancelTarget} from '../../src/games/mass-payoff/runtime/targets';
+import {createReserve,createReduce,linkTargets,cancelTarget,validateTarget,type TargetMode} from '../../src/games/mass-payoff/runtime/targets';
 import {configureLocationIndustry,configureHumanTarget} from '../../src/games/mass-payoff/runtime/targets';
 import {configurePassengerService} from '../../src/games/mass-payoff/runtime/passenger-service';
 import {setProductionCadence} from '../../src/games/mass-payoff/runtime/automation';
@@ -27,12 +32,18 @@ import {prepareCrew,wakeCrew} from '../../src/games/mass-payoff/runtime/crew';
 import {serialize, deserialize} from '../../src/games/mass-payoff/runtime/persistence';
 
 export type Command =
-  | {kind:'planet-b-workflow';fabExpansion?:boolean}
-  | {kind:'fab-expansion-workflow';scope?:'electronics'|'complete'}
-  | {kind:'fab-input-reservations'}
+  | {kind:'lunar-workflow'}
+  | {kind:'expansion-workflow';goal:'islands'|'heliocentric-42'|'mercury'}
+  | {kind:'earth-logistics'}
+  | {kind:'orbital-gas-supply'}
+  | {kind:'later-settlement';robots?:number}
+  | {kind:'import-led-freight'}
+  | {kind:'question-workflow'}
+  | {kind:'planet-b-workflow'}
   | {kind:'reduce-target';location:string;name:string;composition:Ledger}
   | {kind:'growing-freight'}
   | {kind:'route-enabled';id:string;enabled:boolean}
+  | {kind:'target-composition';location:string;id:string;composition:Ledger;mode?:TargetMode}
   | {kind:'target-enabled';location:string;id:string;enabled:boolean}
   | {kind:'construction-enabled';location:string;enabled:boolean}
   | {kind:'location-industry';location:string;preset?:string}
@@ -46,7 +57,7 @@ export type Command =
   | {kind:'construction-policy';location:string;preset:string}
   | {kind:'construction-amount';location:string;item:string;perScale:number}
   | {kind:'mars-service';rows:{item:string;priority:number;target:number}[];fleetLimit:number}
-  | {kind:'route';plan:JourneyPlan;rules:{item:string;priority:number;target?:number;cap?:number}[];fleetLimit:number;priority?:number;id?:string;trigger?:'full'|'interval'|'manual';interval?:number}
+  | {kind:'route';plan:JourneyPlan;rules:{item:string;priority:number;target?:number;cap?:number}[];fleetLimit:number;priority?:number;minimumPayloadKg?:number;id?:string;trigger?:'full'|'interval'|'manual';interval?:number}
   | {kind:'supply';order:SupplyOrder}
   | {kind:'delivery';plan:JourneyPlan;totals:Ledger;fleetLimit:number}
   | {kind:'gas-policy'; location:string; material:string; keepKg:number|null}
@@ -71,9 +82,12 @@ export type Command =
 export function execute(w:World,c:Command):void {
   atomic(w,d=>{
     switch(c.kind){
+      case 'expansion-workflow':configureExpansionWorkflow(d,c.goal);break;
+      case 'lunar-workflow':configureLunarWorkflow(d);break;
       case 'reduce-target':createReduce(d,c.location,c.name,c.composition);break;
       case 'growing-freight':configureGrowingFreight(d);break;
       case 'route-enabled': {const s=d.schedules.find(s=>s.id===c.id);if(!s)throw new Error('Unknown route');s.enabled=c.enabled;break;}
+      case 'target-composition': {const t=d.locationPlans?.[c.location]?.targets.find(t=>t.id===c.id)??d.schedules.find(s=>s.plan.origin===c.location&&s.target?.id===c.id)?.target;if(!t)throw new Error('Unknown target');t.composition=clone(c.composition);if(c.mode)t.mode=clone(c.mode);validateTarget(t);break;}
       case 'target-enabled': {const t=d.locationPlans?.[c.location]?.targets.find(t=>t.id===c.id);if(!t)throw new Error('Unknown target');t.enabled=c.enabled;break;}
       case 'construction-enabled': {const p=d.locationItems[`${c.location}|robot`]?.construction;if(!p)throw new Error('Unknown construction policy');p.enabled=c.enabled;break;}
       case 'location-industry':configureLocationIndustry(d,c.location,c.preset);break;
@@ -81,15 +95,18 @@ export function execute(w:World,c:Command):void {
       case 'reserve':createReserve(d,c.location,c.name,c.composition,c.releaseAt);break;
       case 'link-targets':linkTargets(d,c.from,c.to);break;
       case 'cancel-target':cancelTarget(d,c.id);break;
-      case 'fab-input-reservations':reserveFabInputs(d);break;
-      case 'fab-expansion-workflow':configureFabExpansionWorkflow(d,c.scope??'electronics');break;
-      case 'planet-b-workflow':configurePlanetBWorkflow(d,{fabExpansion:c.fabExpansion??false});break;
+      case 'question-workflow':configureQuestionWorkflow(d);break;
+      case 'earth-logistics':configureEarthLogistics(d);break;
+      case 'orbital-gas-supply':configureOrbitalGasSupply(d);break;
+      case 'later-settlement':configureLaterSettlement(d,c.robots);break;
+      case 'import-led-freight':configureImportLedFreight(d);break;
+      case 'planet-b-workflow':configurePlanetBWorkflow(d);break;
       case 'passenger-service':configurePassengerService(d,c.count,c.days,c.releaseAt);break;
       case 'settlement-policy':configureSettlement(d,c.location,c.target);break;
       case 'construction-policy':configureConstruction(d,c.location,c.preset);break;
       case 'construction-amount':{const p=locationItem(d,c.location,'robot').construction;const row=p?.rows.find(r=>r.item===c.item);if(!p||!row||!Number.isFinite(c.perScale)||c.perScale<0)throw new Error('Choose a nonnegative construction composition amount');row.perScale=c.perScale;p.next=d.time;break;}
       case 'mars-service':configureMarsService(d,c.rows,c.fleetLimit);break;
-      case 'route': {const id=c.id??newSchedule(d,c.plan,c.rules);const s=d.schedules.find(s=>s.id===id);if(!s)throw new Error('Unknown route');s.plan=clone(c.plan);s.rules=clone(c.rules);s.fleetLimit=c.fleetLimit;s.priority=c.priority??0;if(c.trigger)s.trigger=c.trigger;if(c.interval!==undefined){if(!Number.isFinite(c.interval)||c.interval<=0)throw new Error('Invalid departure interval');s.interval=c.interval;s.next=d.time;}break;}
+      case 'route': {const id=c.id??newSchedule(d,c.plan,c.rules);const s=d.schedules.find(s=>s.id===id);if(!s)throw new Error('Unknown route');s.plan=clone(c.plan);s.rules=clone(c.rules);s.fleetLimit=c.fleetLimit;s.priority=c.priority??0;if(c.minimumPayloadKg!==undefined)s.minimumPayloadKg=c.minimumPayloadKg;if(c.trigger)s.trigger=c.trigger;if(c.interval!==undefined){if(!Number.isFinite(c.interval)||c.interval<=0)throw new Error('Invalid departure interval');s.interval=c.interval;s.next=d.time;}break;}
       case 'gas-policy': setGasPolicy(d,c.location,c.material,c.keepKg);break;
       case 'supply':setSupply(d,c.order);break;
       case 'production-cadence':setProductionCadence(d,c.seconds);break;

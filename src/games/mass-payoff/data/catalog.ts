@@ -11,17 +11,18 @@ export type Evidence = { status: 'assumption' | 'derived' | 'source-model'; sour
 const estimate: Evidence = { status: 'assumption', source: 'design-v0.1', uncertaintyFactor: 3 };
 export type Stock = Record<string, number>;
 export interface Item {
-  online?:boolean; onlineId?:string; offlineId?:string; componentBill?:Stock; baselineServices?:Record<string,number>; defaultProcesses?:string[];
+  maintainedMassKg?:number; minimumGravityMps2?:number; maximumGravityMps2?:number; online?:boolean; onlineId?:string; offlineId?:string; componentBill?:Stock; baselineServices?:Record<string,number>; defaultProcesses?:string[];
   id: string; name: string; form: string; kind: 'material-form' | 'compound' | 'mixture' | 'equipment' | 'material' | 'living' | 'special';
   discrete: boolean; kgPerUnit: number; composition: Stock; maxAccelerationMps2: number;
   /** Restricts operation as equipment, never storage, transport or consumption as an ingredient. */
   operatingEnvironment?: 'any' | 'vacuum';
+  operatingLocations?:string[];
   endOfLife?:{brokenItem:string};
   specialRule?:'earth-economy'|'commercial-payload';
   supportRecipe?:string; populationGroup?:'ordinary'|'true-believer'|'redneck'; capabilities: Stock; provides:FunctionProvider[]; wear?:WearRule; lifetimeDays: number | null; evidence: Evidence;
 }
 export interface Recipe {
-  actorItem?:string;
+  minimumGravityMps2?:number; maximumGravityMps2?:number; actorItem?:string;
   sourceAtmosphere?:boolean;
   id: string; inputs: Stock; elementInputs: Stock; outputs: Stock; uses:RecipeUse[];
   durationSeconds: number; occupantItem?:string; subjectItem?:string; emits:import('./requirements').FunctionQuantity[];
@@ -63,7 +64,7 @@ const blend = (parts: Stock): Stock => {
 };
 add('air', { N: 0.755, O: 0.245 }, 'mixture'); // Deliberately omits argon in v0.1.
 add('steel', { Fe: 0.98, C: 0.02 });
-add('electronics', { Si: 0.4, Al: 0.2, Cu: 0.2, C: 0.15, P: 0.05 });
+add('electronics', { Si: 0.4, Al: 0.2499, Cu: 0.2, C: 0.15, P: 0.0001 });
 add('polymer', { C: 0.85, H: 0.15 });
 const recipe = (id: string, inputs: Stock, outputs: Stock, equipment: string | null, seconds: number, watts: number, environment: Recipe['environment'] = 'any'):Recipe => {
   const elementInputs=Object.fromEntries(Object.entries(inputs).filter(([key])=>key in defaultElementForms));
@@ -101,7 +102,8 @@ export const marsOres: {id:string;parts:Stock;target:string;recovery:number}[] =
   {id:'copper-bearing-basalt', parts:{pyroxene:499.8,fayalite:300,anorthite:200,Cu:.2}, target:'Cu', recovery:.9},
   {id:'phosphate-bearing-basalt', parts:{pyroxene:490,fayalite:300,anorthite:200,hydroxylapatite:10}, target:'hydroxylapatite', recovery:.9},
 ];
-for(const ore of marsOres){
+export const asteroidOres: typeof marsOres=[{id:'chondritic-copper-feed',parts:{pyroxene:499.9,troilite:300,magnetite:200,Cu:.1},target:'Cu',recovery:.9}];
+for(const ore of [...marsOres,...asteroidOres]){
   const composition=blend(ore.parts), recovered=ore.parts[ore.target] * ore.recovery;
   const tailings=`${ore.id}-tailings`, remaining=1000-recovered;
   add(ore.id,composition,'mixture');
@@ -111,6 +113,13 @@ for(const ore of marsOres){
   recipe(`recover-${ore.id}`,{[ore.id]:1000},{[ore.target]:recovered,[tailings]:remaining},
     ore.target==='Cu'?'refinery':'separator',ore.target==='Cu'?8640:864,ore.target==='Cu'?5e6:5e5);
 }
+// Lunar trace feed: 5 ppm copper, explicitly dilute rather than free native metal.
+// Modal mixture is authored; Apollo measurements support trace occurrence, not a mine.
+const lunarTrace={anorthite:599.895,pyroxene:400,Cu:.005,hydroxylapatite:.1};
+add('lunar-trace-regolith',blend(lunarTrace),'mixture');
+const traceRecovered={'native-copper':.0045,hydroxylapatite:.09},traceLeft=999.9055;
+add('lunar-trace-tailings',Object.fromEntries(Object.entries(items['lunar-trace-regolith'].composition).map(([el,f])=>[el,(1000*f-Object.entries(traceRecovered).reduce((n,[id,q])=>n+q*(items[id].composition[el]??0),0))/traceLeft])),'mixture');
+recipe('recover-lunar-traces',{'lunar-trace-regolith':1000},{...traceRecovered,'lunar-trace-tailings':traceLeft},'refinery',8640,5e6);
 // Material-level package: includes drives, small motors, wiring and housings.
 // Its internal motor/semiconductor parts deliberately stop at this resolution.
 add('power-electronics',blend({steel:.45,Al:.15,electronics:.3,Cu:.05,polymer:.05}),'material');
@@ -143,6 +152,15 @@ recipes.push({...photovoltaicRecipe,id:'build-solar-array-vacuum',
   inputs:{...photovoltaicRecipe.inputs},elementInputs:{...photovoltaicRecipe.elementInputs},outputs:{...photovoltaicRecipe.outputs},
   uses:photovoltaicRecipe.uses.map(u=>u.kind==='use-item'?{...u,item:'vacuum-pv-fabricator'}:{...u})});
 equipment('radiator', { Al: 0.9, polymer: 0.1 }, false, { heatRejectionW: 200 }, 7300);
+// Aluminum-contact glass-backed PV: deliberately a distinct composition/performance Item.
+// 50 W/kg is a provisional manufactured design, not a demonstrated lunar product.
+equipment('lunar-solar-array',{silica:.7,Si:.05,Al:.24999,P:.00001},false,{peakPowerWAt1Au:50},7300,'vacuum-pv-fabricator');
+items['lunar-solar-array'].name='Lunar glass solar array';
+items['lunar-solar-array'].maxAccelerationMps2=600; // reinforced sheets, qualification assumption
+recipes.find(r=>r.id==='build-lunar-solar-array')!.environment='vacuum';
+equipment('lunar-radiator',{Al:.9,silica:.1},false,{heatRejectionW:150},7300);
+items['lunar-radiator'].maxAccelerationMps2=600;
+recipe('make-silica',{Si:28,O:32},{silica:60},'refinery',8640,1e6);
 equipment('robot-repair-factory', {steel:5000,Al:3000,electronics:1500,polymer:500},true,{},7300);
 equipment('repair-unit', { steel: 5000, Al: 3000, electronics: 1500, polymer: 500 }, true, { repairKgPerDay: 1000 }, 7300);
 equipment('depot', { Al: 70000, steel: 10000, electronics: 10000, polymer: 10000 }, true, { propellantStorageKg: 1e7, operatingPowerW: 2e5 }, 7300);
@@ -152,6 +170,28 @@ equipment('ai-compute', { electronics: 0.6, Al: 0.3, polymer: 0.1 }, false, { ai
 equipment('scientific-compute', { electronics: 0.7, Al: 0.2, polymer: 0.1 }, false, { scientificOpsPerSecond: 1e12, operatingPowerW: 200 }, 3650);
 equipment('information-hub',{electronics:10000,Al:5000,polymer:1000},true,{},7300);
 equipment('mass-driver', { Al: 3e6, steel: 5e6, electronics: 1e6, polymer: 1e6 }, true, { launchKgPerDay: 1e6 }, 10950, 'robot', 8640000);
+// Three-times payload scale of the 50-g go-kart source candidate; power/cooling
+// are supplied separately. Mechanical material splits are an authored mapping.
+equipment('orbital-catcher',{steel:500000,Al:150000,electronics:30000,'power-electronics':20000},true,{},10950,'robot',8640000);
+items['orbital-catcher'].maximumGravityMps2=.01;
+equipment('cargo-canister',{Al:100},true,{},0);
+items['cargo-canister'].maxAccelerationMps2=1200;
+items['cargo-canister'].componentBill={'aluminum-metal':100};
+
+equipment('sling-tether',{polymer:1},false,{},0);
+items['sling-tether'].kind='material';
+items['sling-tether'].name='High-strength sling tether';
+equipment('lunar-sling',{'sling-tether':43396.31124210855*3,steel:500000*3,'power-electronics':120000*3,electronics:51997.59046515594*3,anorthite:1193412.952006583*3},true,{},10950,'robot',8640000);
+items['lunar-sling'].maintainedMassKg=678153.7698032524*3;
+items['lunar-sling'].operatingLocations=['moon-equator'];
+items['lunar-sling'].evidence={status:'source-model',source:'Lunar-Catcher-Launcher split_tie 50-g reference; 3x payload scaling; mechanical BOM mapping provisional. Source excludes central pivot and has unresolved release/terrain qualification.',uncertaintyFactor:5};
+// Island Three pair: 32 km length, 3.2 km radius per cylinder. Separate hull
+// and habitable installation so an empty megastructure is never a population grant.
+// Rounded above a 6.37e12 kg lateral-shell check: half-bar, 1 g, 500 MPa allowable steel; nonrotating mineral shielding.
+equipment('island-three-hull',{steel:7e12,Al:1e10,silica:1e10,anorthite:7e12,electronics:1e8,polymer:1e9},true,{},0,'robot',315576000);
+items['island-three-hull'].name='Island Three cylinder pair · hull';
+items['island-three-hull'].operatingEnvironment='vacuum';
+Object.assign(recipes.find(r=>r.id==='build-island-three-hull')!,{environment:'vacuum',maximumGravityMps2:.01});
 equipment('launch-pad', { steel: 8e6, Al: 1e6, electronics: 5e5, polymer: 5e5 }, true, { launchesPerDay: 1/7 }, 10950, 'robot', 8640000);
 // Fixed spacecraft designs: all constituent tanks are EMPTY discrete Items.
 // Component material totals preserve the original dry masses and composition.
@@ -188,8 +228,10 @@ craft('frostfire',{'frostfire-lox-tank':1,'frostfire-hydrogen-tank':1,'frostfire
 craftTank('sol-invictus-lox-tank',{Al:5000},'liquid-oxygen',100000,1140);
 equipment('sol-invictus-electric-drive',{Al:5000,electronics:5000},true,{},7300);
 equipment('sol-invictus-airframe',{Al:5000},true,{},7300);
-craft('sol-invictus',{'sol-invictus-lox-tank':1,'sol-invictus-electric-drive':1,'sol-invictus-airframe':1,'solar-array':15000,radiator:5000});
+craft('sol-invictus',{'sol-invictus-lox-tank':1,'sol-invictus-electric-drive':1,'sol-invictus-airframe':1,'solar-array':15000,radiator:10000});
 for(const [id,bom] of Object.entries(spacecraftBills))recipe(`disassemble-${id}`,{[id]:1},bom,'factory',86400,1e5);
+craftTank('lunar-ion-oxygen-tank',{Al:15000},'liquid-oxygen',300000,1140);
+craft('lunar-ion-tug',{'lunar-ion-oxygen-tank':1,'sol-invictus-electric-drive':1,'sol-invictus-airframe':1,'lunar-solar-array':60000,'lunar-radiator':14000,Al:5000});
 equipment('scoop-diver', { Al: 1e6, steel: 5e5, electronics: 3e5, 'solar-array': 4e5, radiator: 235910 }, true, {}, 7300, 'robot', 8640000);
 items.cinderburn.maxAccelerationMps2 = 1500; // Reinforced package assumed; included in dry-mass estimate.
 // Explicit recovery: discarded material remains a physical item with the original composition.
@@ -252,6 +294,16 @@ equipment('civil-services-complex',{steel:500000,Al:200000,electronics:250000,po
 for(const [id,scale] of [['minimal-habitat',1],['standard-habitat',5],['palace-habitat',50]] as const) {
   equipment(id,{steel:50000*scale,Al:30000*scale,electronics:10000*scale,polymer:10000*scale,'nitrogen-gas':9000*scale,'oxygen-gas':2500*scale},true,{},7300);
 }
+for(const id of ['minimal-habitat','standard-habitat','palace-habitat'])items[id].minimumGravityMps2=1;
+equipment('orbital-habitat',{steel:300000,Al:150000,electronics:20000,polymer:30000,'nitrogen-gas':9000,'oxygen-gas':2500},true,{},7300,'robot',8640000);
+items['orbital-habitat'].name='Rotating orbital habitat';items['orbital-habitat'].maximumGravityMps2=.01;items['orbital-habitat'].maintainedMassKg=50000;
+equipment('island-three',{'island-three-hull':1,steel:1e10,Al:1e9,electronics:1e8,polymer:1e9,'nitrogen-gas':9e11,'oxygen-gas':3e11},true,{},7300,'robot',315576000);
+items['island-three'].name='Island Three';items['island-three'].maximumGravityMps2=.01;items['island-three'].maintainedMassKg=5e7;
+Object.assign(recipes.find(r=>r.id==='build-island-three')!,{environment:'vacuum',maximumGravityMps2:.01});
+for(const [id,volume,power,floor] of [['orbital-habitat',10000,1e6,10000/3],['island-three',1.93e9,8e9,1.93e9/3]] as const){
+ const r=recipe(`operate-${id}`,{}, {},id,86400,power);
+ r.emits.push({function:'habitat-volume',amount:volume,unit:'m3'},{function:'floor-area',amount:floor,unit:'m2'},{function:'gravity-area',amount:floor,unit:'m2'});
+}
 // Nitrogen fixation/fertilizer synthesis is inside this provisional integrated process.
 recipe('grow-food',{co2:1650,'liquid-water':540,'nitrogen-gas':50,'red-phosphorus':4,'native-sulfur':1},{food:1000,'oxygen-gas':1245},'food-bioreactor',86400,2e7);
 recipe('grow-biomatter',{co2:1650,'liquid-water':540,'nitrogen-gas':50,'red-phosphorus':4,'native-sulfur':1},{biomatter:1000,'oxygen-gas':1245},'food-bioreactor',86400,2e7);
@@ -292,6 +344,13 @@ for(const [awake,asleep] of [['person','hibernating-person'],['person-true-belie
 const biomatterSupport=recipe('support-biomatter',{food:0.001,'oxygen-gas':0.001245,'liquid-water':0.01},{co2:0.00165,wastewater:0.01054,'biological-residue':0.000055},null,86400,5);
 biomatterSupport.subjectItem='biomatter';biomatterSupport.occupantItem='biomatter';items.biomatter.supportRecipe=biomatterSupport.id;
 biomatterSupport.uses.push({kind:'require-function',function:'habitat-volume',amount:0.1,unit:'m3'});
+for(const r of recipes)for(const u of [...r.uses])if(u.kind==='require-function'&&u.function==='habitat-volume'){
+ r.uses.push({kind:'require-function',function:'floor-area',amount:u.amount/3,unit:'m2'},{kind:'require-function',function:'gravity-area',amount:u.amount/3,unit:'m2'});
+}
+for(const id of ['minimal-habitat','standard-habitat','palace-habitat']){
+ const r=recipes.find(r=>r.id===`operate-${id}`)!;
+ r.emits.push({function:'floor-area',amount:r.emits[0].amount/3,unit:'m2'});
+}
 const informationOperation=recipe('provide-satellite-information',{}, {},'internet-satellite',86400,0);
 informationOperation.emits.push({function:'information',amount:1e11,unit:'bit/s'}); // Provisional delivered-link upper bound; transport/network allocation still required.
 
@@ -377,6 +436,8 @@ export const locations: Location[] = [
   location('earth','Earth surface','surface',1,0.2,9.81,{'landfill-trash':earthBaseline.waste.initialLandfillKg},'One Earth surface location for residents, industry and launch operations. No mineable minerals. EarthEconomy and landfill trash share this inventory; the separate finite atmosphere is accounting-only.'),
   location('leo','Commercial LEO','orbit',1,0.6,0,{}),
   location('industrial-orbit','Industrial Earth orbit','orbit',1,0.8,0,{}),
+  location('heliocentric-compute','Heliocentric compute swarm · 1 AU','orbit',1,1,0,{},'Circular 1 AU heliocentric operating band; qualified transfer envelope, not precision ephemerides.'),
+  location('mercury-orbit','Low Mercury orbit','orbit',.387,.8,0,{}),
   location('heo','High Earth orbit','orbit',1,0.95,0,{}),
   location('scoop-orbit','Scoop operating ellipse','orbit',1,0.65,0,{},'Dedicated pickup route; not equivalent to circular LEO.'),
   location('llo','Low lunar orbit','orbit',1,0.6,0,{}),
@@ -421,6 +482,8 @@ const pair = (a: string,b: string,dv: number,days: number,window = 0) => { edge(
 edge('earth','leo',9400,0.1,0,'earth-launch'); edge('leo','earth',150,0.1,0,'entry');
 pair('leo','industrial-orbit',500,1); pair('leo','heo',3900,2); pair('heo','llo',900,3);
 pair('industrial-orbit','scoop-orbit',1500,1);
+pair('llo','heliocentric-compute',3500,40);pair('llo','mercury-orbit',18000,150);
+edge('mercury-orbit','mercury',3500,.3,0,'landing');edge('mercury','mercury-orbit',4000,.3,0,'ascent');
 for (const surface of ['moon-equator','moon-pole']) { edge('llo',surface,1900,0.2,0,'landing'); edge(surface,'llo',1900,0.2,0,'ascent'); }
 edge('moon-equator','moon-pole',0,20,0,'surface-haul'); edge('moon-pole','moon-equator',0,20,0,'surface-haul');
 for (const [id,dv,days,window] of [['bennu',4500,220,400],['ryugu',5000,250,450],['eros',6500,300,500],['mars-orbit',4200,240,780],['ceres',7500,550,470],['vesta',7000,480,500],['psyche',8500,650,460],['venus-orbit',4000,150,584]] as const) pair('heo',id,dv,days,window);
@@ -436,6 +499,8 @@ const craftDesigns: CraftDesign[] = [
   { id:'starbarge', payloadKg:100000, tankKg:1200000, ispSeconds:370, thrustN:14.4e6, powerW:0, fuel:{methane:1/4.6,'liquid-oxygen':3.6/4.6}, modes:['vacuum','landing','ascent','entry','earth-launch'], reusable:true, turnaroundDays:14, repairFractionPerTrip:0.001 },
   { id:'cinderburn', payloadKg:10000, tankKg:8000, ispSeconds:280, thrustN:200000, powerW:0, fuel:{Al:0.53,'liquid-oxygen':0.47}, modes:['vacuum'], reusable:false, turnaroundDays:0, repairFractionPerTrip:0 },
   { id:'frostfire', payloadKg:50000, tankKg:200000, ispSeconds:450, thrustN:500000, powerW:0, fuel:{'liquid-hydrogen':1/7,'liquid-oxygen':6/7}, modes:['vacuum','landing','ascent'], reusable:true, turnaroundDays:7, repairFractionPerTrip:0.001 },
+  {id:'cargo-canister',payloadKg:9900,tankKg:0,ispSeconds:1,thrustN:0,powerW:0,fuel:{},modes:['vacuum'],reusable:true,turnaroundDays:0,repairFractionPerTrip:0},
+  {id:'lunar-ion-tug',payloadKg:200000,tankKg:300000,ispSeconds:2500,thrustN:100,powerW:3e6,fuel:{'liquid-oxygen':1},modes:['vacuum'],reusable:true,turnaroundDays:2,repairFractionPerTrip:0.0002},
   { id:'sol-invictus', payloadKg:200000, tankKg:100000, ispSeconds:2500, thrustN:100, powerW:3e6, fuel:{'liquid-oxygen':1}, modes:['vacuum'], reusable:true, turnaroundDays:2, repairFractionPerTrip:0.0002 },
 ];
 export const spacecraft = craftDesigns.map(c => ({ ...c, fuel:physicalStock(c.fuel), fixedComponents:spacecraftBills[c.id], onboardPowerW:c.powerW,

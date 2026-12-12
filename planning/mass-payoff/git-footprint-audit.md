@@ -1,5 +1,13 @@
 # Mass Payoff Git footprint audit
 
+## Cleanup completed
+
+At the user's request, the removal commit and four unpublished snapshots were squashed into `1991cbc`, whose parent is `f46637d` (the locally recorded `origin/devel`). All **549** ignored tracked artifacts were removed from the index and remain on disk. No ignored files remain tracked. Newly reachable history now contains **461 blobs / 10,561,322 bytes**, versus about 230 MB before cleanup. The largest remaining blob is the intentional construction-browser PNG (1,083,331 bytes); the remainder are source, tests, assets, tools, reports and selected figures. Nothing was pushed.
+
+Old commits may remain in local Git reflogs/object storage for recovery; they are not ancestors of the squashed branch and will not be included by a normal push of that branch. No garbage collection or reflog purge is needed to achieve the requested publication cleanup. Subsequent repair-priority and strategy work remains uncommitted.
+
+The original audit below is a historical pre-cleanup snapshot; its proposed cleanup steps have now been superseded by the authorized squash.
+
 December 10, 2026. Snapshot while the workflow campaign was running; generated-file counts can grow. Sizes are decimal uncompressed bytes. Line counts include prose/JSON/SVG, not just executable code. Binary files do not contribute text lines.
 
 ## Working tree breakdown

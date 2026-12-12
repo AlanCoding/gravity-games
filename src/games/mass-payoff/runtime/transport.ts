@@ -1,3 +1,7 @@
+import {catcherPhysics,quoteCatcher,launchCatcher} from './catcher';
+import {assertAreaRoom,areaDomain} from './site-area';
+import {driverPropulsion,quoteDriver,launchDriver} from './industry';
+import {solarElectricJourney} from './solar-electric';
 import {withTargetAccess} from './target-reservations';
 import {validateAwakeCargo,advanceAwakeFlight,awakeCount,loadAwakeTarget} from './awake-transit';
 import {activateSupport} from './support';
@@ -15,6 +19,13 @@ import { retainedEmptyShells, contents, quoteInputs, purchase, acquire, takeMate
 export interface RouteModel { from:string; to:string; dv:number; days:number; mode:'vacuum'|'landing'|'ascent'; note:string; window?:number }
 /** Deliberate conservative game envelopes, not precision ephemerides. Arrival burns are included. */
 export const journeyRoutes:RouteModel[]=[
+  {from:'llo',to:'heliocentric-compute',dv:3500,days:40,mode:'vacuum',note:'Lunar escape and 1 AU insertion; provisional envelope'},
+  {from:'heliocentric-compute',to:'llo',dv:3500,days:40,mode:'vacuum',note:'Lunar capture paid'},
+  {from:'llo',to:'mercury-orbit',dv:18000,days:150,mode:'vacuum',note:'Conservative electric-transfer budget including Mercury capture; no gravity-assist discount'},
+  {from:'mercury-orbit',to:'llo',dv:18000,days:150,mode:'vacuum',note:'Return escape and lunar capture paid'},
+  {from:'mercury-orbit',to:'mercury',dv:3500,days:.3,mode:'landing',note:'Powered landing; electric tug cannot land'},
+  {from:'mercury',to:'mercury-orbit',dv:4000,days:.3,mode:'ascent',note:'Ascent losses and circularization'},
+
   {from:'leo',to:'llo',dv:4100,days:5,mode:'vacuum',note:'3.2 km/s departure + 0.9 km/s lunar insertion'},
   {from:'llo',to:'leo',dv:4100,days:5,mode:'vacuum',note:'Propulsive return and LEO capture; no free aerocapture'},
   {from:'leo',to:'heo',dv:3900,days:2,mode:'vacuum',note:'High Earth orbit insertion included'},
@@ -48,9 +59,15 @@ export interface JourneyPreview { plan:JourneyPlan; cargoMass:number; cargoLimit
 const fuelFor=(massKg:number,dv:number,isp:number)=>massKg*Math.expm1(dv/(isp*9.80665));
 function physics(plan:JourneyPlan,cargoMass:number,time=0) {
   const craft=spacecraft.find(c=>c.id===plan.craft);if(!craft)throw new Error('This Item has no validated transport profile');
-  if(plan.craft==='sol-invictus'||plan.craft==='cinderburn')throw new Error('Use the validated lunar driver operation; low-thrust routes are not yet qualified');
+  if(plan.mode==='MassDriver'&&plan.craft==='cargo-canister'){catcherPhysics(plan,cargoMass);return {propellant:{} as Ledger,returnPropellant:{} as Ledger,arrivalSeconds:86400,duration:86400,phases:['Orbital catcher; receiver pays oxygen and energy'],launch:false};}
+  if(plan.mode==='MassDriver'){
+   if(plan.craft!=='cinderburn'||plan.origin!=='moon-equator'||plan.destination!=='llo'||plan.returnToOrigin)throw new Error('Mass driver requires a one-way lunar equator to LLO Cinderburn');
+   const p=driverPropulsion(cargoMass,Infinity,plan.launcher);return {propellant:p.fuel,returnPropellant:{} as Ledger,arrivalSeconds:p.duration,duration:p.duration,phases:['Lunar driver with paid insertion propellant and capture'],launch:false};
+  }
+  if(plan.craft==='cinderburn')throw new Error('Use the lunar mass-driver route');
   const launch=plan.origin==='earth';const payload=Number(cargoMass);
   if(!sufficient(craft.payloadKg,payload))throw new Error(`Cargo exceeds ${craft.payloadKg/1000} t allowance`);
+  if(['sol-invictus','lunar-ion-tug'].includes(plan.craft))return solarElectricJourney(plan,payload,journeyRoutes,departureEnvelope(plan,time).extraDv);
   let totalFuel=0,returnTotal=0,duration=0,arrival=0,phases:string[]=[];
   if(launch) {
     if(plan.craft!=='starbarge'||plan.destination!=='leo')throw new Error('Earth launch envelope ends in LEO. Deliver tanks there, refuel, then plan a transfer.');
@@ -113,7 +130,10 @@ export function compileJourney(w:World,plan:JourneyPlan):JourneyPreview {
   if(plan.origin===plan.destination)throw new Error('Choose a different destination');
   const free=available(w,plan.origin);if((free[plan.craft]??0)<Q)throw new Error(`No available ${definition(plan.craft).name} here`);
   if((free[`worn-${plan.craft}`]??0)>0&&!free[plan.craft])throw new Error('Refurbish the whole craft first');
+  assertAreaRoom(w,plan.destination,areaDomain(plan.origin)===areaDomain(plan.destination)?plan.cargo:{},plan.cargo,plan.origin);
   const cargoMass=ledgerMass(plan.cargo);const p=physics(plan,cargoMass,w.time);
+  if(plan.mode==='MassDriver'&&plan.craft==='cargo-canister'){const d=quoteCatcher(w,plan);return {plan:clone(plan),cargoMass,cargoLimit:cargoAllowance(plan,w.time),...p,arrivalSeconds:d.duration,duration:d.duration,quote:{purchases:{},cost:0}};}
+  if(plan.mode==='MassDriver'){const d=quoteDriver(w,plan.origin,plan.cargo,plan.launcher);return {plan:clone(plan),cargoMass,cargoLimit:cargoAllowance(plan,w.time),...p,arrivalSeconds:d.duration,duration:d.duration,quote:d.quote};}
   validateAwakeCargo(w,plan.destination,plan.cargo,p.arrivalSeconds);
   if(Object.keys(plan.cargo).some(id=>id.startsWith('transit-'))&&!['earth','leo','heo','mars-orbit','mars','llo','moon-equator','moon-pole'].includes(plan.destination))throw new Error('Transit berths are qualified only inside the Mars solar envelope');
   // A quote checks inventory and services, not equipment ages. Its disposable
@@ -142,6 +162,8 @@ export function launch(w:World,plan:JourneyPlan,scheduleId?:string) {
 }
 function launchUnchecked(w:World,plan:JourneyPlan,scheduleId?:string) {
   const p=compileJourney(w,plan);
+  if(plan.mode==='MassDriver'&&plan.craft==='cargo-canister')return launchCatcher(w,plan,scheduleId);
+  if(plan.mode==='MassDriver')return launchDriver(w,plan.origin,plan.cargo,scheduleId,plan.launcher);
   if(awakeCount(plan.cargo))activateSupport(w,plan.destination).provisional=true;
   const ages=[...Object.entries(plan.cargo),[plan.craft,Q] as const,...(p.launch?[['booster',Q] as const]:[])].flatMap(([id,q])=>detachWear(w,plan.origin,id,q));
   // Match the compiler's ownership order: cargo leaves free inventory before
@@ -250,6 +272,20 @@ function loadScheduleUnchecked(w:World,s:Schedule) {
     let end=start+1;while(end<ordered.length&&ordered[end].priority===ordered[start].priority)end++;
     const group=ordered.slice(start,end);start=end;
     const mixed=flow||group.every(r=>Number.isFinite(r.cap));
+    if(!flow&&mixed&&group.length>1){
+      // A large vessel must not be permanently excluded by a fractional share.
+      // Give the least-satisfied destination stock one whole item first; small
+      // items still use proportional allocation below. In-flight stock counts.
+      const lagging=[...group].filter(r=>r.target!==undefined).sort((a,b)=>
+        targetShortfall(w,s,b.item,b.target!)/b.target!-targetShortfall(w,s,a.item,a.target!)/a.target!);
+      const weights=group.map(r=>pack(r,Infinity,false,false)),total=weights.reduce((n,q)=>n+q,0);
+      for(const rule of lagging){
+        const key=keysFor(rule).find(k=>(free[k]??0)>0&&unitMass(k)<=room);
+        if(!key||!definition(key).discrete)continue;
+        const one=unitMass(key),share=total?room*weights[group.indexOf(rule)]/total:0;
+        if(one>share&&pack(rule,one,true)>0)break;
+      }
+    }
     if(flow&&group.length>1){
       // A whole vessel may exceed its share of one manifest. Service ratios
       // therefore include delivered and in-flight cargo across departures.
@@ -314,7 +350,7 @@ function dispatchOneUnchecked(w:World,s:Schedule,manual=false,burst=false) {
     if(!manual&&cargoAllowance(s.plan,w.time)<(s.minimumPayloadCapacityKg??0))throw new Error('Waiting for selected minimum payload capacity');
     departureReady(w,s.plan);
     const deliverCraft=s.rules.some(r=>r.item===s.plan.craft&&r.target!==undefined&&targetShortfall(w,s,r.item,r.target)>0);
-    const load=loadSchedule(w,s);if(!manual&&load.mass+1e-7<(s.minimumPayloadKg??0))throw new Error('Waiting for selected minimum loaded payload');if(!Object.keys(load.cargo).length&&!deliverCraft&&!s.allowEmpty)throw new Error('Waiting for selected cargo');
+    const load=loadSchedule(w,s);if(!manual&&load.mass+1e-7<(s.minimumPayloadKg??0))throw new Error('Waiting for selected minimum loaded payload');if(!Object.keys(load.cargo).length&&!deliverCraft&&(!s.allowEmpty||s.rules.some(r=>r.item===s.plan.craft&&r.target!==undefined)))throw new Error('Waiting for selected cargo');
     if(!manual&&s.trigger==='full'&&!load.full&&!deliverCraft&&!s.allowEmpty)throw new Error('Waiting for selected cargo to fill capacity or satisfy every cap');
     if(!s.plan.buyInputs){const fuel=journeyPropellant(s.plan,ledgerMass(load.cargo),w.time),free=available(w,s.plan.origin);for(const [id,q] of Object.entries(fuel))if(!sufficient(contents(free,id)-contents(load.cargo,id),q))throw new Error(`Waiting for local ${definition(id).name} propellant`);}
     // Fuel for this flight must not drain tanks promised as later cargo in the

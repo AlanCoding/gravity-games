@@ -88,3 +88,18 @@ describe('freight composition ratios',()=>{
   expect(loadSchedule(w,s).cargo.polymer).toBeCloseTo(100000/3,5);
  });
 });
+
+it('Maintain loads a large methane tank even when its fractional manifest share is smaller',()=>{
+ const w=initialWorld(),id=newSchedule(w,{origin:'earth',destination:'leo',craft:'starbarge',returnToOrigin:true,buyInputs:true,cargo:{}},[]),s=w.schedules.find(s=>s.id===id)!;
+ const methane=tankKey('cryo-vessel','methane',42000),lox=tankKey('cinderburn-lox-tank','liquid-oxygen',3760);
+ credit(w,'earth',methane,1000,true);credit(w,'earth',lox,10000,true);credit(w,'leo',lox,3000,true);
+ setRouteTarget(w,id,makeTarget(w,'Orbital fuel',{'liquid-oxygen':20e6,methane:6e6},{kind:'Maintain',scale:1}));
+ const load=loadSchedule(w,s);expect(load.cargo[methane]).toBeGreaterThan(0);expect(load.cargo[lox]).toBeGreaterThan(0);expect(load.mass).toBeLessThanOrEqual(cargoAllowance(s.plan,w.time));
+});
+it('an empty spacecraft ferry stops at its maintained destination fleet',()=>{
+ const w=initialWorld(),id=newSchedule(w,{origin:'earth',destination:'leo',craft:'starbarge',returnToOrigin:false,buyInputs:true,cargo:{}},[]),s=w.schedules.find(s=>s.id===id)!;
+ s.allowEmpty=true;s.fleetLimit=2;setRouteTarget(w,id,makeTarget(w,'Orbital fleet',{starbarge:1},{kind:'Maintain',scale:1}));
+ credit(w,'leo','starbarge',1,true);expect(()=>dispatchSchedule(w,s,true)).toThrow('cargo');expect(w.flights).toHaveLength(0);expect(s.blocker).toContain('cargo');
+ w.inventories.leo.starbarge=0;dispatchSchedule(w,s,true);expect(w.flights).toHaveLength(1);
+ w.padReady.earth=0;expect(()=>dispatchSchedule(w,s,true)).toThrow('cargo');expect(w.flights).toHaveLength(1);
+});

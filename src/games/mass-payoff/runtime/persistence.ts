@@ -1,3 +1,5 @@
+import {validateServiceLinks} from './service-links';
+import {validateAutomaticReservations} from './automatic-reservations';
 import {validateTarget,validateTargetLinks} from './targets';
 import {assertSharedContainment} from './materials';
 import {validateSupply,supplyKey} from './supply';
@@ -9,16 +11,16 @@ import { checkedInputs } from './production';
 // Chunked cookie saves use a double bank; manifest flips only after every chunk
 // verifies. A failed write leaves the last complete bank recoverable.
 const PREFIX='mass_payoff_v1', CHUNK=3000, LIMIT=90;
-export function serialize(w:World):string {return JSON.stringify(w,(key,value)=>key==='targetAccess'?undefined:value);}
+export function serialize(w:World):string {return JSON.stringify(w,(key,value)=>(key==='targetAccess'||key==='productionAccess')?undefined:value);}
 export function deserialize(text:string):World {
   if(text.length>32_000_000)throw new Error('Save too large');
   const w=JSON.parse(text) as World;
   if(w.version!==4)throw new Error('This backup uses the retired process/infrastructure model. It has been preserved; automatic conversion of its hardware and human support is not supported. Old-save migration is not supported. Start a new game in a separate browser profile.');
-  delete w.targetAccess;
+  delete w.targetAccess;delete w.productionAccess;
   installOnlineCatalog();
   for(const plan of Object.values(w.locationPlans??{}))for(const t of plan.targets)validateTarget(t);for(const s of w.schedules)if(s.target)validateTarget(s.target);
-  validateTargetLinks(w);
-  validateWorld(w);validateOwners(w);assertSharedContainment(w);
+  validateTargetLinks(w);validateServiceLinks(w);
+  validateWorld(w);validateOwners(w);validateAutomaticReservations(w);assertSharedContainment(w);
   if(w.supplyPolicies!==undefined&&!Array.isArray(w.supplyPolicies))throw new Error('Invalid supply policies');
   const supplyIds=new Set<string>();
   for(const p of w.supplyPolicies??[]){validateSupply(p);if(p.id!==supplyKey(p)||supplyIds.has(p.id)||typeof p.enabled!=='boolean'||!Number.isFinite(p.next)||p.next<0||!Number.isSafeInteger(p.executions)||p.executions<0||!Number.isFinite(p.quantity)||p.quantity<0)throw new Error('Invalid supply policy state');supplyIds.add(p.id);}

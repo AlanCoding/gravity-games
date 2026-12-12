@@ -39,22 +39,22 @@ function body(id:string,name:string,mass:number,source:string,weights:Record<str
   if(atmosphere)initialInventoryByLocation[atmosphere.locationId]={...atmosphere.initialInventoryKg};
   return {id,name,initialMassKg:mass,massSource:source,massNote,compositionStatus:'estimated-modal-composition',initialInventoryByLocation};
 }
-const stony={olivine:2200,fayalite:1800,pyroxene:2000,ferrosilite:1000,anorthite:1000,Fe:1190,troilite:500,Ni:100,silica:200,Cu:10};
-const carbonaceous={serpentine:6000,magnetite:1500,troilite:1000,C:500,albite:500,hydroxylapatite:100,olivine:390,Cu:10};
+const stony={olivine:2200,fayalite:1800,pyroxene:2000,ferrosilite:1000,anorthite:1000,Fe:1190,troilite:500,Ni:100,silica:200,'chondritic-copper-feed':10000};
+const carbonaceous={serpentine:6000,magnetite:1500,troilite:1000,C:500,albite:500,hydroxylapatite:100,olivine:390,'chondritic-copper-feed':10000};
 export const bodies:Body[] = [
   body('mercury','Mercury',330_110_000_000_000_000_000_000,facts('mercury'),{Fe:6500,Ni:500,olivine:1500,pyroxene:1500}),
   body('jupiter','Jupiter',1_898_130_000_000_000_000_000_000_000,facts('jupiter'),{water:5000,olivine:3000,Fe:2000},['jupiter-interior'],{},'Published total; interior species are a coarse mass-accounting placeholder'),
   body('uranus','Uranus',86_811_000_000_000_000_000_000_000,facts('uranus'),{water:6500,ammonia:1000,olivine:1500,Fe:1000},['uranus-interior'],{},'Published total; interior species are a coarse mass-accounting placeholder'),
   body('neptune','Neptune',102_409_000_000_000_000_000_000_000,facts('neptune'),{water:6500,ammonia:1000,olivine:1500,Fe:1000},['neptune-interior'],{},'Published total; interior species are a coarse mass-accounting placeholder'),
-  body('moon','Moon',73460000000000000000000,facts('moon'),{anorthite:3450,pyroxene:36296,olivine:56542,ilmenite:2012,Fe:1445,Ni:170,S:85},['moon-equator','moon-pole'],{water:50000000000}),
+  body('moon','Moon',73460000000000000000000,facts('moon'),{anorthite:3450,'lunar-trace-regolith':1000,pyroxene:35296,olivine:56542,ilmenite:2012,Fe:1445,Ni:170,S:85},['moon-equator','moon-pole'],{water:50000000000}),
   body('bennu','Bennu',73290000000,'https://arcnav.psi.edu/urn%3Anasa%3Apds%3Acontext%3Atarget%3Aasteroid.101955_bennu',carbonaceous),
   body('ryugu','Ryugu',fromGM(3e-8),sbdb(162173),carbonaceous,['ryugu'],{},'GM 3.00e-8 km³/s² divided by G; rounded to 3 significant figures'),
   body('eros','Eros',6687000000000000,'https://arcnav.psi.edu/urn%3Anasa%3Apds%3Acontext%3Atarget%3Aasteroid.433_eros',stony),
   body('mars','Mars',641690000000000000000000,facts('mars'),{olivine:2500,fayalite:2000,pyroxene:1800,'copper-bearing-basalt':100,'phosphate-bearing-basalt':100,ferrosilite:1000,anorthite:500,'iron-oxide':1,Fe:1500,troilite:400,Ni:99},['mars'],{water:1_000_000_000_000_000_000}),
   body('phobos','Phobos',10600000000000000,facts('mars'),stony),
-  body('ceres','Ceres',fromGM(62.6284),sbdb(1),{water:2500,serpentine:3500,magnetite:1500,anorthite:1000,troilite:500,C:300,ammonia:200,hydroxylapatite:100,albite:390,Cu:10},['ceres'],{},'GM 62.6284 km³/s² divided by G; rounded to 3 significant figures'),
+  body('ceres','Ceres',fromGM(62.6284),sbdb(1),{water:2500,serpentine:3500,magnetite:1500,anorthite:1000,troilite:500,C:300,ammonia:200,hydroxylapatite:100,albite:390,'chondritic-copper-feed':10000},['ceres'],{},'GM 62.6284 km³/s² divided by G; rounded to 3 significant figures'),
   body('vesta','Vesta',fromGM(17.2882844),sbdb(4),stony,['vesta'],{},'GM 17.2882844 km³/s² divided by G; rounded to 3 significant figures'),
-  body('psyche','Psyche',fromGM(1.601),sbdb(16),{Fe:5500,Ni:1000,pyroxene:2000,olivine:1000,troilite:490,Cu:10},['psyche'],{},'GM 1.601 km³/s² divided by G; rounded to 3 significant figures'),
+  body('psyche','Psyche',fromGM(1.601),sbdb(16),{Fe:5500,Ni:1000,pyroxene:2000,olivine:1000,troilite:490,'chondritic-copper-feed':10000},['psyche'],{},'GM 1.601 km³/s² divided by G; rounded to 3 significant figures'),
   body('venus','Venus',4867300000000000000000000,facts('venus'),{olivine:3000,pyroxene:3000,anorthite:1000,Fe:2700,Ni:200,troilite:100},['venus']),
   body('saturn','Saturn',568320000000000000000000000,facts('saturn'),{H:7400,He:2400,water:100,olivine:100},['saturn-interior']),
 ];

@@ -1,3 +1,4 @@
+import {directInputs,findAutomaticReservation,reserveFailedWholeOutput,reconcileAutomaticReservations,removeAutomaticReservation,inputShare,fundAutomaticReservation,type InputRequest} from './automatic-reservations';
 import {constructionProcess,targetProcess,startTargetConstruction} from './target-production';
 import {targetAccessScope} from './target-reservations';
 import {targetSupport,maintainedFloors,targetAmounts,recipeTarget,recordTargetOutput} from './targets';
@@ -46,13 +47,24 @@ function inputFor(r:Recipe,count:number,stock:Ledger,floors:Ledger){
   if(left>1e-8)throw new Error(`Missing ${el}`);
  }return input;
 }
+let recipeIndex:{size:number;byId:Map<string,Recipe>;byActor:Map<string,Recipe[]>}|undefined;
+function automaticRecipeIndex(){
+ if(!recipeIndex||recipeIndex.size!==recipes.length){const byId=new Map(recipes.map(r=>[r.id,r])),byActor=new Map<string,Recipe[]>();for(const r of recipes)if(r.actorItem){const rows=byActor.get(r.actorItem)??[];rows.push(r);byActor.set(r.actorItem,rows);}recipeIndex={size:recipes.length,byId,byActor};}return recipeIndex;
+}
 /** All machines of a type admit one aggregate batch per recipe/tick. */
 export function runAutomaticProduction(w:World){
+ reconcileAutomaticReservations(w);
+ runAutomaticProductionPass(w,true);
+ reconcileAutomaticReservations(w);
+ if(!w.gameOver)runAutomaticProductionPass(w,false);
+ reconcileAutomaticReservations(w);
+}
+function runAutomaticProductionPass(w:World,essentialPass:boolean){
  const STEP=productionStep(w);
- const byId=new Map(recipes.map(r=>[r.id,r])),byActor=new Map<string,Recipe[]>();
- for(const r of recipes)if(r.actorItem){const rows=byActor.get(r.actorItem)??[];rows.push(r);byActor.set(r.actorItem,rows);}
+ const {byId,byActor}=automaticRecipeIndex();
  for(const loc of Object.keys(w.inventories)){
   if(locations.find(l=>l.id===loc)?.travelAllowed===false)continue;
+  if(!Object.keys(w.inventories[loc]).some(id=>byActor.has(id)&&(w.locationItems[locationItemKey(loc,id)]?.next??w.time)<=w.time))continue;
   const people=obligations(w,loc),supportTarget=targetSupport(w,loc),program=supportTarget?{installation:targetAmounts(supportTarget),rates:supportTarget.support!.rates,processes:Object.fromEntries(recipes.filter(r=>supportTarget.support!.rates[r.id]!==undefined).map(r=>[r.id,r]))}:populationSize(people)?operatingProgram(w,loc,people):undefined;
   // Arrival capacity is reserved for incoming passengers, but only people
   // physically awake here consume a living batch at this location.
@@ -64,9 +76,11 @@ export function runAutomaticProduction(w:World){
   const projection=inventoryProjection(w,loc),amountCache=new Map<string,Ledger>();
   const amounts=(t:Parameters<typeof targetAmounts>[0])=>{if(!amountCache.has(t.id))amountCache.set(t.id,targetAmounts(t));return amountCache.get(t.id)!;};
   let revision=0;const demandCache=new Map<string,ReturnType<typeof processDemand>>();
-  const invalidate=()=>{projection.clear();amountCache.clear();demandCache.clear();objectiveCache.clear();revision++;};
+  // Admissions change stock/projections, not the configured amounts or scale.
+  const invalidate=()=>{projection.clear();demandCache.clear();objectiveCache.clear();revision++;};
   const objectiveCache=new Map<string,ReturnType<typeof recipeTarget>>();
   const objectiveFor=(r:Recipe)=>{if(!objectiveCache.has(r.id))objectiveCache.set(r.id,recipeTarget(w,loc,r,projection,amounts));return objectiveCache.get(r.id);};
+  const essential=(r:Recipe)=>!!r.subjectItem||r.id==='maintain-infrastructure'||!!objectiveFor(r)?.reduction;
   const eligible=planned?recipes.filter(r=>targetProcess(r)&&r.actorItem):[];
   const rowsFor=(actor:string)=>{
    const configured=locationItem(w,loc,actor).processes;
@@ -97,10 +111,35 @@ export function runAutomaticProduction(w:World){
   // At equal Target priority/deficit, restore existing capital before building new.
   const repairActor=(id:string)=>rowsFor(id).some(row=>row.enabled&&row.recipe.startsWith('repair-'));
   actorIds.sort((a,b)=>priority(a)-priority(b)||deficit(b)-deficit(a)||Number(repairActor(b))-Number(repairActor(a))||a.localeCompare(b));
+  const requests:InputRequest[]=[];
+  if(planned&&!essentialPass){
+   for(const actor of actorIds)if(locationItem(w,loc,actor).autoEnabled)for(const row of rowsFor(actor)){
+    const r=byId.get(row.recipe)!;if(!row.enabled||essential(r)||r.sourceAtmosphere)continue;
+    const objective=objectiveFor(r),count=demand(row,r).count;if(!objective||!(count>1e-8))continue;
+    const reservation=findAutomaticReservation(w,loc,objective.target.id,r.id);
+    if(reservation){requests.push({key:reservation.id,reservationId:reservation.id,bill:Object.fromEntries(Object.entries(reservation.requestedInputs).map(([id,q])=>[id,Math.max(0,q-contents(reservation.heldInputs,id))]))});continue;}
+    const stock=available(w,loc),minimum=directInputs(r),whole=Object.keys({...r.inputs,...r.outputs}).some(id=>items[id]?.discrete);
+    if(Object.entries(minimum).some(([id,q])=>contents(stock,id)<(whole?q:1e-10)))continue;
+    let capacity=w.inventories[loc][actor]??0;
+    // Robot-led recipes specify construction throughput, not one lane per robot.
+    // Use the same kg/s budget as admission when requesting this tick's inputs.
+    const construction=r.uses.reduce((sum,u)=>sum+(u.kind==='require-function'&&u.function==='construction'?u.amount:0),0);
+    if(actor==='robot'&&construction>0){
+     capacity=robotCount(stock)*constructionRobot.assemblyKgPerDay/86400/construction;
+     for(const u of r.uses)if(u.kind==='use-item'&&u.item==='robot'&&u.quantity>0)capacity=Math.min(capacity,robotCount(stock)/u.quantity);
+    }
+    requests.push({key:r.id,bill:directInputs(r,Math.min(count,Math.max(1,capacity*STEP/r.durationSeconds)))});
+   }
+   // Finite persistent claims get one equal share, alongside this tick's direct work.
+   for(const request of [...requests].filter(r=>r.reservationId)){
+    const a=w.automaticReservations!.find(a=>a.id===request.reservationId)!;
+    fundAutomaticReservation(w,a,inputShare(w,loc,requests,request.key));requests.splice(requests.indexOf(request),1);invalidate();
+   }
+  }
   for(const actor of actorIds){
-   const settings=locationItem(w,loc,actor);if(settings.next>w.time)continue;settings.next=Math.floor(w.time/STEP+1)*STEP;if(!settings.autoEnabled)continue;
+   const settings=locationItem(w,loc,actor);if(settings.next>w.time)continue;if(!essentialPass)settings.next=Math.floor(w.time/STEP+1)*STEP;if(!settings.autoEnabled)continue;
    let waitingForPriority=false;
-   const remaining=[...rowsFor(actor)];let orderedRevision=-1;
+   const remaining=rowsFor(actor).filter(row=>essential(byId.get(row.recipe)!)===essentialPass);let orderedRevision=-1;
    while(remaining.length){
     // Targeted work competes by current shortfall; equal scores retain the
     // configured order (including repair-before-scrap defaults).
@@ -108,7 +147,12 @@ export function runAutomaticProduction(w:World){
     const configuredOrder=(id:string)=>{const i=settings.processes.findIndex(row=>row.recipe===id);return i<0?1e6:i;};
     if(orderedRevision!==revision){remaining.sort((a,b)=>{const ar=byId.get(a.recipe)!,br=byId.get(b.recipe)!;return (planned?objectivePriority(ar)-objectivePriority(br):0)||score(b)-score(a)||configuredOrder(a.recipe)-configuredOrder(b.recipe);});orderedRevision=revision;}
     const row=remaining.shift()!;if(waitingForPriority){settings.blockers[row.recipe]='Yielding capacity to a higher-priority process';continue;}if(!row.enabled)continue;const r=byId.get(row.recipe);if(!r||r.actorItem!==actor)continue;if(r.subjectItem&&!(w.inventories[loc][r.subjectItem]??0))continue;if(r.subjectItem&&items[r.subjectItem]?.populationGroup&&loc==='earth'&&w.cash!==null&&program?.rates[r.id]===undefined)continue;if(!Object.keys(r.inputs).length&&!Object.keys(r.elementInputs).length)continue;
-    const closeAccess=targetAccessScope(w,objectiveFor(r)?.target.id);
+    const owner=objectiveFor(r)?.target;
+    const auto=owner?findAutomaticReservation(w,loc,owner.id,r.id):undefined;
+    const previousAccess=w.productionAccess;
+    const limits=planned&&!essentialPass?(auto?Object.fromEntries(Object.keys(auto.requestedInputs).map(id=>[id,contents(auto.heldInputs,id)])):inputShare(w,loc,requests,r.id)):undefined;
+    w.productionAccess={location:loc,recipeId:r.id,essential:essentialPass,limits};
+    const closeAccess=targetAccessScope(w,owner?.id),batchCountBefore=w.batches.length;
     try{
      const objective=objectiveFor(r);
      if(!objective&&w.locationPlans?.[loc]?.targets.some(t=>t.mode.kind==='Once'&&Object.keys(r.outputs).some(id=>t.composition[id]!==undefined)))continue;
@@ -133,18 +177,24 @@ export function runAutomaticProduction(w:World){
       batch.targetId=objective?.target.id;batch.automatic=true;batch.support=rate!==undefined;invalidate();delete settings.blockers[r.id];continue;
      }
      if(Object.entries(r.inputs).some(([id,q])=>q>0&&contents(w.inventories[loc],id)<=0))throw new Error('Waiting for local inputs');
-     const floors=objective?maintainedFloors(w,loc,objective.priority):program?.rates[r.id]!==undefined?{}:queuedFloors;if(objective&&!objective.target.support)for(const [id,q] of Object.entries(committedFloors))floors[id]=Math.max(floors[id]??0,q);
+     const floors=essentialPass?{}:objective?maintainedFloors(w,loc,objective.priority):program?.rates[r.id]!==undefined?{}:queuedFloors;if(objective&&!objective.target.support&&!objective.reduction)for(const [id,q] of Object.entries(committedFloors))floors[id]=Math.max(floors[id]??0,q);
      // Living/support work takes precedence. Discretionary processing must not
      // consume a finite route's cargo before that route gets a departure window.
-     if(program?.rates[r.id]===undefined){const local=maintainedFloors(w,loc);for(const [id,q] of Object.entries(finiteExportStock(w,loc)))floors[id]=Math.max(floors[id]??0,(local[id]??0)+q);}
+     if(!essentialPass&&program?.rates[r.id]===undefined&&!objective?.reduction){const local=maintainedFloors(w,loc);for(const [id,q] of Object.entries(finiteExportStock(w,loc)))floors[id]=Math.max(floors[id]??0,(local[id]??0)+q);}
+     if(w.productionAccess?.limits)for(const [id,q] of Object.entries(floors))if(w.productionAccess.limits[id]!==undefined)w.productionAccess.limits[id]+=q;
      const free=available(w,loc),usable=(id:string)=>Math.max(0,contents(free,id)-(floors[id]??0)),pipelineKey=`${loc}|${actor}|${r.id}`;
      const inputFloors={...floors};
+     // A site reserve includes stock outside this recipe's fair-share allowance.
+     // Charge only the portion inside its share; otherwise even a tiny recipe
+     // incorrectly needs the entire site's reserve in its own allocation.
+     const siteFree=objective?.target.mode.kind==='Maintain'?available({...w,productionAccess:undefined},loc):free;
+     const shareReserve=(id:string,q:number)=>Math.max(0,q-Math.max(0,contents(siteFree,id)-contents(free,id)));
      const reserveLimit=(count:number)=>{
       if(!objective||objective.target.mode.kind!=='Maintain'||r.subjectItem)return count;
       const priorityDemand=Object.keys(objective.priorityOutputs).length?processDemand(w,loc,{recipe:r.id,enabled:true,targets:objective.priorityOutputs},r).count:0;
       const essential=Math.max(priorityDemand,(operatingRate(r)??0)*STEP/86400),reserves=targetAmounts(objective.target);
-      for(const [id,q] of Object.entries(r.inputs))if(q>0)count=Math.min(count,essential+Math.max(0,usable(id)-(reserves[id]??0))/q);
-      for(const [el,q] of Object.entries(r.elementInputs))if(q>0){const forms=Object.values(items).filter(i=>i.kind==='material-form'&&i.composition[el]===1&&Object.keys(i.composition).length===1);let have=0,keep=0;for(const i of forms){have+=usable(i.id);keep+=Math.min(usable(i.id),reserves[i.id]??0);inputFloors[i.id]=Math.max(floors[i.id]??0,(reserves[i.id]??0)-essential*q);}count=Math.min(count,essential+Math.max(0,have-keep)/q);}
+      for(const [id,q] of Object.entries(r.inputs))if(q>0)count=Math.min(count,essential+Math.max(0,usable(id)-shareReserve(id,reserves[id]??0))/q);
+      for(const [el,q] of Object.entries(r.elementInputs))if(q>0){const forms=Object.values(items).filter(i=>i.kind==='material-form'&&i.composition[el]===1&&Object.keys(i.composition).length===1);let have=0,keep=0;for(const i of forms){have+=usable(i.id);const reserve=shareReserve(i.id,reserves[i.id]??0);keep+=Math.min(usable(i.id),reserve);inputFloors[i.id]=Math.max(floors[i.id]??0,reserve-essential*q);}count=Math.min(count,essential+Math.max(0,have-keep)/q);}
       return count;
      };
      if(planned&&constructionProcess(r)){
@@ -230,8 +280,11 @@ export function runAutomaticProduction(w:World){
      }
      if(!delay)used[actor]=(used[actor]??0)+concurrency;if(!delay)for(const [fn,q] of Object.entries(functions))serviceUsed[fn]=(serviceUsed[fn]??0)+q;
      invalidate();delete settings.blockers[r.id];
-    }catch(e){settings.blockers[r.id]=(e as Error).message;if(!planned&&/No free online actor|No free capture equipment|Busy /.test((e as Error).message))waitingForPriority=true;if(program&&r.subjectItem&&items[r.subjectItem]?.populationGroup){recordDeath(w,loc,r.subjectItem,(e as Error).message);return;}}
-    finally{closeAccess();}
+    }catch(e){if(owner&&!essentialPass&&!recipeEnvironmentBlocker(r,locations.find(l=>l.id===loc)!,items))reserveFailedWholeOutput(w,loc,owner,r);settings.blockers[r.id]=(e as Error).message;if(!planned&&/No free online actor|No free capture equipment|Busy /.test((e as Error).message))waitingForPriority=true;if(program&&r.subjectItem&&items[r.subjectItem]?.populationGroup){recordDeath(w,loc,r.subjectItem,(e as Error).message);return;}}
+    finally{closeAccess();if(previousAccess)w.productionAccess=previousAccess;else delete w.productionAccess;
+     const index=requests.findIndex(request=>request.key===r.id);if(index>=0)requests.splice(index,1);
+     if(auto&&w.batches.slice(batchCountBefore).some(b=>b.recipe===r.id&&b.targetId===owner?.id))removeAutomaticReservation(w,auto.id);
+    }
    }
   }
  }

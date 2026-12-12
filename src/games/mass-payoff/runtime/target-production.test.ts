@@ -34,3 +34,11 @@ it('keeps routine maintenance ahead of the repair bots own expansion repairs',()
  expect(jobs[0]?.recipe).toBe('maintain-infrastructure');
  expect(jobs.some(b=>b.recipe==='repair-online-repair-bot')).toBe(false);
 });
+
+it('does not charge a whole-site reserve against a processor material share twice',()=>{
+ const w=fixture({electronics:100,'native-copper':1000});
+ for(const [id,q] of Object.entries({'chip-fab':1,'native-copper':2000,'aluminum-metal':1000,'silicon-solid':1000,graphite:1000,'red-phosphorus':1000}))credit(w,'mars',id,q,true);
+ runAutomaticProduction(w);
+ expect(w.batches.find(b=>b.recipe==='make-electronics')?.count,JSON.stringify(w.locationItems['mars|chip-fab'])).toBe(100);
+ expect(w.inventories.mars['native-copper']).toBeGreaterThanOrEqual(1000);
+});

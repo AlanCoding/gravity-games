@@ -8,7 +8,7 @@ export const onlineId=(id:string)=>items[id]?.onlineId??id;
 export const offlineId=(id:string)=>items[id]?.offlineId??id;
 export const maintenanceParts:Stock={steel:.6,electronics:.2,polymer:.1,'native-copper':.1};
 export const durableIndustry=stationaryIndustry;
-export const maintenanceKgPerDay=(id:string)=>stationaryIndustry(id)?0:isRobot(id)?items.robot.kgPerUnit*.02/365.25:items[id]?.online?items[id].kgPerUnit*.02/365.25:0;
+export const maintenanceKgPerDay=(id:string)=>stationaryIndustry(id)?0:isRobot(id)?items.robot.kgPerUnit*.02/365.25:items[id]?.online?(items[id].maintainedMassKg??items[id].kgPerUnit)*.02/365.25:0;
 export const repairCapacityKgPerDay=100;
 let installed=false;
 function composite(id:string,base:Item,bill:Stock,extra:Partial<Item>={}):Item{
@@ -31,7 +31,7 @@ export function installOnlineCatalog(){
  }
  composite('repair-bot',items.robot,{robot:1,'precision-parts':10},{provides:[],componentBill:{robot:1,'precision-parts':10},wear:undefined});
  process('build-repair-bot',{robot:1,'precision-parts':10},{'repair-bot':1},[{kind:'use-item',item:'factory',quantity:1},{kind:'require-function',function:'construction',amount:510/86400,unit:'kg/s'}],86400);
- const excluded=new Set([...Object.keys(spacecraftBills),...Object.keys(tankMap),'battery','ai-compute','scientific-compute','ai-satellite','question-satellite','internet-satellite','booster','robot']);
+ const excluded=new Set(['island-three-hull','cargo-canister',...Object.keys(spacecraftBills),...Object.keys(tankMap),'battery','ai-compute','scientific-compute','ai-satellite','question-satellite','internet-satellite','booster','robot']);
  // Robots are mobile, directly usable equipment with integral energy/thermal systems.
  items.robot.online=true;items.robot.wear=undefined;items.robot.lifetimeDays=3650;items.robot.endOfLife={brokenItem:'broken-robot'};items.robot.componentBill={...constructionRobot.components};
  const baseItems=Object.values(items).filter(i=>i.kind==='equipment'&&!excluded.has(i.id)&&!i.id.startsWith('broken-')&&!i.id.startsWith('worn-')&&(!/tank|engine|airframe|guidance|structure|drive/.test(i.id)||i.id==='mass-driver'));
@@ -43,7 +43,7 @@ export function installOnlineCatalog(){
     process(`scrap-${base.id}`,{[base.id]:1},base.componentBill,build.uses.map(u=>({...u})),build.durationSeconds*10/build.outputs[base.id]);}
    continue;
   }
-  const id=`online-${base.id}`,kit:Stock={steel:base.kgPerUnit*.02,'native-copper':base.kgPerUnit*.005,electronics:base.kgPerUnit*.005},bill={[base.id]:1,...kit};
+  const id=`online-${base.id}`,kit:Stock=['orbital-habitat','island-three'].includes(base.id)?{}:base.id.startsWith('lunar-')?{'aluminum-metal':base.kgPerUnit*.025,electronics:base.kgPerUnit*.005}:{steel:base.kgPerUnit*.02,'native-copper':base.kgPerUnit*.005,electronics:base.kgPerUnit*.005},bill={[base.id]:1,...kit};
   const online=composite(id,base,bill,{online:true,offlineId:base.id,onlineId:undefined,componentBill:bill,wear:undefined,provides:[...base.provides],lifetimeDays:base.lifetimeDays??3650,endOfLife:{brokenItem:`broken-${id}`},defaultProcesses:[]});
   base.onlineId=id;base.componentBill??=(()=>{const r=recipes.find(r=>r.id===`build-${base.id}`);return r?Object.fromEntries(Object.entries({...r.inputs,...Object.fromEntries(Object.entries(r.elementInputs).map(([el,q])=>[defaultElementForms[el],q]))}).map(([id,q])=>[id,q/r.outputs[base.id]])):{};})();
   base.provides=[];base.lifetimeDays=null;base.wear=undefined;base.endOfLife=undefined;
@@ -56,6 +56,10 @@ export function installOnlineCatalog(){
   const parts=Object.fromEntries(Object.entries(maintenanceParts).map(([k,q])=>[k,q*online.kgPerUnit*.01]));
   process(`repair-${id}`,{[`broken-${id}`]:1,...parts},{[id]:1,'maintenance-residue':online.kgPerUnit*.01},[{kind:'use-item',item:'online-repair-bot',quantity:1},{kind:'require-function',function:'electric-power',amount:2000,unit:'W'},{kind:'require-function',function:'heat-rejection',amount:2000,unit:'W'}],86400*Math.max(1,online.kgPerUnit*.01/repairCapacityKgPerDay));
  }
+ // Stored GPU racks supply nothing. Commissioned racks pay their continuous
+ // electricity and cooling load; satellite compute has integral services.
+ items['online-gpu-cluster'].baselineServices={'electric-power':201000,'heat-rejection':201000};
+ for(const id of ['build-power-transmitter','build-sol-invictus'])recipes.find(r=>r.id===id)?.uses.push({kind:'require-function',function:'intelligence',amount:100,unit:'tokens/s'});
  const robotAssembly=recipes.find(r=>r.id==='build-robot')!;process('scrap-robot',{robot:1},items.robot.componentBill!,robotAssembly.uses.map(u=>({...u})),robotAssembly.durationSeconds*10);
  const recovered={...constructionRobot.components,electronics:constructionRobot.components.electronics-5,'robot-repair-residue':5};
  const scrapRobot=process('scrap-broken-robot',{'broken-robot':1},recovered,robotAssembly.uses.map(u=>u.kind==='use-item'&&u.item==='factory'?{...u,item:'robot-repair-factory'}:{...u}),robotAssembly.durationSeconds*10);

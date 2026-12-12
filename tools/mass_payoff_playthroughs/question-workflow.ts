@@ -1,0 +1,10 @@
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {Campaign} from './harness';
+import {DAY,YEAR} from '../../src/games/mass-payoff/runtime/state';
+import {commercialIncome} from '../../src/games/mass-payoff/runtime/engine';
+import {serialize} from '../../src/games/mass-payoff/runtime/persistence';
+const out=process.argv[2]??'planning/mass-payoff/playthroughs/scientific-workflow-smoke',years=Number(process.argv[3]??2);
+mkdirSync(out,{recursive:true});const c=new Campaign(years*365.25),start=performance.now();c.act({kind:'question-workflow'});
+while(c.world.time<years*YEAR&&!c.world.gameOver)c.wait(Math.min(30*DAY,years*YEAR-c.world.time));
+const w=c.world,result={years:w.time/YEAR,wallSeconds:(performance.now()-start)/1000,aiSatellites:w.inventories.leo['ai-satellite']??0,scientificSatellites:w.inventories.leo['question-satellite']??0,questionWork:w.questionWork,cash:w.cash,income:commercialIncome(w),routes:w.schedules.map(s=>({name:s.name,blocker:s.blocker})),endings:w.endings,validation:c.verify(true)};
+writeFileSync(`${out}/save.json`,serialize(w));writeFileSync(`${out}/commands.json`,JSON.stringify(c.trace,null,2));writeFileSync(`${out}/result.json`,JSON.stringify(result,null,2));console.log(JSON.stringify(result));

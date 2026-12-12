@@ -1,5 +1,13 @@
 # Target workflows
 
+## Recovery-first follow-up
+
+Eligible `Reduce` Targets are matched before all output-demand Targets, regardless of their list position. Reduce work may consume stock covered by an **unspent** Reserve or inherited claim. Those claims then wait for replacement stock; materials already consumed into active batches and occupied actors remain unavailable. Missing ingredients still block work, disabled actors stay disabled, and default repair-before-scrap recipe order remains intact. Existing living/maintenance admission precedes ordinary work. This is fixed precedence. Ordinary direct input requests now share remaining material with automatic whole-output reservations; see [the allocation model](quantized-grow-reservations.md).
+
+The Planet B preset now includes a parallel Mars damaged-equipment Reduce Target with zero caps. Growth never hands off to that Target or to the human-preparation branch: all run concurrently when eligible. The 100,000-robot threshold is a separate gate; Mars Grow retains its own 2,000,000-robot stop condition. The alternate topology of a capped Grow followed by both an uncapped Grow and support preparation is supported, but was not needed to keep growth active here.
+
+The earlier investigation used a fab-specific ladder. That branch and its UI button/runner commands have been removed. Preset-click count must not be presented as the number of decisions needed to author the expanded configuration.
+
 Implemented December 10, 2026. Targets remain shared inventory objectives. A node owns either a Location production target or a Route target; it does not own inventory, machines or a private executor.
 
 ## Definition and execution
@@ -46,9 +54,7 @@ Oversized orbital installation bills are expanded at **preset configuration time
 
 ## Saving for indivisible industrial expansion
 
-The authored fab branch waits for 10,000 Mars robots, then alternates Reserve and Once Targets for 4, 8, 16, 32 and 64 new fabs. Each Reserve holds the complete authored construction bill (including 255,000 kg electronics per new fab) until that stock exists, then hands it to the corresponding construction Target. These are explicit recipe costs and graph nodes, not a general upstream inference algorithm. Reserves have a 100-year expiry as a distant fallback; the inventory condition is their intended release. This gives a large indivisible investment a chance to accumulate inputs while smaller feasible builds otherwise consume every delivery.
-
-The 50-year investigation added an electronics-only version as its second configuration action after observing four fabs and an electronics shortage at year 28. A third configuration action expanded its reservations to complete input bills when the next build stalled on aluminum/copper. Greedy reservations subsequently exposed maintenance starvation; this strategy is experimental, not an endorsed winning preset. The latest default preset includes it from the beginning, activating at the inventory threshold. Thus the observed lineage is a normal-start run with a documented strategy edit, not a fresh replay of the final preset.
+Eligible Grow recipes that fail admission for missing material now create saved `AutomaticReservation` records. They accumulate a direct bill for one whole recipe batch, share available material with ordinary production, and yield to Reduce/living/upkeep. They are visible in the reservation list, never workflow nodes. See [implemented model](quantized-grow-reservations.md). The old staged-fab runs remain historical evidence of the failure this replaces.
 
 ## UI
 
@@ -69,14 +75,8 @@ Play → Workflow shows nodes, dependency edges, locations/routes, waiting/runni
 
 Run: `npx vite-node tools/mass_payoff_playthroughs/workflow-planet-b.ts planning/mass-payoff/playthroughs/workflow-planet-b 50`.
 
-A fresh runner submits one preset command, then only advances time and records observations. The investigation also supports an explicitly recorded `--fab-ladder` configuration action on resume; this is a player-visible branch addition, not a threshold callback in the runner. There are no threshold callbacks in the script. Raw saves, commands, annual samples and node-transition logs remain local under the ignored playthrough folder. A compact report records the final measured outcome separately.
+A fresh runner submits one preset command, then only advances time and records observations. No threshold callbacks or fab-specific commands remain. Raw saves, commands, annual samples and node-transition logs remain local and ignored by Git. Reports expand the configuration and record measured outcomes separately.
 
-## Allocation direction raised during the investigation
+## Remaining allocation boundary
 
-Dependencies determine eligibility; they do not distribute machinery time or materials. The current scheduler orders production Targets and route priorities, while Reserve can withhold inputs from all unrelated work. This is not an equal-share allocator. The user proposed dividing effort equally among active Targets as a simpler default. That idea is recorded, not implemented in this iteration.
-
-A useful next design must preserve accumulated allocations for large discrete work, leave ongoing upkeep viable, and avoid recalculating a fraction of stock in a way that erases yesterday's reserved share. The observed fab branch demonstrates why topology alone cannot solve resource allocation: protecting only electronics leaves other ingredients exposed; protecting every ingredient greedily can starve maintenance and upstream production. Do not patch that failure with free inputs or unlimited machinery.
-
-### Remaining allocation boundary
-
-Workflow eligibility is shared, but allocation is not yet one common fair-share scheduler: Location Targets retain ordering, routes retain dispatch priorities, and supply policies run through their own loop. Equal sharing among eligible Targets is a proposed next change, not current behavior. Whole-item work would need accumulated shares; maintenance must not lose its inputs to indefinite construction reservations.
+The new equal input sharing applies to direct production admissions and automatic material claims at a Location. It is not a universal fair-share scheduler across routes, purchases, machinery capacity and all workflow nodes. Routes retain dispatch priorities and supply policies their own loop. Active batches keep their materials and occupied actors; Reduce cannot preempt them. Equal sharing also cannot guarantee that an insufficient seed funds a complete bootstrap chain.

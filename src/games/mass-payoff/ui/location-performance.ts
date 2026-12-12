@@ -1,0 +1,9 @@
+import {locationCensus,historyMean} from '../runtime/location-history';
+import {itemName} from '../runtime/content';
+import type {World} from '../runtime/state';
+const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+const n=(q:number)=>q.toLocaleString(undefined,{maximumFractionDigits:2});
+export function locationPerformance(w:World,loc:string){
+ const current=locationCensus(w,loc),mean=historyMean(w,loc),labels:Record<string,string>={'electric-power':'Power (MW)','heat-rejection':'Cooling (MW)',intelligence:'Intelligence (tokens/s)','floor-area':'Floor area (m²)','habitat-volume':'Habitat volume (m³)'};
+ return `<details><summary>Services & utilization</summary><table><thead><tr><th>Service</th><th>Produced now</th><th>Consumed now</th><th>Recent production / consumption</th></tr></thead><tbody>${Object.entries(labels).filter(([id])=>current.produced[id]||current.consumed[id]||mean.produced[id]).map(([id,label])=>{const scale=id==='electric-power'||id==='heat-rejection'?1e6:1;return `<tr><td>${label}</td><td>${n((current.produced[id]??0)/scale)}</td><td>${n((current.consumed[id]??0)/scale)}</td><td>${n((mean.produced[id]??0)/scale)} / ${n((mean.consumed[id]??0)/scale)}</td></tr>`;}).join('')}</tbody></table><p>Power imported: ${n((current.imported['electric-power']??0)/1e6)} MW · exported: ${n((current.exported['electric-power']??0)/1e6)} MW</p><p>${mean.samples} daily samples · approximately the last year · short processes may be missed.</p><table><thead><tr><th>Equipment</th><th>Busy now</th><th>Recent utilization</th></tr></thead><tbody>${Object.entries(current.owned).map(([id,q])=>`<tr><td>${esc(itemName(id))}</td><td>${n(current.busy[id]??0)} / ${n(q)}</td><td>${n((mean.utilization[id]??0)*100)}%</td></tr>`).join('')}</tbody></table></details>`;
+}

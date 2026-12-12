@@ -3,7 +3,7 @@ import { functionUnits, type FunctionId } from './requirements';
 import { resolveRecipeInputs } from './recipe-inputs';
 import {canOperate,recipeEnvironmentBlocker} from './environment';
 import {operatingUses} from './construction-power';
-export interface OperatingContext { solarAvailability:number; solarDistanceAu:number; vacuum?:boolean; functionSupply?:Partial<Record<FunctionId,number>>; qualifiedOccupants?:Stock; supportSubjects?:Stock }
+export interface OperatingContext { solarAvailability:number; solarDistanceAu:number; vacuum?:boolean; gravityMps2?:number; id?:string; functionSupply?:Partial<Record<FunctionId,number>>; qualifiedOccupants?:Stock; supportSubjects?:Stock }
 /** Allocation is physical stock in use by this job. One allocation can supply multiple functions. */
 export function providedFunctions(allocation:Stock,context:OperatingContext,definitions:Record<string,Item>=items):Record<FunctionId,number> {
   if(!Number.isFinite(context.solarAvailability)||context.solarAvailability<0||context.solarAvailability>1||!Number.isFinite(context.solarDistanceAu)||context.solarDistanceAu<=0)throw new Error('Invalid environment');
@@ -24,14 +24,14 @@ export function providedFunctions(allocation:Stock,context:OperatingContext,defi
 }
 /** Pure start-plan check, not a running scheduler. available excludes existing reservations. */
 export function planRecipeStart(recipe:Recipe,available:Stock,inUse:Stock,context:OperatingContext) {
-  const blocker=recipeEnvironmentBlocker(recipe,{vacuum:context.vacuum===true},items);if(blocker)throw new Error(blocker);
+  const blocker=recipeEnvironmentBlocker(recipe,{...context,vacuum:context.vacuum===true},items);if(blocker)throw new Error(blocker);
   const remainingSupportSubjects={...context.supportSubjects};
   if(recipe.subjectItem) {
     if((remainingSupportSubjects[recipe.subjectItem]??0)<1)throw new Error('Unassigned support subject required');
     remainingSupportSubjects[recipe.subjectItem]-=1;
   }
   if(recipe.occupantItem&&(context.qualifiedOccupants?.[recipe.occupantItem]??0)<1)throw new Error('Qualified habitat allocation required');
-  const rates=providedFunctions(inUse,context);
+  const rates=providedFunctions(inUse,context);if((context.gravityMps2??0)>=1)rates['gravity-area']=1e100;
   const unallocated={...available};
   for(const [id,q] of Object.entries(available))if(!items[id]||!Number.isFinite(q)||q<0||(items[id].discrete&&!Number.isInteger(q)))throw new Error('Invalid available inventory');
   for(const [id,q] of Object.entries(inUse)) {

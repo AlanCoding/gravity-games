@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import './register';
-import {initialWorld,atomic,transferAtomic,credit} from './state';
+import {initialWorld,atomic,transferAtomic,credit,detachWear,settleMaintenanceCredit,DAY} from './state';
 import {clone} from './exact';
 import {fillVessels} from './industry';
 import {launch} from './transport';
@@ -22,4 +22,15 @@ it('scoped age transactions isolate local maintenance credits and retain remote 
  const w=initialWorld();credit(w,'leo','ai-satellite',2,true);const local=w.wear.find(c=>c.location==='earth')!;local.maintenanceCredits={repair:123};const remote=w.wear.find(c=>c.location==='leo')!,before=clone(w);
  expect(()=>transferAtomic(w,d=>{const c=d.wear.find(c=>c.location==='earth')!;c.quantity=0;c.maintenanceCredits!.repair=0;throw new Error('failure');},'earth')).toThrow('failure');expect(w).toEqual(before);
  transferAtomic(w,d=>{d.wear.find(c=>c.location==='earth')!.quantity-=1;},'earth');expect(w.wear.find(c=>c.location==='leo')).toBe(remote);expect(w.wear.find(c=>c.location==='leo')).toEqual(before.wear.find(c=>c.location==='leo'));
+});
+
+it('settles upkeep independently after splitting a wear cohort into construction inputs',()=>{
+ const w=initialWorld();credit(w,'mars','robot',2,true);const cohort=w.wear.find(c=>c.location==='mars'&&c.item==='robot')!;
+ const due=cohort.due;cohort.due+=DAY;cohort.maintenanceCredits={maintenance:DAY};
+ const ages=detachWear(w,'mars','robot',1);w.inventories.mars.robot-=1;
+ w.batches.push({id:'construction',recipe:'fixture',location:'mars',count:1,inputs:{robot:1},outputs:{},reserved:{},functions:{},start:0,finish:DAY,paused:false,ages});
+ const copy=clone(w);settleMaintenanceCredit(w,'maintenance',true);
+ expect(w.wear.find(c=>c.location==='mars')!.due).toBe(due);expect(ages[0].due).toBe(due);
+ expect(ages[0].maintenanceCredits).toBeUndefined();
+ const loaded=JSON.parse(JSON.stringify(copy));settleMaintenanceCredit(loaded,'maintenance',true);expect(JSON.stringify(w)).toBe(JSON.stringify(loaded));
 });

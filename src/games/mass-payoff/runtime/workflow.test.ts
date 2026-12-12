@@ -1,4 +1,3 @@
-import {items} from '../data/catalog';
 import {describe,it,expect} from 'vitest';
 import './register';
 import {initialWorld,DAY,credit} from './state';
@@ -28,7 +27,7 @@ it('carries a whole lagging methane vessel on a later Grow shipment',()=>{
 });
 
 import {setSupply,runSupply} from './supply';
-import {configurePlanetBWorkflow,configureFabExpansionWorkflow} from './planet-b-workflow';
+import {configurePlanetBWorkflow} from './planet-b-workflow';
 import {targetReservations} from './target-reservations';
 import {createReserve,linkTargets} from './targets';
 it('gates paid supply operations behind the target that owns them',()=>{
@@ -67,10 +66,8 @@ it('arrival removes the new age credit rather than an equal-date maintained coho
  expect(w.wear.filter(c=>c.location==='leo'&&c.item==='robot').reduce((n,c)=>n+c.quantity,0)).toBe(33);
 });
 
-it('commits a complete capital-saving branch before evaluating already-satisfied gates',()=>{
- const w=initialWorld();configureLocationIndustry(w,'mars');credit(w,'mars','robot',10000,true);for(const [id,q] of Object.entries(items['chip-fab'].componentBill!))credit(w,'mars',id,q*4,true);
- configureFabExpansionWorkflow(w);validateTargetLinks(w);advanceTargetPolicies(w);
- const build=allTargets(w).find(r=>r.target.name==='Fab expansion · build 4')!.target;
- expect(build.enabled).toBe(true);expect(build.reservations!.mars.electronics).toBe(1020000);
- expect(allTargets(w).find(r=>r.target.name==='Fab expansion · save inputs for 8')!.target.enabled).toBe(false);
+it('keeps fab production inside Grow rather than a workflow ladder',()=>{
+ const w=initialWorld();configurePlanetBWorkflow(w);
+ expect(allTargets(w).some(r=>r.target.name.startsWith('Fab expansion'))).toBe(false);
+ expect(allTargets(w).find(r=>r.target.name==='Mars industrial growth')!.target.composition['chip-fab']).toBeGreaterThan(0);
 });

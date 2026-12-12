@@ -1,3 +1,6 @@
+import {assertAreaRoom} from './site-area';
+import {operatingProgram} from './human-capacity';
+import {allocatePowerLinks} from './service-links';
 import {recordTargetOutput} from './targets';
 import {assertQueuedInputs} from './queued-inputs';
 import {robotCount,robotEnergy,subtractRobotClaim,normalizePools} from './pools';
@@ -51,9 +54,10 @@ export function operatingFunctions(functions:Record<string,number>,reserved:Ledg
   if(robots){result['electric-power']=(result['electric-power']??0)+robots*constructionRobot.sitePowerW;}
   return result;
 }
-export function gridFunctionBudget(w:World,loc:string) {
+export function nativeFunctionBudget(w:World,loc:string) {
   const l=locations.find(l=>l.id===loc)!;const budget:Record<string,number>={};
   const free=available(w,loc);
+  if(l.gravityMps2>=1)budget['gravity-area']=1e100;
   for(const [key,q] of Object.entries(free)){const item=definition(key);if(item.provides.length&&canOperate(item,l))for(const p of item.provides)budget[p.function]=(budget[p.function]??0)+Number(q)*p.amount*(p.scaling==='solar'?l.solarAvailability/l.solarDistanceAu**2:1);}
   const flowClaims=new Map<string,Record<string,number>>();
   for(const j of w.batches)if(j.location===loc&&running(j)){
@@ -65,6 +69,32 @@ export function gridFunctionBudget(w:World,loc:string) {
   for(const b of w.legacyBatches??[])if(b.location===loc)for(const [fn,q] of Object.entries(b.functions??{}))budget[fn]=(budget[fn]??0)-q;
   for(const [id,q] of Object.entries(w.inventories[loc]))for(const [fn,n] of Object.entries(items[id]?.baselineServices??{}))budget[fn]=(budget[fn]??0)-n*q;
   return budget;
+}
+/** Export only service capacity beyond the resident program, including between
+ * living batches. A gap between two admissions is not spare life-support power. */
+export function powerExportBudget(w:World,loc:string){
+ const budget=nativeFunctionBudget(w,loc);
+ if(!w.humanSupport[loc])return budget;
+ const required=operatingProgram(w,loc).functions,claims=new Map<string,Record<string,number>>();
+ for(const b of w.batches)if(b.location===loc&&b.support&&running(b)){
+  const key=b.pipelineKey??b.id,claim=claims.get(key)??{};
+  for(const [fn,q] of Object.entries(b.functions))claim[fn]=Math.max(claim[fn]??0,q);
+  claims.set(key,claim);
+ }
+ for(const fn of ['electric-power','heat-rejection']){
+  const active=[...claims.values()].reduce((n,c)=>n+(c[fn]??0),0);
+  budget[fn]=(budget[fn]??0)-Math.max(0,(required[fn]??0)-active);
+ }
+ return budget;
+}
+export function gridFunctionBudget(w:World,loc:string){
+ const budget=nativeFunctionBudget(w,loc);
+ if(w.serviceLinks?.some(l=>l.enabled)){
+  const deltas=allocatePowerLinks(w,l=>powerExportBudget(w,l)).deltas[loc]??{};
+  for(const [key,q] of Object.entries(deltas))budget[key]=(budget[key]??0)+q;
+ }
+ if((budget['electric-power']??0)<-1e-6||(budget['heat-rejection']??0)<-1e-6)budget.intelligence=(budget.intelligence??0)-(available(w,loc)['online-gpu-cluster']??0)*1e6;
+ return budget;
 }
 export function functionBudget(w:World,loc:string){
  const budget=gridFunctionBudget(w,loc),energy=robotEnergy(w.inventories[loc]);
@@ -151,6 +181,7 @@ export function compileProduction(w:World,loc:string,recipeId:string,count=1,buy
   const quote=quoteInputs(check,loc,inputs,buy);acquire(check,loc,quote);
   const outputs:Ledger=Object.fromEntries(Object.entries(r.outputs).map(([id,q])=>[id,exact(q)*count]));
   if(Math.abs(ledgerMass(inputs)-ledgerMass(outputs))>Math.max(1e-7,ledgerMass(inputs)*1e-10))throw new Error(`Unbalanced material equation: ${r.id}`);
+  assertAreaRoom(w,loc,inputs,outputs);
   const physical=planMaterialTransaction(available(check,loc),inputs,outputs);
   for(const id of new Set([...Object.keys(check.inventories[loc]),...Object.keys(physical.remaining)])){const used=(available(check,loc)[id]??0)-(physical.remaining[id]??0);if(used)add(check.inventories[loc],id,-used);}
   if(robotEnergy(check.inventories[loc])+1e-4<batteryNeeded+committedRobotEnergy(w,loc))throw new Error('Robot charge would be consumed as an ingredient');
@@ -233,7 +264,7 @@ export function cancelBatch(w:World,id:string,tree=false){
   if(running(b)){
    const policy=w.supplyPolicies?.find(p=>p.id===b.supplyPolicyId);if(policy?.kind==='fill'&&policy.remaining!==undefined)policy.remaining+=b.supplyQuantity??0;
    settleMaintenanceCredit(w,b.id,true);
-   if(b.recipe==='driver charge and launch')throw new Error('A committed flight has its own lifecycle');
+   if(['driver charge and launch','catcher transfer'].includes(b.recipe))throw new Error('A committed flight has its own lifecycle');
    for(const [item,q] of Object.entries(b.refundInputs??b.inputs)){const source=Object.entries(b.sourceInputs??{}).find(([,s])=>s[item])?.[0];if(source)add(w.inventories[source],item,q);else deposit(w.inventories[b.location],item,q);}
    if(b.ages)w.wear.push(...b.ages.map(c=>({...c,due:c.storedRemaining!==undefined?c.due:c.due+(w.time-b.start)})));
   }
@@ -241,7 +272,7 @@ export function cancelBatch(w:World,id:string,tree=false){
   b.status='cancelled';b.inputs={};b.outputs={};b.reserved={};b.functions={};b.pipelineReserved={};
  }
 }
-export function cancelLocation(w:World,loc:string){for(const b of [...w.batches])if(b.location===loc&&b.recipe!=='driver charge and launch')cancelBatch(w,b.id);}
+export function cancelLocation(w:World,loc:string){for(const b of [...w.batches])if(b.location===loc&&!['driver charge and launch','catcher transfer'].includes(b.recipe))cancelBatch(w,b.id);}
 /** Compatibility command: pausing production was removed; this now cancels work. */
 export const pauseJob=cancelBatch;
 export function startInstruction(w:World,loc:string,recipe:string,count=1,remaining?:number,buyInputs=false,options:ProductionOptions={}) {

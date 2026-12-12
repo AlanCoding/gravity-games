@@ -23,6 +23,8 @@ export function countPeople(stock:Stock):number {
 export type HabitatGrade='minimal'|'standard'|'palace';
 const gradeOrder:Record<HabitatGrade,number>={minimal:0,standard:1,palace:2};
 export const habitats:Record<string,{volumeM3:number;grade:HabitatGrade}>={
+  'orbital-habitat':{volumeM3:10000,grade:'standard'},
+  'island-three':{volumeM3:1.93e9,grade:'palace'},
   'minimal-habitat':{volumeM3:1000,grade:'minimal'},
   'standard-habitat':{volumeM3:5000,grade:'standard'},
   'palace-habitat':{volumeM3:50000,grade:'palace'},

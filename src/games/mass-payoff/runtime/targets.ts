@@ -1,4 +1,4 @@
-import {projectedQuantity} from './inventory-targets';
+import {projectedQuantity,automaticClaimQuantity} from './inventory-targets';
 import {locationItem} from './automation';
 import {allTargets,allocateReservation,withTargetAccess} from './target-reservations';
 /** Shared inventory objectives. Definitions are configuration; progress is execution state. */
@@ -78,6 +78,13 @@ export function configureHumanTarget(w:World,loc:string,population:number,perman
  // Two operating days cover a daily recovery batch plus usable working stock.
  for(const [id,r] of Object.entries(p.processes))if(r.outputs.food)for(const [input,q] of Object.entries(r.inputs))if(p.processes['recover-biological-waste']?.outputs[input])buffer[input]=Math.max(buffer[input]??0,q*p.rates[id]*2);
  const quantities:Ledger={...p.installation};for(const [id,q] of Object.entries(buffer))quantities[id]=(quantities[id]??0)+q;
+ // Explicit commissioning stock, not a recursive production request. Keep a
+ // small replenishable buffer of each stored design alongside installed demand.
+ // These buffers are construction aids, not part of the admission certificate.
+ for(const [id,q] of Object.entries(p.installation)){
+  const stored=items[id]?.offlineId;if(!stored)continue;
+  quantities[stored]=Math.max(quantities[stored]??0,items[stored].discrete?Math.max(1,Math.ceil(q*.01)):q*.01);
+ }
  const t=makeTarget(w,permanent?'Permanent human support':'Human preparation',Object.fromEntries(Object.entries(quantities).map(([id,q])=>[id,q/population])),{kind:'Maintain',scale:population});
  t.support={population,permanent,rates:{...p.rates},buffer};
  // Editing a template preserves identity so existing policy links remain valid.
@@ -91,7 +98,7 @@ export function configureHumanTarget(w:World,loc:string,population:number,perman
  return t.id;
 }
 export function maintainedFloors(w:World,loc:string,priority=Infinity):Ledger{
- const floors:Ledger={};for(const t of (w.locationPlans?.[loc]?.targets??[]).slice(0,priority))if(t.enabled&&t.mode.kind==='Maintain')for(const [id,q] of Object.entries(targetAmounts(t)))if(items[id]?.kind!=='equipment'&&id!=='biomatter')floors[id]=(floors[id]??0)+q;
+ const floors:Ledger={};for(const t of (w.locationPlans?.[loc]?.targets??[]).slice(0,Math.max(0,priority)))if(t.enabled&&t.mode.kind==='Maintain')for(const [id,q] of Object.entries(targetAmounts(t)))if(items[id]?.kind!=='equipment'&&id!=='biomatter')floors[id]=(floors[id]??0)+q;
  return floors;
 }
 export function targetSupport(w:World,loc:string){return w.locationPlans?.[loc]?.targets.find(t=>t.enabled&&t.support);}
@@ -105,7 +112,7 @@ export interface RecipeTarget {target:Target;priority:number;outputs:Ledger;prio
 /** Match an ordinary process to the first location objective it can advance. */
 export function recipeTarget(w:World,loc:string,recipe:{id:string;outputs:Ledger;inputs?:Ledger},view={quantity:(id:string)=>targetQuantity(w,loc,id),projected:(id:string)=>projectedQuantity(w,loc,id)},amounts=targetAmounts):RecipeTarget|undefined{
  const targets=w.locationPlans?.[loc]?.targets??[],cumulative:Ledger={};
- for(const [priority,t] of targets.entries()){
+ for(const [priority,t] of [...targets.entries()].sort((a,b)=>Number(b[1].mode.kind==='Reduce')-Number(a[1].mode.kind==='Reduce'))){
   if(!t.enabled||t.progress.completedAt!==undefined||['Reserve','Gate'].includes(t.mode.kind))continue;
   const all=amounts(t),outputs:Ledger={};
   if(t.mode.kind==='Reduce'){
@@ -113,14 +120,15 @@ export function recipeTarget(w:World,loc:string,recipe:{id:string;outputs:Ledger
    for(const [id,cap] of Object.entries(all)){
     // Named material inputs only. Element substitution is not an instruction
     // to consume this particular Item, and net-zero loops cannot clear it.
-    const net=(recipe.inputs?.[id]??0)-(recipe.outputs[id]??0),have=view.quantity(id),excess=Math.max(0,have-cap);
-    if(net>0&&excess>1e-8){score=Math.max(score,excess/Math.max(have,cap,1));count=Math.max(count,excess/net);}
+    const net=(recipe.inputs?.[id]??0)-(recipe.outputs[id]??0);if(net<=0)continue;
+    const have=view.quantity(id),excess=Math.max(0,have-cap);
+    if(excess>1e-8){score=Math.max(score,excess/Math.max(have,cap,1));count=Math.max(count,excess/net);}
    }
-   if(count>0)return {target:t,priority,outputs:{},priorityOutputs:{},reduction:{score,count}};
+   if(count>0)return {target:t,priority:-1,outputs:{},priorityOutputs:{},reduction:{score,count}};
    continue;
   }
-  for(const [id,q] of Object.entries(all))cumulative[id]=(cumulative[id]??0)+q;
-  for(const id of Object.keys(recipe.outputs))if(all[id]!==undefined)outputs[id]=t.mode.kind==='Once'?view.quantity(id)+Math.max(0,all[id]-(t.progress.completed[id]??0)):cumulative[id];
+  for(const id of Object.keys(recipe.outputs))if(all[id]!==undefined)cumulative[id]=(cumulative[id]??0)+all[id];
+  for(const id of Object.keys(recipe.outputs))if(all[id]!==undefined)outputs[id]=t.mode.kind==='Once'?Math.max(0,view.quantity(id)-automaticClaimQuantity(w,loc,id))+Math.max(0,all[id]-(t.progress.completed[id]??0)):cumulative[id];
   const deficient=targets.length===1||Object.entries(outputs).some(([id,q])=>q>view.projected(id)+1e-8);
   // With one target retain the existing admission path. With ordered targets,
   // satisfied outputs must not mask a lower-priority request for the same Item.
@@ -200,7 +208,7 @@ export function createGate(w:World,location:string,name:string,condition:TargetC
  w.locationPlans??={};w.locationPlans[location]??={targets:[],executor:{enabled:false,preset:'custom',rows:[],next:w.time,scale:1,blockers:{},started:0,imports:false,growth:1.25}};
  w.locationPlans[location].targets.push(t);return t.id;
 }
-export function cancelTarget(w:World,id:string){const row=allTargets(w).find(r=>r.target.id===id);if(!row)throw new Error('Unknown target');row.target.enabled=false;if(row.target.workflow)row.target.workflow.activatedAt??=w.time;delete row.target.reservations;if(row.schedule)row.schedule.enabled=false;}
+export function cancelTarget(w:World,id:string){const row=allTargets(w).find(r=>r.target.id===id);if(!row)throw new Error('Unknown target');row.target.enabled=false;if(w.automaticReservations)w.automaticReservations=w.automaticReservations.filter(a=>a.ownerTargetId!==id);if(row.target.workflow)row.target.workflow.activatedAt??=w.time;delete row.target.reservations;if(row.schedule)row.schedule.enabled=false;}
 export function validateTargetLinks(w:World){
  const rows=allTargets(w),ids=new Set<string>(),incoming=new Set<string>();
  const byId=new Map(rows.map(r=>[r.target.id,r.target]));

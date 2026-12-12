@@ -28,6 +28,9 @@ export function targetReservations(w:World,location:string,stock:Ledger,candidat
  return rows;
 }
 export function subtractTargetReservations(w:World,location:string,stock:Ledger){
+ if(w.productionAccess?.location===location&&w.productionAccess.essential)return;
+ // Reduce has precedence over unspent claims, never over inputs already in a batch.
+ if(w.targetAccess&&allTargets(w).some(({target:t})=>t.id===w.targetAccess&&t.mode.kind==='Reduce'&&t.enabled&&t.progress.completedAt===undefined))return;
  const candidates=allTargets(w).filter(({target:t,location:loc})=>(t.enabled||t.workflow&&t.workflow.activatedAt===undefined&&t.reservations)&&t.progress.completedAt===undefined&&(t.reservations?.[location]||t.mode.kind==='Reserve'&&loc===location));
  if(!candidates.length)return;
  const work={...stock};for(const {target,claim} of targetReservations(w,location,work,candidates))if(target.id!==w.targetAccess)for(const [id,q] of Object.entries(claim))stock[id]=Math.max(0,(stock[id]??0)-q);
@@ -53,4 +56,12 @@ export function targetAccessScope(w:World,id:string|undefined){
 }
 export function withTargetAccess<T>(w:World,id:string|undefined,operation:()=>T):T{
  const close=targetAccessScope(w,id);try{return operation();}finally{close();}
+}
+
+export function subtractAutomaticReservations(w:World,loc:string,stock:Ledger){
+ const access=w.productionAccess;if(access?.location===loc&&access.essential)return;
+ for(const a of w.automaticReservations??[])if(a.location===loc&&!(a.ownerTargetId===w.targetAccess&&a.recipeId===access?.recipeId))for(const [id,q] of Object.entries(a.heldInputs))stock[id]=Math.max(0,(stock[id]??0)-q);
+ if(access?.location!==loc||!access.limits)return;
+ const work={...stock},allow=allocateReservation(work,access.limits);
+ for(const id of Object.keys(stock))if(access.limits[id]!==undefined||tankInfo(id)?.material&&access.limits[tankInfo(id)!.material]!==undefined)stock[id]=Math.min(stock[id],allow[id]??0);
 }

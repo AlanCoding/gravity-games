@@ -91,7 +91,7 @@ export function validateCatalog(): string[] {
   checkStock(economy.earthLaunch.boosterPropellantKg,'booster propellant');
   checkStock(economy.earthLaunch.shipPropellantKg,'ship propellant');
   for(const r of routes)assert(ids.has(r.from)&&ids.has(r.to)&&locations.find(l=>l.id===r.from)?.travelAllowed!==false&&locations.find(l=>l.id===r.to)?.travelAllowed!==false&&r.deltaVMps>=0&&r.flightDays>0,`${r.id}: route`);
-  for(const s of spacecraft){assert(!!items[s.id],`${s.id}: item`);checkStock(s.fuel,s.id);assert(Math.abs(Object.values(s.fuel).reduce((a,b)=>a+b,0)-1)<1e-9,`${s.id}: fuel fractions`);}
+  for(const s of spacecraft){assert(!!items[s.id],`${s.id}: item`);checkStock(s.fuel,s.id);assert(Math.abs(Object.values(s.fuel).reduce((a,b)=>a+b,0)-(s.tankKg===0&&s.thrustN===0?0:1))<1e-9,`${s.id}: fuel fractions`);}
   checkStock(economy.startingInventory,'start');
   for(const offer of economy.offers)assert(!!items[offer.item]&&offer.usdPerUnit>0&&offer.unitsPerYear>0,`${offer.item}: offer`);
   return errors;

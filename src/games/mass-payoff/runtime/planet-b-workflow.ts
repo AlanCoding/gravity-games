@@ -1,6 +1,6 @@
 /** One inspectable strategy, built entirely from ordinary Targets and Routes.
  * No runtime callbacks, inventory grants, or controller-side stage decisions. */
-import {configureLocationIndustry,configureHumanTarget,createReserve,linkTargets,createGate,setTargetDependencies,targetAmounts,makeTarget,validateTargetLinks} from './targets';
+import {configureLocationIndustry,configureHumanTarget,createReduce,createGate,setTargetDependencies,targetAmounts,makeTarget,validateTargetLinks} from './targets';
 import {allTargets} from './target-reservations';
 import {configureGrowingFreight} from './growing-freight';
 import {configureMarsService} from './mars-service';
@@ -9,15 +9,16 @@ import {newSchedule} from './transport';
 import {setRouteTarget} from './route-targets';
 import {passengerTemplate} from './awake-transit';
 import {setSupply} from './supply';
-import {runtimeOffers,massOf} from './content';
+import {runtimeOffers,massOf,isFluid,tankMap} from './content';
 import {items} from '../data/catalog';
 import {DAY,type World} from './state';
 import {setProductionCadence} from './automation';
 import type {Ledger} from './exact';
-export function configurePlanetBWorkflow(w:World,options={fabExpansion:true}){
+export function configurePlanetBWorkflow(w:World){
  if(allTargets(w).some(r=>r.target.name==='Planet B · industrial threshold'))throw new Error('Planet B workflow already configured');
  setProductionCadence(w,DAY);
  const industry=configureLocationIndustry(w,'mars');
+ configureMarsRecovery(w);
  const seedRoutes=configureMarsService(w,routePrefills[0].rows.map(r=>({...r,priority:r.item==='robot'&&r.target===1000?116:r.priority})),32);
  configureGrowingFreight(w,true);
  const rows=()=>allTargets(w),find=(id:string)=>rows().find(r=>r.target.id===id)!.target;
@@ -39,7 +40,7 @@ export function configurePlanetBWorkflow(w:World,options={fabExpansion:true}){
  w.schedules.find(s=>s.name==='Growth · LEO freight and propellant')!.priority=40;
  // Growth remains parallel with preparation; only the optional final cap stops it.
  find(industry).condition={kind:'Inventory',location:'mars',amounts:{robot:2000000}};
- const industrial=createGate(w,'mars','Planet B · industrial threshold',{kind:'Inventory',location:'mars',amounts:{robot:100000}});
+ const industrial=createGate(w,'mars','Planet B · industrial threshold',{kind:'Inventory',location:'mars',amounts:{robot:500000}});
  const support=configureHumanTarget(w,'mars',1000000,true);setTargetDependencies(w,support,[industrial]);
  const supportReady=createGate(w,'mars','Planet B · permanent support ready',{kind:'Inventory',location:'mars',amounts:targetAmounts(find(support))});setTargetDependencies(w,supportReady,[industrial]);
  // Orbital support uses the same finite habitat model currently used by the game.
@@ -71,39 +72,55 @@ export function configurePlanetBWorkflow(w:World,options={fabExpansion:true}){
  supply({kind:'purchase',item:'gas-vessel',target:1000000,cashFloor:1e8});
  supply({kind:'fill',location:'earth',design:'gas-vessel',material:'oxygen-gas',target:Math.max(stock['oxygen-gas']??0,1000000),batchKg:1000000,lanes:10000,buy:true});
  for(const [item,target] of Object.entries(earthPassengers))if(runtimeOffers[item]&&!['oxygen-gas','gas-vessel'].includes(item))setSupply(w,{kind:'purchase',item,target,cashFloor:1e8,targetId:lift});
- if(options.fabExpansion)configureFabExpansionWorkflow(w);
+ configureBiologicalSeed(w);configureOrbitalGasSupply(w);
  validateTargetLinks(w);return {industry,ready,industrial,support,supportReady,freight,leoReady,window,lift,onward};
 }
 
-/** Authored capital-saving branch. Small feasible consumers must not spend the
- * entire electronics stream before a whole fab can be admitted. */
-export function configureFabExpansionWorkflow(w:World,scope:'electronics'|'complete'='complete'){
- if(allTargets(w).some(r=>r.target.name==='Fab expansion · workforce ready'))throw new Error('Fab expansion already configured');
- if(!w.locationPlans?.mars)throw new Error('Configure Mars industry first');
- let previous=createGate(w,'mars','Fab expansion · workforce ready',{kind:'Inventory',location:'mars',amounts:{robot:10000}});
- const ids=[previous];
- for(const count of [4,8,16,32,64]){
-  const inputs=Object.fromEntries(Object.entries(scope==='electronics'?{electronics:255000}:items['chip-fab'].componentBill!).map(([id,q])=>[id,q*count]));
-  const reserve=createReserve(w,'mars',`Fab expansion · save ${scope==='electronics'?'electronics':'inputs'} for ${count}`,inputs,100*365.25*DAY);
-  const t=allTargets(w).find(r=>r.target.id===reserve)!.target;t.condition={kind:'Inventory',location:'mars',amounts:inputs};
-  setTargetDependencies(w,reserve,[previous]);
-  const build=makeTarget(w,`Fab expansion · build ${count}`,{'chip-fab':count},{kind:'Once',scale:1});
-  w.locationPlans.mars.targets.unshift(build);linkTargets(w,reserve,build.id);setTargetDependencies(w,build.id,[reserve]);
-  previous=build.id;ids.push(reserve,build.id);
- }
- validateTargetLinks(w);return ids;
+/** A standing input-clearing Target, parallel to growth and later settlement. */
+export function configureMarsRecovery(w:World){
+ const existing=w.locationPlans?.mars?.targets.find(t=>t.name==='Mars · recover damaged equipment');
+ if(existing)return existing.id;
+ return createReduce(w,'mars','Mars · recover damaged equipment',Object.fromEntries(Object.keys(items).filter(id=>id.startsWith('broken-')).map(id=>[id,0])));
 }
 
-/** Explicit configuration edit for the earlier electronics-only experiment. */
-export function reserveFabInputs(w:World){
- for(const {target:t} of allTargets(w)){
-  if(t.progress.completedAt!==undefined)continue;
-  const match=t.name.match(/^Fab expansion · (?:save electronics for|save inputs for|build) (\d+)$/);if(!match)continue;
-  const count=Number(match[1]),pending=w.batches.filter(b=>b.targetId===t.id&&(b.status==='running'||b.status==='queued')).reduce((n,b)=>n+(b.outputs['chip-fab']??0),0);
-  const remaining=t.mode.kind==='Once'?Math.max(0,count-(t.progress.completed['chip-fab']??0)-pending):count;
-  const inputs=Object.fromEntries(Object.entries(items['chip-fab'].componentBill!).map(([id,q])=>[id,q*remaining]));
-  if(t.mode.kind==='Reserve'){t.composition=inputs;t.condition={kind:'Inventory',location:'mars',amounts:inputs};t.name=`Fab expansion · save inputs for ${count}`;}
-  else if(t.mode.kind==='Once'&&t.enabled)t.reservations={mars:inputs};
+/** Purchased living seed travels through ordinary finite routes, never a grant. */
+export function configureBiologicalSeed(w:World){
+ if(w.schedules.some(s=>s.name==='Biological seed · Mars'))return;
+ const composition={biomatter:1000,food:10000};let previous:string|undefined;
+ for(const [origin,destination,label] of [['earth','leo','LEO'],['leo','mars','Mars']]){
+  const id=newSchedule(w,{origin,destination,craft:'starbarge',returnToOrigin:origin==='earth',buyInputs:origin==='earth',cargo:{}},[],'interval');
+  const s=w.schedules.find(s=>s.id===id)!;s.name=`Biological seed · ${label}`;s.buyCargo=origin==='earth';s.priority=950;s.interval=DAY;s.fleetLimit=8;
+  const t=makeTarget(w,s.name,composition,{kind:'Once',scale:1});setRouteTarget(w,id,t);
+  if(previous)setTargetDependencies(w,t.id,[previous]);previous=t.id;
  }
- validateTargetLinks(w);
+}
+/** Editable strategy update for an established, uninhabited campaign. */
+export function configureLaterSettlement(w:World,robots=500000){
+ if(Object.entries(w.inventories.mars).some(([id,q])=>q>0&&items[id]?.populationGroup)||w.flights.some(f=>Object.keys(f.plan.cargo).some(id=>items[id]?.populationGroup)))throw new Error('Apply before passenger migration');
+ const rows=()=>allTargets(w),named=(name:string)=>rows().find(r=>r.target.name===name)?.target;
+ const support=named('Permanent human support');if(!support)throw new Error('Configure Planet B first');
+ const gate=createGate(w,'mars','Planet B · expanded industrial threshold',{kind:'Inventory',location:'mars',amounts:{robot:robots}});
+ for(const loc of ['mars','leo']){
+  const old=w.locationPlans?.[loc]?.targets.find(t=>t.support);if(!old)continue;
+  const id=configureHumanTarget(w,loc,old.support!.population,old.support!.permanent),t=rows().find(r=>r.target.id===id)!.target;
+  // In-progress work keeps its inputs; only future admissions wait for the gate.
+  t.workflow={dependsOn:[gate]};t.enabled=false;
+ }
+ const ready=named('Planet B · permanent support ready')!;
+ ready.condition={kind:'Inventory',location:'mars',amounts:targetAmounts(named('Permanent human support')!)};
+ setTargetDependencies(w,ready.id,[gate]);
+ const grow=w.locationPlans!.mars.targets.find(t=>t.mode.kind==='Grow')!;delete grow.condition;grow.enabled=true;
+ configureBiologicalSeed(w);validateTargetLinks(w);return gate;
+}
+
+/** Route auto-purchasing cannot materialize filled gas vessels. Author the
+ * matching finite fill orders explicitly, using the existing supply model. */
+export function configureOrbitalGasSupply(w:World){
+ const route=w.schedules.find(s=>s.name==='Planet B · stage orbital habitat and provisions');
+ if(!route?.target)throw new Error('Configure Planet B first');
+ for(const [material,target] of Object.entries(targetAmounts(route.target)))if(isFluid(material)){
+  const design=tankMap['gas-vessel'].capacity[material]?'gas-vessel':'cryo-vessel';
+  if(!tankMap[design].capacity[material])throw new Error(`No transport vessel for ${material}`);
+  setSupply(w,{kind:'fill',location:'earth',design,material,target,batchKg:1000000,lanes:10000,buy:true,remaining:target,targetId:route.target.id});
+ }
 }

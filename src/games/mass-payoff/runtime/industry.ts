@@ -36,24 +36,38 @@ function captureGasUnchecked(w:World,loc:string,material:string,kg:number,lanes:
   add(atmosphere,material,-kg);
   const id=nextId(w,'capture');w.batches.push({id,actorItem:host,status:'running',location:loc,recipe:`capture ${material}`,count:1,sourceInputs:{[source]:{[material]:kg}},inputs,outputs,reserved:{[host]:Q*lanes},functions:{'electric-power':watts,'heat-rejection':watts},start:w.time,finish:w.time+duration,paused:false});return id;
 }
-export function launchDriver(w:World,loc:string,cargo:Ledger) {
-  if(loc!=='moon-equator')throw new Error('Driver reference is qualified only at the lunar equator');
-  const free=available(w,loc);if((free[onlineId('mass-driver')]??0)<Q||(free.cinderburn??0)<Q)throw new Error('A mass driver and reinforced Cinderburn are required');
-  const mass=ledgerMass(cargo);if(!mass)throw new Error('Select cargo');
-  for(const [id] of Object.entries(cargo))if(!items[id]||items[id].maxAccelerationMps2<1000||items[id].populationGroup||items[id].specialRule)throw new Error(`${id} cannot tolerate the 1,000 m/s² driver`);
-  const r=idealLloDelivery(),deltaV=r.insertionMps+100;
-  const prop=exact(Math.ceil((1000+Number(mass))*Math.expm1(deltaV/(280*9.80665))));
-  if(mass+exact(1000)+prop>exact(10000))throw new Error('10 t accelerated package includes stage, cargo and insertion propellant');
-  const fuel:Ledger={'aluminum-metal':prop*54/102,'liquid-oxygen':prop-prop*54/102};quoteInputs(w,loc,fuel,false);
-  const packageMass=Number(mass+exact(1000)+prop),energy=.5*packageMass*r.launchMps**2/.7;
-  const budget=functionBudget(w,loc),power=Math.min(budget['electric-power']??0,budget['heat-rejection']??0);
-  if(power<=0)throw new Error('Driver needs available solar power and cooling');
-  const charge=Number(Math.ceil(Math.max(energy/power,packageMass/1e6*86400)));
-  for(const [id,q] of Object.entries(cargo))debit(w,loc,id,q);debit(w,loc,'cinderburn',Q);takeMaterials(w,loc,fuel);
-  const flightId=nextId(w,'driver-flight'),finish=w.time+charge+Number(Math.ceil(r.flightSeconds));
-  w.flights.push({id:flightId,plan:{origin:loc,destination:'llo',craft:'cinderburn',returnToOrigin:false,cargo:clone(cargo),buyInputs:false},cargo:clone(cargo),craft:{cinderburn:Q},propellant:fuel,departure:w.time,launchAt:w.time+charge,arrival:finish,finish,arrived:false,phases:[`Charge ${energy.toExponential(3)} J · ${r.launchMps.toFixed(1)} m/s ramp · ${deltaV.toFixed(1)} m/s insertion including 100 m/s margin`]});
-  w.batches.push({id:nextId(w,'driver-charge'),actorItem:onlineId('mass-driver'),status:'running',location:loc,recipe:'driver charge and launch',count:1,inputs:{},outputs:{},reserved:{[onlineId('mass-driver')]:Q},functions:{'electric-power':power,'heat-rejection':power},start:w.time,finish:w.time+charge,paused:false});
-  log(w,'Lunar driver committed: package insertion fuel and LLO capture accounted.');return flightId;
+/** Shared qualification for both one-off excursions and automated routes. */
+export function driverPropulsion(mass:number,power=Infinity,launcher='mass-driver'){
+ const r=idealLloDelivery(),deltaV=r.insertionMps+100;
+ const prop=Math.ceil((1000+mass)*Math.expm1(deltaV/(280*9.80665)));
+ const sling=launcher==='lunar-sling',limit=sling?3000:10000;
+ if(mass+1000+prop>limit)throw new Error(`${limit/1000} t accelerated package includes stage, cargo and insertion propellant`);
+ const fuel:Ledger={'aluminum-metal':prop*54/102,'liquid-oxygen':prop-prop*54/102};
+ const packageMass=mass+1000+prop,energy=sling?3*29781249570.826416:.5*packageMass*r.launchMps**2/.7;
+ const charge=Math.ceil(Math.max(energy/power,sling?6633.486:packageMass/1e6*86400));
+ return {r,deltaV,fuel,energy,charge,duration:charge+Math.ceil(r.flightSeconds)};
+}
+export function quoteDriver(w:World,loc:string,cargo:Ledger,launcher='mass-driver'){
+ if(loc!=='moon-equator')throw new Error('Driver reference is qualified only at the lunar equator');
+ const free=available(w,loc);if((free[onlineId(launcher)]??0)<Q||(free.cinderburn??0)<Q)throw new Error('A mass driver and reinforced Cinderburn are required');
+ const mass=ledgerMass(cargo);if(!mass)throw new Error('Select cargo');
+ const check:World={...w,inventories:{...w.inventories,[loc]:{...w.inventories[loc]}},wear:[]};
+ for(const [id,q] of Object.entries(cargo)){
+  if(!items[id]||items[id].maxAccelerationMps2<(launcher==='lunar-sling'?50*9.80665:1000)||items[id].populationGroup||items[id].specialRule)throw new Error(`${id} cannot tolerate the ${launcher==='lunar-sling'?'50-g sling':'1,000 m/s² driver'}`);
+  debit(check,loc,id,q);
+ }
+ const budget=functionBudget(w,loc),power=Math.min(budget['electric-power']??0,budget['heat-rejection']??0);
+ if(power<=0)throw new Error('Driver needs available solar power and cooling');
+ const p=driverPropulsion(mass,power,launcher),quote=quoteInputs(check,loc,p.fuel,false);
+ return {...p,power,quote,mass};
+}
+export function launchDriver(w:World,loc:string,cargo:Ledger,scheduleId?:string,launcher:'mass-driver'|'lunar-sling'='mass-driver') {
+ const {r,deltaV,fuel,energy,charge,duration}=quoteDriver(w,loc,cargo,launcher);
+ for(const [id,q] of Object.entries(cargo))debit(w,loc,id,q);debit(w,loc,'cinderburn',Q);takeMaterials(w,loc,fuel);
+ const flightId=nextId(w,'driver-flight'),finish=w.time+duration;
+ w.flights.push({id:flightId,scheduleId,plan:{mode:'MassDriver',launcher,origin:loc,destination:'llo',craft:'cinderburn',returnToOrigin:false,cargo:clone(cargo),buyInputs:false},cargo:clone(cargo),craft:{cinderburn:Q},propellant:fuel,departure:w.time,launchAt:w.time+charge,arrival:finish,finish,arrived:false,phases:[`Charge ${energy.toExponential(3)} J · ${r.launchMps.toFixed(1)} m/s ramp · ${deltaV.toFixed(1)} m/s insertion including 100 m/s margin`]});
+ w.batches.push({id:nextId(w,'driver-charge'),actorItem:onlineId(launcher),status:'running',location:loc,recipe:'driver charge and launch',count:1,inputs:{},outputs:{},reserved:{[onlineId(launcher)]:Q},functions:{'electric-power':energy/charge,'heat-rejection':energy/charge},start:w.time,finish:w.time+charge,paused:false});
+ log(w,'Lunar driver committed: package insertion fuel and LLO capture accounted.');return flightId;
 }
 export const seedManifest:Ledger={robot:100*Q,factory:Q,refinery:Q,'chemical-plant':Q,'solar-array':exact(100000),radiator:exact(50000),'industrial-vessel':2*Q,battery:exact(1200),'power-electronics':exact(600),electronics:exact(3000),steel:exact(10000),polymer:exact(5000)};
 export const seedLocations=locations.filter(l=>['moon-equator','moon-pole','mars'].includes(l.id));

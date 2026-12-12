@@ -1,4 +1,4 @@
-import {subtractTargetReservations} from './target-reservations';
+import {subtractTargetReservations,subtractAutomaticReservations} from './target-reservations';
 import {normalizePools,validatePools,robotCount,subtractRobotClaim} from './pools';
 import {installOnlineCatalog,onlineId} from './online-catalog';
 import { economy, locations, items } from '../data/catalog';
@@ -11,7 +11,7 @@ export interface BuildPriority {item:string;perScale:number;minimum?:number}
 export interface ConstructionPolicy {settlementTarget?:number;enabled:boolean;preset:string;rows:BuildPriority[];next:number;scale:number;blockers:Record<string,string>;started:number;imports:boolean;growth:number}
 export interface LocationItem {construction?:ConstructionPolicy;autoEnabled:boolean;processes:{recipe:string;enabled:boolean;targetItem?:string;target?:number;targets?:Record<string,number>}[];blockers:Record<string,string>;next:number}
 export interface ManifestRule { item: string; priority: number; cap?: number; target?:number;keep?:number;targetLocations?:string[] }
-export interface JourneyPlan { origin:string; destination:string; craft:string; returnToOrigin:boolean; cargo:Ledger; buyInputs:boolean; contracts?:string[] }
+export interface JourneyPlan { mode?:'Spacecraft'|'MassDriver'; launcher?:'mass-driver'|'lunar-sling'; origin:string; destination:string; craft:string; returnToOrigin:boolean; cargo:Ledger; buyInputs:boolean; contracts?:string[] }
 export interface Flight { livingAt?:number; id:string; scheduleId?:string; plan:JourneyPlan; cargo:Ledger; craft:Ledger; propellant:Ledger; returnPropellant?:Ledger; departure:number; launchAt?:number; arrival:number; finish:number; arrived:boolean; phases:string[]; ages?:WearCohort[] }
 export interface Schedule { minimumPayloadKg?:number; minimumPayloadCapacityKg?:number; target?:import("./targets").Target; buyCargo?:boolean; allowEmpty?:boolean; remaining?:Ledger; id:string; name:string; plan:JourneyPlan; rules:ManifestRule[]; trigger:'manual'|'full'|'interval'; interval:number; next:number; priority:number; fleetLimit:number; enabled:boolean; blocker:string }
 export interface ProcessBatch {
@@ -28,8 +28,12 @@ export interface SupportCertificate { location:string; population:Ledger; floors
 export interface HumanSupport { provisional?:boolean; warningDays?:number; version:1; step:number; next:number; carries:Ledger; target:Ledger; maintenance:Ledger; cycles:number; legacyWear?:{item:string;quantity:number;rate:number;carry:number;life:number}[] }
 export interface LegacyBatch { location:string; recipe:string; due:number; outputs:Ledger; reserved?:Ledger; functions?:Record<string,number> }
 export interface World {
+ locationHistory?:import('./location-history').LocationHistory;
+ serviceLinks?:import("./service-links").ServiceLink[];
  /** Transient admission context; never saved. */
  targetAccess?:string;
+ productionAccess?:import('./automatic-reservations').ProductionAccess;
+ automaticReservations?:import('./automatic-reservations').AutomaticReservation[];
  locationPlans?:Record<string,import("./targets").LocationPlan>;
  gameOver?:{time:number;location:string;cause:string;group:string};
   supplyPolicies?:import('./supply').SupplyPolicy[];
@@ -100,6 +104,7 @@ export function available(w:World,location:string):Ledger {
   const stock={...w.inventories[location]};const floor=reserved(w,location);
   for(const [id,q] of Object.entries(floor)){if(id==='robot'){subtractRobotClaim(stock,q);continue;}const next=(stock[id]??0)-q;if(next< -1e-8)throw new Error(`Equipment overallocated at ${location}: ${id} (${stock[id]??0} owned, ${q} claimed)`);stock[id]=Math.max(0,next);}
   subtractTargetReservations(w,location,stock);
+  subtractAutomaticReservations(w,location,stock);
   return stock;
 }
 export function debit(w:World,location:string,item:string,q:number,internal=false) {
@@ -116,7 +121,7 @@ export function detachWear(w:World,location:string,item:string,quantity:number):
   // Legacy pooled stock has no individual ages. Transfers inherit its earliest
   // owed retirement, conservatively, rather than receiving a fresh lifetime.
   for(const cohort of w.humanSupport?.[location]?.legacyWear??[])if(cohort.item===item&&left&&cohort.quantity){const take=minQuantity(cohort.quantity,left),remaining=cohort.life*Q-cohort.carry;cohort.quantity-=take;left-=take;removed.push({location,item,quantity:take,due:w.time+(remaining>0?remaining/cohort.rate:0)});}
-  for(const c of w.wear.filter(c=>c.location===location&&c.item===item).sort((a,b)=>a.due-b.due))if(left){const take=c.quantity<left?c.quantity:left;c.quantity-=take;left-=take;removed.push({...c,quantity:take});}
+  for(const c of w.wear.filter(c=>c.location===location&&c.item===item).sort((a,b)=>a.due-b.due))if(left){const take=c.quantity<left?c.quantity:left;c.quantity-=take;left-=take;removed.push({...c,quantity:take,...(c.maintenanceCredits?{maintenanceCredits:{...c.maintenanceCredits}}:{})});}
   w.wear=w.wear.filter(c=>c.quantity>0);return removed;
 }
 const minQuantity=(a:number,b:number)=>a<b?a:b;

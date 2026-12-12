@@ -41,6 +41,11 @@ hardware('passenger-cabin','Awake passenger cabin',{steel:500,'aluminum-metal':5
 items['passenger-cabin'].endOfLife=undefined;items['passenger-cabin'].lifetimeDays=null;
 hardware('refurbishment-bay','Whole-craft refurbishment bay',{steel:80000,'aluminum-metal':10000,electronics:10000},100);
 hardware('ai-satellite','Commercial AI satellite',{'ai-compute':1000,'solar-array':5000,radiator:2000,'aluminum-metal':2000},10,'factory',1825);
+// GPU capacity is generic tokens/second, not a catalog of AI models.
+hardware('gpu-cluster','GPU cluster',{'ai-compute':1000,'aluminum-metal':200,electronics:20},10);
+items['gpu-cluster'].provides=[{function:'intelligence',amount:1e6,unit:'tokens/s',scaling:'constant'}];
+hardware('power-transmitter','Orbital power transmitter',{electronics:2000,'native-copper':2000,'aluminum-metal':6000},30);
+hardware('power-receiver','Power receiver',{electronics:1000,'native-copper':2000,steel:17000},30);
 hardware('question-satellite','Question computer satellite',{'scientific-compute':1000,'solar-array':5000,radiator:2000,'aluminum-metal':2000},10,'factory',3650);
 // Transit berths contain conserved people plus whole chambers and integrated power.
 // Hibernation is an explicit fictional scenario technology; no food/air is credited.
@@ -53,11 +58,17 @@ for(const [id,person] of Object.entries(transitGroups)) {
 }
 items['tested-steel-residue']={...items.steel,id:'tested-steel-residue',name:'Tested steel coupons'};
 items.starbarge.name='Starhauler';
+items['sol-invictus'].name='Sol Invictus · solar-electric tug';
 items['worn-starbarge']={...items.starbarge,id:'worn-starbarge',name:'Starhauler · needs refurbishment',provides:[]};
 items['starbarge-refurbishment-residue']={...items.steel,id:'starbarge-refurbishment-residue',name:'Starhauler refurbishment residue',composition:items.starbarge.composition};
 // Provisional MVP operating receipts per deployed unit, not company valuations.
 // Scale through paid physical expansion; market saturation is not modeled.
-export const satelliteModel = { operatingLocations:['leo','industrial-orbit','heo','llo','earth-moon-l1','earth-moon-l4','earth-moon-l5'], powerW:201000, heatW:201000, questionOpsPerSecond:1_000_000_000_000_000, aiUsdPerDay:500_000, internetUsdPerDay:2_000 };
+export const satelliteModel = { operatingLocations:['heliocentric-compute','leo','industrial-orbit','heo','llo','earth-moon-l1','earth-moon-l4','earth-moon-l5'], powerW:201000, heatW:201000, questionOpsPerSecond:1_000_000_000_000_000, aiUsdPerDay:500_000, internetUsdPerDay:2_000 };
+/** Authored MVP exchange rate preserves existing satellite receipts at full export. */
+export const intelligenceModel={tokensPerKgGpuSecond:1000,usdPerToken:satelliteModel.aiUsdPerDay/(86400*1e6)};
+items['ai-satellite'].provides=[{function:'intelligence',amount:1e6,unit:'tokens/s',scaling:'constant'}];
+items['ai-satellite'].operatingLocations=[...satelliteModel.operatingLocations];
+for(const id of ['person','person-true-believer','person-redneck'])items[id].provides=[...items[id].provides,{function:'intelligence',amount:1,unit:'tokens/s',scaling:'constant'}];
 export const runtimeOffers: Record<string,{price:number;yearly:number}> = Object.fromEntries(economy.offers.map(o=>[o.item,{price:exact(o.usdPerUnit),yearly:exact(o.unitsPerYear)}]));
 for(const [id,usd,annual] of [['passenger-cabin',2e6,1e6],['liquid-water',.05,1e12],['water',.05,1e12],['co2',.1,1e11],['cinderburn-lox-tank',30000,1e6],['liquid-oxygen',.15,1e11],['liquid-hydrogen',6,1e9],['liquid-nitrogen',.2,1e11],['gas-vessel',1000,1e8],['cryo-vessel',100000,1e5],['industrial-vessel',1e7,1e4],['refurbishment-bay',20e6,1000],['frostfire',80e6,1000],['launch-pad',200e6,100],['question-satellite',10e6,1e5],['ai-satellite',8e6,1e5]] as const) runtimeOffers[id]={price:exact(usd),yearly:exact(annual)};
 export function tankKey(design: string, material='', fill=0) { return fill===0 ? design : `tank|${design}|${material}|${fill}`; }

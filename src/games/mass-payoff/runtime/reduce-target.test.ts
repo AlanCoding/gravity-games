@@ -34,10 +34,10 @@ it('does not preempt an existing batch and starts after its crew becomes free',(
  runAutomaticProduction(w);expect(w.batches.find(b=>b.id==='existing')!.status).toBe('running');expect(w.batches.some(b=>b.recipe==='refurbish-starbarge')).toBe(false);
  w.time=DAY;finishProduction(w);runAutomaticProduction(w);expect(w.batches.some(b=>b.recipe==='refurbish-starbarge')).toBe(true);
 });
-it('respects reserved inputs, missing ingredients and actor disable without generating upstream work',()=>{
- const w=fixture(1);const id=createReserve(w,'earth','Hold ship',{'worn-starbarge':1},10*DAY);runAutomaticProduction(w);expect(w.batches.some(b=>b.recipe==='refurbish-starbarge')).toBe(false);
- cancelTarget(w,id);w.time=DAY;w.inventories.earth.electronics=0;runAutomaticProduction(w);expect(w.batches.some(b=>b.recipe==='refurbish-starbarge')).toBe(false);expect(w.supplyPolicies??[]).toHaveLength(0);
- credit(w,'earth','electronics',10,true);locationItem(w,'earth','refurbishment-bay').autoEnabled=false;w.time=2*DAY;runAutomaticProduction(w);expect(w.batches.some(b=>b.recipe==='refurbish-starbarge')).toBe(false);
+it('uses unspent reservations before pull demand but still respects ingredients and disabled actors',()=>{
+ const w=fixture(1);const id=createReserve(w,'earth','Hold ship',{'worn-starbarge':1},10*DAY);runAutomaticProduction(w);const first=w.batches.find(b=>b.recipe==='refurbish-starbarge')!;expect(first).toBeDefined();cancelBatch(w,first.id);
+ cancelTarget(w,id);w.time=DAY;w.inventories.earth.electronics=0;runAutomaticProduction(w);expect(w.batches.some(b=>b.recipe==='refurbish-starbarge'&&b.status==='running')).toBe(false);expect(w.supplyPolicies??[]).toHaveLength(0);
+ credit(w,'earth','electronics',10,true);locationItem(w,'earth','refurbishment-bay').autoEnabled=false;w.time=2*DAY;runAutomaticProduction(w);expect(w.batches.some(b=>b.recipe==='refurbish-starbarge'&&b.status==='running')).toBe(false);
 });
 it('uses configured scrapping when robot repair lacks its electronics',()=>{
  const w=fixture(0);w.locationPlans!.earth.targets=[];createReduce(w,'earth','Broken robots',{'broken-robot':0});w.inventories.earth.electronics=0;
@@ -53,4 +53,14 @@ it('preserves zero caps on reload, rounds discrete caps down, and rejects route 
  const w=fixture(1),loaded=deserialize(serialize(w));expect(loaded.locationPlans!.earth.targets[0].composition['worn-starbarge']).toBe(0);
  const t=makeTarget(w,'Cap',{'worn-starbarge':.5},{kind:'Reduce',scale:1});expect(targetAmounts(t)['worn-starbarge']).toBe(0);
  const id=newSchedule(w,{origin:'earth',destination:'leo',craft:'starbarge',returnToOrigin:false,cargo:{},buyInputs:true},[]);expect(()=>setRouteTarget(w,id,t)).toThrow(/location/);
+});
+
+it('Reduce wins regardless of its position and can spend materials claimed for a future fab',()=>{
+ const w=fixture(1);const targets=w.locationPlans!.earth.targets;
+ const reduce=targets.shift()!;targets.push(reduce);
+ createReserve(w,'earth','Save electronics for fab',{electronics:10000},10*DAY);
+ const before=totalMass(w);runAutomaticProduction(w);
+ const repair=w.batches.find(b=>b.recipe==='refurbish-starbarge')!;
+ expect(repair?.targetId).toBe(reduce.id);expect(totalMass(w)).toBe(before);
+ expect(available(w,'earth').electronics??0).toBe(0);
 });

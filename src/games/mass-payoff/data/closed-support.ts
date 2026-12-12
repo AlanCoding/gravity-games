@@ -52,13 +52,14 @@ export function auditSupportRates(plan:SupportPlan,includeRobotPower=true,proces
     for(const [habitat] of Object.entries(habitats))if(id===`operate-${habitat}`)add(operatingHabitats,habitat,concurrent);
   }
   for(const [id,q] of Object.entries(use))if(q>(plan.installation[id]??0)+1e-8)issues.push(`Equipment throughput: ${id}`);
-  const context={solarAvailability:location.solarAvailability,solarDistanceAu:location.solarDistanceAu,vacuum:location.vacuum};
+  const context={solarAvailability:location.solarAvailability,solarDistanceAu:location.solarDistanceAu,vacuum:location.vacuum,gravityMps2:location.gravityMps2,id:location.id};
   const available=providedFunctions(plan.installation,context);
   // Fractional concurrency is a rate average, never a fractional physical machine.
   for(const [id,q] of Object.entries(use)) {
     const unit=providedFunctions({[id]:1},context);
     for(const fn of Object.keys(functionUnits) as FunctionId[])available[fn]-=unit[fn]*Math.min(q,plan.installation[id]??0);
   }
+  if(location.gravityMps2>=1)available['gravity-area']=1e100;
   const functionMargin:Stock={};
   for(const fn of Object.keys(functionUnits) as FunctionId[]) {
     functionMargin[fn]=available[fn]+(emitted[fn]??0)-(required[fn]??0);

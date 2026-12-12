@@ -4,9 +4,10 @@ export const functionUnits = {
   'heat-rejection':'W',
   construction:'kg/s',
   information:'bit/s',
+  intelligence:'tokens/s',
   services:'civon/s',
   'service-work':'worker-equivalent',
-  'habitat-volume':'m3',
+  'habitat-volume':'m3','floor-area':'m2','gravity-area':'m2',
 } as const;
 export type FunctionId = keyof typeof functionUnits;
 export type FunctionQuantity = {
@@ -19,5 +20,5 @@ export type RecipeUse =
 export interface WearRule { activeUseSeconds:number; brokenItem:string }
 
 export const functionKinds:Record<FunctionId,'flow'|'capacity'> = {
-  'electric-power':'flow','heat-rejection':'flow',construction:'flow',information:'flow',services:'flow','service-work':'capacity','habitat-volume':'capacity',
+  'electric-power':'flow','heat-rejection':'flow',construction:'flow',information:'flow',intelligence:'flow',services:'flow','service-work':'capacity','habitat-volume':'capacity','floor-area':'capacity','gravity-area':'capacity',
 };

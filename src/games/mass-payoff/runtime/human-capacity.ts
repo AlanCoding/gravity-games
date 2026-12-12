@@ -1,3 +1,4 @@
+import {canOperate} from '../data/environment';
 import {robotCount} from './pools';
 import {installOnlineCatalog,onlineId,maintenanceKgPerDay} from './online-catalog';
 /** Location-wide support calculation. Programs describe work, never own stock. */
@@ -31,13 +32,15 @@ export function incoming(w:World,loc:string):Ledger {
  return p;
 }
 export function obligations(w:World,loc:string){const p=residents(w,loc);for(const [id,q] of Object.entries(incoming(w,loc)))add(p,id,q);return p;}
-function housing(population:Ledger,stock?:Ledger):Stock {
+function housing(population:Ledger,loc:string,stock?:Ledger):Stock {
  const active:Stock={},remaining:Stock={};
- const order=['palace-habitat','standard-habitat','minimal-habitat'];
+ const order=Object.keys(habitats).filter(id=>canOperate(items[id],locations.find(l=>l.id===loc)!)).sort((a,b)=>habitats[b].volumeM3-habitats[a].volumeM3);
  for(const id of order)remaining[id]=0;
  for(const group of ['person-redneck','person','person-true-believer']){
   let volume=Number(population[group]??0)*occupantNeeds[group].volumeM3PerUnit;
-  const allowed=group==='person-redneck'?order.slice(0,1):group==='person'?order.slice(0,2):order;
+  const grades=['minimal','standard','palace'],needed=grades.indexOf(occupantNeeds[group].minimumGrade);
+  const allowed=order.filter(id=>grades.indexOf(habitats[id].grade)>=needed);
+  if(!allowed.length)throw new Error('No qualified habitat for this population at '+loc);
   for(const id of [...allowed].reverse()){
    const free=remaining[id],used=Math.min(volume,free);volume-=used;remaining[id]-=used;
    const count=Math.min(Math.ceil(volume/habitats[id].volumeM3),stock?Math.max(0,Number(stock[id]??0)-(active[id]??0)):Infinity);
@@ -49,7 +52,7 @@ function housing(population:Ledger,stock?:Ledger):Stock {
  // Biology and the shared civil service floor need room once at this location.
  let extra=1100;for(const id of [...order].reverse()){const used=Math.min(extra,remaining[id]);extra-=used;remaining[id]-=used;}
  if(stock)for(const id of [...order].reverse())if(extra>0){const count=Math.min(Math.ceil(extra/habitats[id].volumeM3),Math.max(0,Number(stock[id]??0)-(active[id]??0)));if(count){plus(active,id,count);extra=Math.max(0,extra-count*habitats[id].volumeM3);}}
- if(extra>0){const id=Object.keys(active).sort((a,b)=>habitats[a].volumeM3-habitats[b].volumeM3)[0]??'minimal-habitat';plus(active,id,Math.ceil(extra/habitats[id].volumeM3));}
+ if(extra>0){const id=Object.keys(active).sort((a,b)=>habitats[a].volumeM3-habitats[b].volumeM3)[0]??order[order.length-1];plus(active,id,Math.ceil(extra/habitats[id].volumeM3));}
  return active;
 }
 export const wholeProcess=(r:Recipe)=>Object.keys({...r.inputs,...r.outputs}).some(id=>items[id]?.discrete);
@@ -101,7 +104,7 @@ export function humanProgram(loc:string,population:Ledger,stock?:Ledger,independ
  for(const [id,q] of Object.entries(population))if(!residentTypes.includes(id as typeof residentTypes[number])||q<0||q%Q)throw new Error('Choose whole residents of a known type');
  const l=locations.find(l=>l.id===loc);if(!l||!['earth','mars','leo','llo','moon-equator','moon-pole'].includes(loc))throw new Error('No qualified human habitat at this location');
  if(!populationSize(population))return {population:{},installation:{},minimum:{},rates:{},buffer:{},stock:{},functions:{},flowFunctions:{},flowHosts:{},duty:{},processes:{},pipelineDays:0};
- const homes=housing(population,stock?Object.fromEntries(Object.entries(stock).map(([id,q])=>[items[id]?.offlineId??id,q])):undefined),key=JSON.stringify([independent,loc,residentTypes.map(id=>String(population[id]??0)),homes,stock?Object.keys(habitats).map(id=>String(stock[onlineId(id)]??0)):null]);
+ const homes=housing(population,loc,stock?Object.fromEntries(Object.entries(stock).map(([id,q])=>[items[id]?.offlineId??id,q])):undefined),key=JSON.stringify([independent,loc,residentTypes.map(id=>String(population[id]??0)),homes,stock?Object.keys(habitats).map(id=>String(stock[onlineId(id)]??0)):null]);
  const cached=programs.get(key);if(cached)return cached;
  const installation:Stock={biomatter:10,...Object.fromEntries(Object.entries(homes).map(([id,q])=>[onlineId(id),q]))};const minimum:Ledger={};let duty:Stock={},rates:Stock={},functions:Stock={},flowFunctions:Stock={},flowHosts:Stock={},processes:Record<string,Recipe>={};
  let bounds:ReturnType<typeof startupBounds>|undefined,converged=false;
@@ -147,7 +150,7 @@ export function humanProgram(loc:string,population:Ledger,stock?:Ledger,independ
   grow('solar-array',Math.ceil(f['electric-power']/(200*l.solarAvailability/l.solarDistanceAu**2)*(independent?1.1:1.5)));grow('radiator',Math.ceil(f['heat-rejection']/200*(independent?1.1:1.5)));
   const volume=Object.entries(homes).reduce((n,[id,q])=>n+q*habitats[id].volumeM3,0),space=f['habitat-volume']??0;
   let extraSpace=space-volume;
-  if(stock)for(const id of Object.keys(habitats).sort((a,b)=>habitats[a].volumeM3-habitats[b].volumeM3))if(extraSpace>1e-7){const count=Math.min(Math.ceil(extraSpace/habitats[id].volumeM3),Math.max(0,Number(stock[onlineId(id)]??0)-(homes[id]??0)));if(count){homes[id]=(homes[id]??0)+count;grow(id,homes[id]);extraSpace-=count*habitats[id].volumeM3;}}
+  if(stock)for(const id of Object.keys(habitats).filter(id=>canOperate(items[id],l!)).sort((a,b)=>habitats[a].volumeM3-habitats[b].volumeM3))if(extraSpace>1e-7){const count=Math.min(Math.ceil(extraSpace/habitats[id].volumeM3),Math.max(0,Number(stock[onlineId(id)]??0)-(homes[id]??0)));if(count){homes[id]=(homes[id]??0)+count;grow(id,homes[id]);extraSpace-=count*habitats[id].volumeM3;}}
   if(extraSpace>1e-7){const id=Object.keys(homes).sort((a,b)=>habitats[a].volumeM3-habitats[b].volumeM3)[0],extra=Math.ceil(extraSpace/habitats[id].volumeM3);homes[id]+=extra;grow(id,homes[id]);}
   for(const fn of ['information','services']){const provider=Object.values(items).find(i=>i.online&&i.provides.some(p=>p.function===fn));const output=provider?.provides.find(p=>p.function===fn)?.amount;if(provider&&output)grow(provider.id,Math.ceil((f[fn]??0)/output));}
   for(const [id,q] of Object.entries(bounds.containment))grow(id,q);
@@ -203,7 +206,7 @@ export function assessPopulation(w:World,loc:string,population:Ledger,independen
 export function additionalCapacity(w:World,loc:string,group:string,independent:boolean|'biological'=true){
  if(!residentTypes.includes(group as typeof residentTypes[number]))throw new Error('Unknown resident type');
  const base=obligations(w,loc),free=available(w,loc);
- const totalVolume=Object.entries(habitats).reduce((v,[id,h])=>v+Number(free[onlineId(id)]??0)*h.volumeM3,0);
+ const totalVolume=Object.entries(habitats).filter(([id])=>canOperate(items[id],locations.find(l=>l.id===loc)!)).reduce((v,[id,h])=>v+Number(free[onlineId(id)]??0)*h.volumeM3,0);
  let low=0,high=Number(Math.max(0,Math.floor(totalVolume/occupantNeeds[group].volumeM3PerUnit)));
  const initial=assessPopulation(w,loc,base,independent);if(!initial.feasible)return {additional:0,blocker:initial.blockers[0],assessment:initial};
  while(low<high){const mid=Math.floor((low+high+1)/2),p={...base};add(p,group,mid*Q);if(assessPopulation(w,loc,p,independent).feasible)low=mid;else high=mid-1;}

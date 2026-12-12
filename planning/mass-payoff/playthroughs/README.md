@@ -1,5 +1,13 @@
 # Mass Payoff — normal-start playthroughs
 
+Latest: [support repair continuation to year 130](workflow-support-repaired/README.md): support equipment now builds, biological seed delivered, Maintain funds whole units, commissioning budget corrected. Still no Planet B: copper-fed electronics and upkeep constrain the large remaining support bill. Includes exact support gaps, configuration expansion, growth/material/support charts and runtime. All runs stopped.
+
+Latest: [100-year import-led continuation](workflow-import-led-100y/README.md): no Planet B; concrete support-template omissions and Maintain reservation limitation identified. Includes growth/material charts, expanded workflow, action counts and runtime. [Scientific workflow smoke test](scientific-workflow-smoke/README.md) validates a separate two-year strategy. Earlier entries below are historical.
+
+Latest: [automatic Grow reservations, fresh 50-year run](workflow-automatic-reservations-50y/README.md): nine fabs funded without a special ladder, 12,196 robot-pool items and zero broken Mars robots; Planet B not reached. One preset expands to 26 Targets / 14 routes / 29 supply policies. Includes growth chart, expanded configuration, copper/freight blockers, and runtime measurements. Earlier entries below are historical.
+
+Latest: [recovery-first 50-year workflow](workflow-recovery-first/README.md): repair precedence implemented, two configuration submissions / 39 workflow Targets, no Planet B. Includes expanded configuration and actual browser screenshots. The user-proposed quantized Grow reservation model is the next alignment topic.
+
 Latest: [50-year workflow investigation](workflow-planet-b/README.md). Three configuration actions; Planet B not reached. Raw saves, traces and performance data are local generated artifacts and are now ignored; retain reproducible scripts, compact reports and selected figures in Git. Historical artifact links may therefore require regenerating the corresponding run.
 
 Latest completed growth comparison: [25-year growth-first campaign](mars-growth-restored/README.md). Five configuration actions; 47,169 robots, 4,293 factories, 415 refineries, 18 fabs. No passengers or Planet B completion. Robot doubling 1.98 / 2.94 / 5.67 years over 10–15 / 15–20 / 20–25: early recovery, late regression versus the previous 2.54-year final interval. Critical imports accumulate in LEO while legacy route priorities choose bulk polymer at the next feasible departure. Power-aware filling is fixed; large-support containment remains unresolved. User rejected incomplete-state UI; it was removed. Next work should isolate and correct freight allocation using saved checkpoints. No commit/server.
@@ -124,3 +132,13 @@ The exact inventory-derived support footprints, workload reference and catalog c
 
 
 December 8: [ore/vent engineering fixture](ore-vent-reference/result.json) and [historical UI-action audit](action-audit/result.json). The fixture is seeded, not a normal-start campaign; the action audit does not replay old worlds. All new Campaign verification reports now include action counts.
+
+- [Lunar glassworks and sling exports, year 23](lunar-export-23y/README.md): normal-start checkpoint lineage; local solar manufacture, first sling and orbital solar/beamed-power operation; early 1.24–1.30-year robot doubling, late electronics constraint. Includes charts, expanded controls and validation.
+
+## Lunar expansion branches
+
+- [Island Three branch, revised years 23–25](expansion-islands-revised/README.md)
+- [Heliocentric 42 branch, revised years 23–25](expansion-42-revised/README.md)
+- [Mercury branch, revised years 23–25](expansion-mercury-revised/README.md)
+
+These are started strategies, not completed objectives. See the [research/model report](../expansion-research.md) for the new catcher, lunar ion tug, copper feed and bounded location history. The explicit late-industry hull fixture is only an engineering test.

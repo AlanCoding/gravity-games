@@ -23,16 +23,8 @@ export const earthShipIndustry:Ledger={
 constructionPrefills['earth-shipping']={name:'Earth shipping industry',rows:Object.entries(earthShipIndustry).map(([item,perScale])=>({item,perScale}))};
 export function configureGrowingFreight(w:World,bootstrap=false){
  if(!w.locationPlans?.mars||(!bootstrap&&!(w.inventories.mars.factory>0)))throw new Error('Establish Mars industry before switching to growth freight');
- configureLocationIndustry(w,'earth','earth-shipping');
- if(!w.locationPlans!.earth.targets.some(t=>t.mode.kind==='Reduce'&&t.composition['worn-starbarge']===0))createReduce(w,'earth','Repair worn Starhaulers',{'worn-starbarge':0});
- // The explicit targets replace the old hidden fleet/stock scaling helper.
+ configureEarthShipping(w);
  w.locationPlans!.mars.executor.imports=false;
- for(const p of w.supplyPolicies??[])if(p.kind==='purchase'&&['starbarge','booster','ai-satellite'].includes(p.item))p.enabled=false;
- for(const [item,target] of Object.entries({'silicon-solid':1000000,'native-iron':200000,graphite:200000,steel:20000000,electronics:4000000,polymer:2000000,'aluminum-metal':4000000,'native-copper':1000000,battery:100000,'power-electronics':60000,'precision-parts':20000}))if(runtimeOffers[item])setSupply(w,{kind:'purchase',item,target,cashFloor:1e8});
- // Existing market/filling operations replenish finite stock. Values are buffers,
- // not limits on cumulative shipments or free propellant.
- for(const [item,target] of Object.entries({'liquid-oxygen':100000000,methane:30000000,'cinderburn-lox-tank':30000,'cryo-vessel':1000}))if(runtimeOffers[item])setSupply(w,{kind:'purchase',item,target,cashFloor:1e8});
- for(const [design,material,target] of [['cinderburn-lox-tank','liquid-oxygen',80000000],['cryo-vessel','methane',24000000]] as const)setSupply(w,{kind:'fill',location:'earth',design,material,target,batchKg:design==='cryo-vessel'?71000:90240,lanes:32,buy:true});
  for(const s of w.schedules)if(s.name.startsWith('Mars supply')||s.name==='Orbital industry'||s.name==='Mars return · LEO'||s.name.startsWith('Growth ·'))s.enabled=false;
  function route(name:string,origin:string,destination:string,composition:Ledger,priority:number,returnToOrigin=false){
   const id=newSchedule(w,{origin,destination,craft:'starbarge',returnToOrigin,cargo:{},buyInputs:origin==='earth'},[],'full');
@@ -51,4 +43,17 @@ export function configureGrowingFreight(w:World,bootstrap=false){
  const mars=route('Mars freight','leo','mars',criticalFreight,60);mars.minimumPayloadCapacityKg=80000;mars.minimumPayloadKg=80000;
  const back=route('Mars return','mars','leo',{},50);back.allowEmpty=true;
  return w.schedules.filter(s=>s.name.startsWith('Growth ·')).map(s=>s.id);
+}
+
+/** Common paid Earth production and propellant preparation for strategy presets. */
+export function configureEarthShipping(w:World){
+ configureLocationIndustry(w,'earth','earth-shipping');
+ if(!w.locationPlans!.earth.targets.some(t=>t.mode.kind==='Reduce'&&t.composition['worn-starbarge']===0))createReduce(w,'earth','Repair worn Starhaulers',{'worn-starbarge':0});
+ // The explicit targets replace the old hidden fleet/stock scaling helper.
+ for(const p of w.supplyPolicies??[])if(p.kind==='purchase'&&['starbarge','booster','ai-satellite'].includes(p.item))p.enabled=false;
+ for(const [item,target] of Object.entries({'silicon-solid':1000000,'native-iron':200000,graphite:200000,steel:20000000,electronics:4000000,polymer:2000000,'aluminum-metal':4000000,'native-copper':1000000,battery:100000,'power-electronics':60000,'precision-parts':20000}))if(runtimeOffers[item])setSupply(w,{kind:'purchase',item,target,cashFloor:1e8});
+ // Existing market/filling operations replenish finite stock. Values are buffers,
+ // not limits on cumulative shipments or free propellant.
+ for(const [item,target] of Object.entries({'liquid-oxygen':100000000,methane:30000000,'cinderburn-lox-tank':30000,'cryo-vessel':1000}))if(runtimeOffers[item])setSupply(w,{kind:'purchase',item,target,cashFloor:1e8});
+ for(const [design,material,target] of [['cinderburn-lox-tank','liquid-oxygen',80000000],['cryo-vessel','methane',24000000]] as const)setSupply(w,{kind:'fill',location:'earth',design,material,target,batchKg:design==='cryo-vessel'?71000:90240,lanes:32,buy:true});
 }

@@ -1,3 +1,4 @@
+import {assertAreaRoom} from './site-area';
 import {targetStock} from './targets';
 import {finiteExportStock} from './route-targets';
 import {queuedMaterialNeeds} from './queued-plan';
@@ -68,6 +69,7 @@ export function quoteInputs(w:World,location:string,requirements:Ledger,buy:bool
   return {purchases,cost};
 }
 export function acquire(w:World,location:string,quote:Quote) {
+  assertAreaRoom(w,location,{},quote.purchases);
   if(w.offerYear!==Math.floor(w.time/YEAR)){w.offerUsed={};w.offerYear=Math.floor(w.time/YEAR);}
   if(quote.cost){if(w.cash===null||w.cash<quote.cost)throw new Error('Cash unavailable');w.cash-=quote.cost;}
   for(const [id,q] of Object.entries(quote.purchases)) {
@@ -88,6 +90,7 @@ export function purchase(w:World,location:string,item:string,quantity:number) {
   const offer=runtimeOffers[item];if(!offer)throw new Error('No offer for this Item');
   const used=w.offerYear===Math.floor(w.time/YEAR)?(w.offerUsed[item]??0):0;
   if(used+quantity>offer.yearly)throw new Error('Annual seller throughput exhausted');
+  assertAreaRoom(w,location,{}, {[item]:quantity});
   const cost=quantity*offer.price/Q;if(cost>w.cash)throw new Error('Insufficient cash');
   if(w.offerYear!==Math.floor(w.time/YEAR)){w.offerUsed={};w.offerYear=Math.floor(w.time/YEAR);}
   if(isFluid(item)){applyFreeChange(w,location,s=>deposit(s,item,quantity));add(w.source,item,quantity);}

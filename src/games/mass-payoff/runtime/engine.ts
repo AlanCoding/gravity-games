@@ -1,3 +1,5 @@
+import {recordLocationHistory} from './location-history';
+import {reconcileAutomaticReservations} from './automatic-reservations';
 import {advanceTargetPolicies} from './targets';
 import {allTargets} from './target-reservations';
 import {runConstructionPolicies} from './construction-policy';
@@ -12,7 +14,7 @@ import { items, economy, recipes } from '../data/catalog';
 import { earthBaseline } from '../data/earth-baseline';
 import { explorationContracts } from '../data/contracts';
 import { Q, exact, add, min, clone } from './exact';
-import { satelliteModel, definition, isRobot } from './content';
+import { satelliteModel, intelligenceModel, definition, isRobot } from './content';
 import { type World, DAY, YEAR, credit, log, available, atomic } from './state';
 import { completeFlights, dispatchSchedule } from './transport';
 import { finishProduction, runInstructions, functionBudget, cancelBatch, running, operatingFunctions } from './production';
@@ -20,10 +22,23 @@ import { assessPopulation, advanceSupport, residents, populationSize } from './s
 /** MVP operating receipts scale with deployed stock. No shared market ceiling.
  * Hardware, deployment and replacement remain separately paid physical work. */
 export function commercialIncome(w:World){
- let ai=0,internet=0;
+ let ai=0,internet=0,exportedTokensPerSecond=0;
  for(const loc of satelliteModel.operatingLocations){ai+=w.inventories[loc]['ai-satellite']??0;internet+=w.inventories[loc]['internet-satellite']??0;}
- const aiDailyUsd=w.cash===null?0:ai*satelliteModel.aiUsdPerDay,internetDailyUsd=w.cash===null?0:internet*satelliteModel.internetUsdPerDay;
- return {ai,internet,aiDailyUsd,internetDailyUsd,dailyUsd:aiDailyUsd+internetDailyUsd};
+ for(const [loc,stock] of Object.entries(w.inventories)){
+  const satellites=satelliteModel.operatingLocations.includes(loc)?stock['ai-satellite']??0:0;
+  const clusters=stock['online-gpu-cluster']??0;
+  if(!satellites&&!clusters)continue;
+  // Existing self-contained satellites keep the cheap no-consumer path.
+  // Exports are the residual service, never an additional draw on the same tokens.
+  const localDemand=w.batches.some(b=>b.location===loc&&running(b)&&((b.functions.intelligence??0)>0||(b.reserved['ai-satellite']??0)>0));
+  if(!clusters&&!localDemand){exportedTokensPerSecond+=satellites*1e6;continue;}
+  const budget=functionBudget(w,loc),free=available(w,loc);
+  const powered=(budget['electric-power']??0)>=-1e-6&&(budget['heat-rejection']??0)>=-1e-6;
+  const gpuCapacity=((satelliteModel.operatingLocations.includes(loc)?free['ai-satellite']??0:0)+(powered?free['online-gpu-cluster']??0:0))*1e6;
+  exportedTokensPerSecond+=Math.max(0,Math.min(gpuCapacity,budget.intelligence??0));
+ }
+ const aiDailyUsd=w.cash===null?0:exportedTokensPerSecond*intelligenceModel.usdPerToken*DAY,internetDailyUsd=w.cash===null?0:internet*satelliteModel.internetUsdPerDay;
+ return {ai,internet,exportedTokensPerSecond,aiDailyUsd,internetDailyUsd,dailyUsd:aiDailyUsd+internetDailyUsd};
 }
 function continuous(w:World,seconds:number) {
   if(!seconds)return;
@@ -94,7 +109,7 @@ export function advance(w:World,seconds:number,maxEvents=20000):number {
   if(w.gameOver)return 0;
   if(seconds<0)throw new Error('Time cannot go backwards');
   const target=w.time+seconds;let events=0;
-  function settle(){completeFlights(w);finishProduction(w);advanceTargetPolicies(w);endings(w);advanceSupport(w);warnReserves(w);runGasPolicies(w);runSupply(w,'purchase');runConstructionPolicies(w);runInstructions(w);runSupply(w,'fill');runAutomaticProduction(w);if(w.gameOver)return;wear(w);for(const s of [...w.schedules].sort((a,b)=>b.priority-a.priority))dispatchSchedule(w,s);endings(w);}
+  function settle(){completeFlights(w);finishProduction(w);advanceTargetPolicies(w);endings(w);advanceSupport(w);warnReserves(w);runGasPolicies(w);runSupply(w,'purchase');runConstructionPolicies(w);runInstructions(w);runSupply(w,'fill');runAutomaticProduction(w);if(w.gameOver)return;wear(w);for(const s of [...w.schedules].sort((a,b)=>b.priority-a.priority))dispatchSchedule(w,s);reconcileAutomaticReservations(w);endings(w);recordLocationHistory(w);}
   settle();
   while(!w.gameOver&&w.time<target&&events++<maxEvents){
     let next=target;const future=(t:number)=>{if(t>w.time&&t<next)next=t;};
